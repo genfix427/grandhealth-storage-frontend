@@ -6,6 +6,7 @@ export default function ImagePreview({ url, file, zoom, rotation, fitMode, onErr
   return <div className={`image-preview-stage ${fitMode ? 'fit' : 'original'}`}>
     {!loaded && <div className="preview-inline-loader">Loading image…</div>}
     <img
+      crossOrigin="anonymous"
       src={url}
       alt={file.name}
       draggable="false"

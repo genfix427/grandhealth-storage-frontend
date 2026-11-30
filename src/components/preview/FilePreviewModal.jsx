@@ -31,12 +31,13 @@ export default function FilePreviewModal({ file, filesApi, canEdit = false, onCl
   const [rotation, setRotation] = useState(0)
   const [fitMode, setFitMode] = useState(true)
   const [fullscreen, setFullscreen] = useState(false)
-  const [editorOpen, setEditorOpen] = useState(false)
+  const [editorFile, setEditorFile] = useState(null)
+  const previewNeedsRefresh = useRef(false)
   const kind = getPreviewKind(file)
   const limitError = getPreviewLimitError(file, kind)
 
   useEffect(() => {
-    setZoom(1); setRotation(0); setFitMode(true); setError(null); setSource(null); setEditorOpen(false)
+    setZoom(1); setRotation(0); setFitMode(true); setError(null); setSource(null)
     if (!previewNeedsSignedUrl(kind)) { setStatus('ready'); return undefined }
     if (limitError) { setStatus('error'); setError(new Error('FILE_TOO_LARGE')); return undefined }
     const controller = new AbortController()
@@ -57,7 +58,7 @@ export default function FilePreviewModal({ file, filesApi, canEdit = false, onCl
 
   useEffect(() => {
     const keydown = (event) => {
-      if (editorOpen) return
+      if (editorFile && canEdit) return
       if (event.key === 'Escape') { event.preventDefault(); onClose(); return }
       if (isInteractiveTarget(event.target)) return
       if (event.key === 'ArrowLeft' && hasPrevious) { event.preventDefault(); onPrevious() }
@@ -68,7 +69,7 @@ export default function FilePreviewModal({ file, filesApi, canEdit = false, onCl
     document.addEventListener('keydown', keydown)
     document.body.classList.add('preview-open')
     return () => { document.removeEventListener('keydown', keydown); document.body.classList.remove('preview-open') }
-  }, [changeZoom, editorOpen, hasNext, hasPrevious, kind, onClose, onNext, onPrevious])
+  }, [canEdit, changeZoom, editorFile, hasNext, hasPrevious, kind, onClose, onNext, onPrevious])
 
   useEffect(() => {
     const update = () => setFullscreen(document.fullscreenElement === rootRef.current)
@@ -76,6 +77,13 @@ export default function FilePreviewModal({ file, filesApi, canEdit = false, onCl
     return () => document.removeEventListener('fullscreenchange', update)
   }, [])
   const toggleFullscreen = async () => { if (document.fullscreenElement) await document.exitFullscreen(); else await rootRef.current?.requestFullscreen() }
+  const closeEditor = () => {
+    setEditorFile(null)
+    if (previewNeedsRefresh.current) {
+      previewNeedsRefresh.current = false
+      retry()
+    }
+  }
 
   let content
   const rendererError = useCallback((cause) => { setError(cause); setStatus('error') }, [])
@@ -96,9 +104,22 @@ export default function FilePreviewModal({ file, filesApi, canEdit = false, onCl
   }
 
   return createPortal(<div className="file-preview-modal" ref={rootRef} role="dialog" aria-modal="true" aria-label={`Preview ${file.name}`}>
-    <PreviewHeader file={file} canEdit={canEdit} onEdit={() => setEditorOpen(true)} onDownload={onDownload} onClose={onClose} />
+    <PreviewHeader file={file} canEdit={canEdit} onEdit={() => setEditorFile(file)} onDownload={onDownload} onClose={onClose} />
     <PreviewToolbar hasPrevious={hasPrevious} hasNext={hasNext} onPrevious={onPrevious} onNext={onNext} zoom={zoom} onZoom={changeZoom} canZoom={supportsZoom(kind)} canRotate={supportsRotation(kind)} onRotate={() => setRotation((value) => (value + 90) % 360)} onFit={fit} onOriginal={original} fullscreen={fullscreen} onFullscreen={toggleFullscreen} />
-    <main className={`preview-canvas preview-kind-${kind}`}><Suspense fallback={<PreviewLoading label="Loading preview tools…" />}>{content}</Suspense></main>
-    {editorOpen && <Suspense fallback={<PreviewLoading label="Loading editor…" />}><FileEditorModal file={file} kind={kind} url={source?.url} signal={sourceSignal} filesApi={filesApi} onClose={() => setEditorOpen(false)} onDownload={onDownload} onSaved={onSaved} /></Suspense>}
+    <main className={`preview-canvas preview-kind-${kind}`}><Suspense fallback={<PreviewLoading label="Loading preview tools…" />}>{(!canEdit || !editorFile) && content}</Suspense></main>
+    {canEdit && editorFile && <Suspense fallback={<PreviewLoading label="Loading editor…" />}>
+      <FileEditorModal
+        key={editorFile.key}
+        file={editorFile}
+        kind={getPreviewKind(editorFile)}
+        filesApi={filesApi}
+        onClose={closeEditor}
+        onDownload={onDownload}
+        onSaved={(result) => {
+          previewNeedsRefresh.current = true
+          return onSaved?.(result)
+        }}
+      />
+    </Suspense>}
   </div>, document.body)
 }

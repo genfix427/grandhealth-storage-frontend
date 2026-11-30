@@ -2,10 +2,10 @@ export function isInteractiveTarget(target) {
   return target instanceof HTMLElement && Boolean(target.closest('input, textarea, select, button, [contenteditable="true"], audio, video'))
 }
 
-export async function fetchPreviewBuffer(url, { signal, maxBytes, expectedBytes } = {}) {
+export async function fetchPreviewContent(url, { signal, maxBytes, expectedBytes } = {}) {
   if (maxBytes && expectedBytes > maxBytes) throw new Error('FILE_TOO_LARGE')
   let response
-  try { response = await fetch(url, { signal, credentials: 'omit' }) }
+  try { response = await fetch(url, { signal, credentials: 'omit', cache: 'no-store' }) }
   catch (error) {
     if (error?.name === 'AbortError') throw error
     throw new Error('PREVIEW_NETWORK_OR_CORS', { cause: error })
@@ -19,6 +19,11 @@ export async function fetchPreviewBuffer(url, { signal, maxBytes, expectedBytes 
   if (maxBytes && contentLength && contentLength > maxBytes) throw new Error('FILE_TOO_LARGE')
   const buffer = await response.arrayBuffer()
   if (maxBytes && buffer.byteLength > maxBytes) throw new Error('FILE_TOO_LARGE')
+  return { buffer, etag: response.headers.get('etag') }
+}
+
+export async function fetchPreviewBuffer(url, options) {
+  const { buffer } = await fetchPreviewContent(url, options)
   return buffer
 }
 
@@ -37,6 +42,10 @@ export function previewErrorMessage(error) {
     INVALID_LEGACY_DOC: 'This file does not contain a valid Word 97–2003 document. It may have the wrong extension or be damaged.',
     LEGACY_DOC_ENCRYPTED: 'Password-protected legacy Word documents cannot be previewed. Download the original and open it in Microsoft Word.',
     LEGACY_DOC_UNSUPPORTED: 'This legacy Word document uses content the browser renderer could not read. Download the original to open it in Microsoft Word.',
+    LEGACY_EDIT_ISOLATION_REQUIRED: 'Legacy Word conversion requires cross-origin isolation on this page.',
+    LEGACY_EDIT_RUNTIME_UNAVAILABLE: 'The legacy Word conversion engine could not finish loading. Reopen the editor to try again.',
+    LEGACY_EDIT_ENCRYPTED: 'This Word file is password-protected. Open it in Word to unlock and edit it.',
+    LEGACY_EDIT_RECOVERY_FAILED: 'Both Word readers were unable to recover editable content from this file. You can open the original in desktop Word.',
     UNSUPPORTED_CODEC: 'Your browser cannot play this media codec. Download the original file or use a compatible player.',
   })[code] || 'This file could not be rendered. It may be corrupted or use an unsupported format.'
 }

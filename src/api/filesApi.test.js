@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
-import { createFilesApi } from './filesApi.js'
+import { createFilesApi, putPresignedFile } from './filesApi.js'
+import { createReplacementUpload, createS3ReplacementUpload, withReplacementUpload } from '../../backend/replacementUpload.js'
 
 describe('files API workflows', () => {
   it('passes folder and cursor for paginated listings', async () => {
@@ -23,14 +24,115 @@ describe('files API workflows', () => {
     await createFilesApi(request).createPreviewUrl('company/reports/scan.pdf')
     expect(request).toHaveBeenCalledWith('/files/download-url', expect.objectContaining({ method: 'POST', body: { key: 'company/reports/scan.pdf' } }))
   })
-  it('saves an edited copy through a new presigned upload without deleting the original', async () => {
-    const request = vi.fn().mockResolvedValue({ url: 'https://s3.example/upload-edit', key: 'company/reports/id-report-edited.txt' })
-    const put = vi.fn().mockResolvedValue(undefined)
+  it('replaces the original object only when the backend returns the same key', async () => {
+    const key = 'company/Report Files/Team A/uuid--Report, A.doc'
+    const request = vi.fn().mockResolvedValue({ url: 'https://s3.example/upload-edit', key, ifMatch: '"original"' })
+    const put = vi.fn().mockResolvedValue({ etag: '"saved"' })
     const data = new Blob(['updated'])
-    const result = await createFilesApi(request, put).saveEditedCopy({ filename: 'report-edited.txt', folder: 'reports/', data })
-    expect(request).toHaveBeenCalledWith('/files/upload-url', expect.objectContaining({ method: 'POST', body: { filename: 'report-edited.txt', folder: 'reports/', size: data.size } }))
-    expect(put).toHaveBeenCalledWith('https://s3.example/upload-edit', data, expect.objectContaining({ signal: undefined }))
-    expect(result.key).toBe('company/reports/id-report-edited.txt')
+    const result = await createFilesApi(request, put).replaceFile({ key, filename: '-Report, A.doc', folder: 'Report Files/Team A/', data, expectedETag: '"original"' })
+    expect(request).toHaveBeenCalledWith('/files/upload-url', expect.objectContaining({
+      method: 'POST',
+      body: { filename: '-Report, A.doc', folder: 'Report Files/Team A/', size: data.size, replaceKey: key, expectedETag: '"original"' },
+    }))
+    expect(put).toHaveBeenCalledWith('https://s3.example/upload-edit', data, { signal: undefined, ifMatch: '"original"' })
+    expect(result).toEqual({ key, filename: '-Report, A.doc', size: data.size, etag: '"saved"' })
+  })
+  it('replaces one existing nested object through the Lambda replacement handler', async () => {
+    const key = 'company/Report Files/Team A/uuid-report.doc'
+    const objects = new Map([[key, new Blob(['original'])]])
+    const caller = { sub: 'account-id' }
+    const authorizeReplacement = vi.fn().mockResolvedValue(true)
+    const headObject = vi.fn().mockResolvedValue({ ETag: '"original"' })
+    const signPut = vi.fn().mockResolvedValue('https://s3.example/signed-replacement')
+    const originalHandler = vi.fn()
+    const handler = withReplacementUpload(originalHandler, {
+      getPrincipal: async () => caller,
+      replaceUpload: createReplacementUpload({ authorizeReplacement, headObject, signPut }),
+    })
+    const request = async (path, { method, body }) => {
+      const result = await handler({ routeKey: `${method} ${path}`, body: JSON.stringify(body) })
+      expect(result.statusCode).toBe(200)
+      return JSON.parse(result.body)
+    }
+    const put = vi.fn(async (url, blob, { ifMatch }) => {
+      expect(url).toBe('https://s3.example/signed-replacement')
+      expect(ifMatch).toBe('"original"')
+      objects.set(signPut.mock.calls[0][0].key, blob)
+    })
+    const data = new Blob(['updated'])
+    await createFilesApi(request, put).replaceFile({ key, filename: 'report.doc', data })
+    expect(authorizeReplacement).toHaveBeenCalledWith(caller, key)
+    expect(headObject).toHaveBeenCalledWith(key)
+    expect(originalHandler).not.toHaveBeenCalled()
+    expect(signPut).toHaveBeenCalledWith({ key, size: data.size, contentType: 'application/octet-stream', expiresIn: 300, ifMatch: '"original"' })
+    expect([...objects.entries()]).toEqual([[key, data]])
+  })
+  it('delegates ordinary uploads and checks authentication before signing replacements', async () => {
+    const originalHandler = vi.fn().mockResolvedValue({ statusCode: 200 })
+    const replaceUpload = vi.fn()
+    const handler = withReplacementUpload(originalHandler, { getPrincipal: () => null, replaceUpload })
+    const upload = { routeKey: 'POST /files/upload-url', body: JSON.stringify({ filename: 'new.doc' }) }
+    await expect(handler(upload)).resolves.toEqual({ statusCode: 200 })
+    expect(originalHandler).toHaveBeenCalledWith(upload, undefined)
+    const denied = await handler({ ...upload, body: JSON.stringify({ replaceKey: 'company/existing.doc' }) })
+    expect(denied.statusCode).toBe(401)
+    expect(replaceUpload).not.toHaveBeenCalled()
+  })
+  it('signs the exact S3 destination and preserves the current version in the signed headers', async () => {
+    class HeadObjectCommand { constructor(input) { this.input = input } }
+    class PutObjectCommand {
+      constructor(input) { this.input = input; this.middlewareStack = { add: vi.fn() } }
+    }
+    const s3 = { send: vi.fn().mockResolvedValue({ ETag: '"current"' }) }
+    const getSignedUrl = vi.fn().mockResolvedValue('https://s3.example/replace?X-Amz-SignedHeaders=content-length%3Bcontent-type%3Bhost%3Bif-match')
+    const key = 'company/Reports/file.doc'
+    const replace = createS3ReplacementUpload({
+      s3, bucket: 'files', HeadObjectCommand, PutObjectCommand, getSignedUrl, authorizeReplacement: () => true,
+    })
+    await expect(replace({ replaceKey: key, size: 3, expectedETag: '"stale"' }, {})).rejects.toMatchObject({ code: 'REPLACEMENT_CONFLICT' })
+    expect(getSignedUrl).not.toHaveBeenCalled()
+    await replace({ replaceKey: key, size: 3, expectedETag: '"current"' }, {})
+    expect(s3.send).toHaveBeenCalledWith(expect.objectContaining({ input: { Bucket: 'files', Key: key } }))
+    expect(getSignedUrl).toHaveBeenCalledWith(
+      s3,
+      expect.objectContaining({ input: { Bucket: 'files', Key: key, ContentLength: 3, ContentType: 'application/octet-stream', IfMatch: '"current"' } }),
+      { expiresIn: 300, signableHeaders: new Set(['content-length', 'content-type', 'if-match']) },
+    )
+    const [[, command]] = getSignedUrl.mock.calls
+    const [[middleware]] = command.middlewareStack.add.mock.calls
+    const outgoing = { request: { headers: {} } }
+    middleware(vi.fn())(outgoing)
+    expect(outgoing.request.headers['if-match']).toBe('"current"')
+    getSignedUrl.mockResolvedValueOnce('https://s3.example/replace?X-Amz-SignedHeaders=host')
+    await expect(replace({ replaceKey: key, size: 3 }, {})).rejects.toMatchObject({ code: 'INVALID_REPLACEMENT_SIGNATURE' })
+  })
+  it('reports a concurrent S3 change after signing without retrying over the newer file', async () => {
+    const fetchImpl = vi.fn().mockResolvedValue(new Response(null, { status: 412 }))
+    const data = new Blob(['updated'])
+    await expect(putPresignedFile('https://s3.example/replace', data, { ifMatch: '"original"', fetchImpl })).rejects
+      .toMatchObject({ code: 'REPLACEMENT_CONFLICT', status: 412 })
+    expect(fetchImpl).toHaveBeenCalledOnce()
+    expect(fetchImpl).toHaveBeenCalledWith('https://s3.example/replace', expect.objectContaining({
+      method: 'PUT', headers: { 'Content-Type': 'application/octet-stream', 'If-Match': '"original"' }, body: data, credentials: 'omit',
+    }))
+  })
+  it('does not sign a replacement for an unauthorized or missing object', async () => {
+    const authorizeReplacement = vi.fn().mockResolvedValueOnce(false).mockResolvedValue(true)
+    const headObject = vi.fn().mockRejectedValue({ $metadata: { httpStatusCode: 404 } })
+    const signPut = vi.fn()
+    const handler = createReplacementUpload({ authorizeReplacement, headObject, signPut })
+    const body = { replaceKey: 'company/Reports/Team/report.doc', size: 5 }
+    await expect(handler(body, { sub: 'denied' })).rejects.toMatchObject({ statusCode: 403 })
+    expect(headObject).not.toHaveBeenCalled()
+    await expect(handler(body, { sub: 'allowed' })).rejects.toMatchObject({ statusCode: 404 })
+    expect(signPut).not.toHaveBeenCalled()
+  })
+  it('refuses to upload when replacement would create a different object', async () => {
+    const request = vi.fn().mockResolvedValue({ url: 'https://s3.example/upload-edit', key: 'company/reports/report-copy.txt' })
+    const put = vi.fn()
+    const data = new Blob(['updated'])
+    await expect(createFilesApi(request, put).replaceFile({ key: 'company/reports/report.txt', filename: 'report.txt', folder: 'reports/', data })).rejects.toMatchObject({ code: 'REPLACEMENT_KEY_MISMATCH' })
+    expect(put).not.toHaveBeenCalled()
   })
   it('deletes a file by its backend object key', async () => {
     const request = vi.fn().mockResolvedValue({ deleted: true })

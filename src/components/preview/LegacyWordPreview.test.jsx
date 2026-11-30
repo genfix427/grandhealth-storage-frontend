@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { isOleDocument, isZipDocument } from './LegacyWordPreview.jsx'
+import { isOleDocument, isZipDocument } from '../../utils/wordFormat.js'
 
 function buffer(bytes) {
   return Uint8Array.from(bytes).buffer

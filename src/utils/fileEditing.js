@@ -1,6 +1,6 @@
 import { getFileExtension } from './fileTypes.js'
 
-export const DIRECT_EDIT_KINDS = new Set(['text', 'spreadsheet', 'docx'])
+export const DIRECT_EDIT_KINDS = new Set(['text', 'spreadsheet', 'docx', 'legacy-doc'])
 
 export function canEditInBrowser(kind) {
   return DIRECT_EDIT_KINDS.has(kind)
@@ -11,15 +11,6 @@ export function folderFromObjectKey(key = '') {
   const parts = clean.split('/').filter(Boolean)
   parts.pop()
   return parts.length ? `${parts.join('/')}/` : ''
-}
-
-export function editedCopyName(name = 'file') {
-  const extension = getFileExtension(name)
-  const suffix = extension ? `.${extension}` : ''
-  const base = suffix ? name.slice(0, -suffix.length) : name
-  const marker = '-edited'
-  const maximumBaseLength = Math.max(1, 150 - marker.length - suffix.length)
-  return `${base.slice(0, maximumBaseLength)}${marker}${suffix}`
 }
 
 export function hasMatchingExtension(originalName, revisedName) {

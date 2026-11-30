@@ -12,7 +12,7 @@ Production-oriented React frontend for Grand Health Institute's private AWS file
 - Secure downloads based on backend-provided object keys and short-lived presigned URLs
 - Fullscreen universal previews for images, PDF, DOC/DOCX, XLS/XLSX/CSV, text/code/JSON/Markdown, video, and audio
 - Permission-aware file editing: native text/code/JSON/Markdown and spreadsheet editors, plus a download/edit/re-upload workflow for every binary format
-- Safe `-edited` cloud revisions with optional immediate download; originals are retained because the current API has no atomic replace/version endpoint
+- Same-file editing with an explicit overwrite confirmation, optional immediate download, and duplicate-key protection
 - Lazy preview renderer chunks, PDF page-at-a-time rendering, virtualized spreadsheet/code rows, keyboard navigation, zoom, rotation, and fullscreen controls
 - Dashboard metrics explicitly scoped to currently loaded API results
 - Admin, profile, settings, light/dark/system themes, skeletons, empty states, and responsive navigation
@@ -86,7 +86,13 @@ The preview system deliberately reuses `POST /files/download-url`. It requests a
 
 The frontend never sends file bytes through API Gateway. It requests an upload URL and then performs an S3 `PUT` without the Cognito authorization header. Download URLs are used immediately and are not persisted.
 
-Editing reuses the same upload contract. Text and spreadsheet content can be edited directly in the browser. Other formats are downloaded, edited in a trusted native application, and selected again for validation and upload. A save creates an explicit `-edited` copy in the original folder and can also download that revision locally. The frontend deliberately does not simulate an atomic overwrite by uploading a replacement and deleting the original; a failure between those operations could lose data. A true Replace/Version action requires an authorized backend endpoint with conditional writes and version metadata.
+Saving edits calls `POST /files/upload-url` with `{ replaceKey, filename, folder, size, expectedETag }`. The exact key from the file listing goes in `replaceKey`, including any stored ID, spaces, and nested folder names. The editor sends `expectedETag` when the downloaded object exposes its version. The Lambda returns `{ url, key, expiresIn, ifMatch }` for a conditional PUT to the same key. Ordinary uploads omit `replaceKey` and continue through the new-file branch.
+
+Deploy the complete [Lambda index.mjs](backend/index.mjs) as `index.handler` in the existing function. Keep `BUCKET_NAME`, the current region and IAM role, and the existing API Gateway Cognito JWT authorizer and routes. The file contains the full storage handler, including normal UUID-prefixed uploads and the replacement branch for Admin and Employee users. It uses the Lambda runtime's AWS SDK v3.
+
+Run `npm run build:lambda` to regenerate the single-file handler after editing [the Lambda source](backend/lambda.mjs) or [the replacement integration](backend/replacementUpload.js).
+
+The presign binds the original key, current ETag, content type, and byte length. Allow `If-Match` on S3 CORS requests and expose `ETag` on responses. Deploy the Lambda integration and the S3 CORS update before releasing the frontend. In staging, open a synthetic file in two editors, save in one, and confirm the other receives a conflict and offers a local download. Confirm the listing still shows one object at the original key. Then check a regular upload still creates a new object and a read-only user cannot save edits.
 
 Folder query values are relative to the `company/` root. S3 keys returned by the API are preserved exactly for downloads.
 
@@ -156,12 +162,15 @@ Double-clicking a grid card or list row opens preview. Single click still select
 
 Users with upload permission see **Edit** in the preview header. Read-only users do not.
 
-- DOCX files open in a responsive Word-style browser editor with formatting, tables, lists, images, find/replace, undo/redo, and DOCX export. Import uses a permissively licensed HTML editing model, so complex Word-only layout, fields, comments, and tracked changes may be simplified in the edited copy.
+- DOCX files open in a responsive Word-style browser editor with formatting, tables, lists, images, find/replace, undo/redo, and DOCX export. Import uses a permissively licensed HTML editing model, so complex Word-only layout, fields, comments, and tracked changes may be simplified when the existing file is replaced.
+- Legacy Word (.doc) files open in the same editor. A self-hosted LibreOffice WebAssembly worker converts the document locally and exports Word 97–2003 bytes back to the existing .doc key. The first use downloads the converter runtime. Complex formatting can change during conversion.
 - Text, code, JSON, Markdown, configuration, and similar UTF-8 files use the full-screen source editor. Invalid JSON is blocked from saving.
 - XLSX, XLS, and CSV use an editable, virtualized worksheet grid. Editing a formula cell intentionally replaces that formula with the entered value; complex formatting and macros may not round-trip exactly.
-- PDF, legacy DOC, PowerPoint, images, audio, video, archives, and unknown formats use the universal native-app workflow: download the original, edit it with the appropriate trusted application, select a same-extension revision, then save it securely.
-- Revised files are limited to 100 MB, uploaded with the exact signed `application/octet-stream` contract, stored in the original folder with an `-edited` name, and may be downloaded immediately with **Save & download**.
+- PDF, PowerPoint, images, audio, video, archives, and unknown formats use the native-app workflow. It is also available when a browser editor cannot open a document.
+- Revised files are limited to 100 MB, uploaded with the exact signed `application/octet-stream` contract to the original object key, and may be downloaded immediately with **Save & download**.
 - Closing with unsaved changes requires confirmation. Original objects are never deleted by the editor.
+
+Legacy Word editing needs a cross-origin-isolated page. Vite and the Amplify repository's `customHttp.yml` set the required response headers. For other hosts, serve `dist/word-converter/` with `dist` and set `Cross-Origin-Opener-Policy: same-origin` and `Cross-Origin-Embedder-Policy: require-corp`. Private media requests continue to use the configured S3 CORS rules.
 
 Client-side parsing limits are intentionally conservative:
 
@@ -189,6 +198,7 @@ Replace the production example origin with the exact deployed HTTPS origin:
   {
     "AllowedHeaders": [
       "Content-Type",
+      "If-Match",
       "Range"
     ],
     "AllowedMethods": [
