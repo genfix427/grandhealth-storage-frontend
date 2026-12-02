@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import { ChevronLeft, CloudUpload, FolderOpen, SearchX } from 'lucide-react'
 import { useSearchParams } from 'react-router-dom'
+import { useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { useAuth } from '../auth/useAuth.js'
 import { PERMISSIONS } from '../auth/permissions.js'
@@ -8,7 +9,7 @@ import { useDebounce } from '../hooks/useDebounce.js'
 import { useFiles, useFilesApi } from '../hooks/useFiles.js'
 import { useFilePreview } from '../hooks/useFilePreview.js'
 import { getFileType } from '../utils/fileTypes.js'
-import { isFolderMarker, normalizeFolder } from '../utils/validators.js'
+import { isFolderMarker, normalizeFolder, normalizeRelativeFolder } from '../utils/validators.js'
 import Button from '../components/ui/Button.jsx'
 import EmptyState from '../components/ui/EmptyState.jsx'
 import ErrorState from '../components/ui/ErrorState.jsx'
@@ -27,7 +28,8 @@ const FilePreviewModal = lazy(() => import('../components/preview/FilePreviewMod
 
 export default function MyFiles() {
   const [params, setParams] = useSearchParams()
-  const folder = normalizeFolder(params.get('folder') || '')
+  const folder = normalizeRelativeFolder(params.get('folder') || '')
+  const queryClient = useQueryClient()
   const query = useFiles(folder)
   const filesApi = useFilesApi()
   const { can } = useAuth()
@@ -37,7 +39,7 @@ export default function MyFiles() {
   const [sort, setSort] = useState(() => localStorage.getItem('ghs-file-sort') || 'newest')
   const [type, setType] = useState('all')
   const [selected, setSelected] = useState(null)
-  const [uploadOpen, setUploadOpen] = useState(false)
+  const [uploadFolder, setUploadFolder] = useState(null)
   const [createFolderOpen, setCreateFolderOpen] = useState(false)
   const [downloading, setDownloading] = useState(false)
   const [deleteTarget, setDeleteTarget] = useState(null)
@@ -67,6 +69,7 @@ export default function MyFiles() {
   const preview = useFilePreview(files)
   const canDeleteFiles = can(PERMISSIONS.DELETE_FILES)
   const canDeleteFolders = can(PERMISSIONS.DELETE_FOLDERS)
+  const openUpload = () => setUploadFolder(folder)
 
   const navigateFolder = (nextFolder) => {
     setSelected(null)
@@ -110,17 +113,20 @@ export default function MyFiles() {
   return <div className={`page files-page ${selected ? 'has-details' : ''}`}>
     <div className="files-main">
       <div className="files-heading"><div>{folder && <button className="back-btn" onClick={goBack} aria-label="Go back"><ChevronLeft size={20} /></button>}<div><FileBreadcrumbs folder={folder} onNavigate={navigateFolder} /><p>{loadedFiles.length} files and {folders.length} folders currently loaded</p></div></div><span className="search-scope">Search applies to loaded results</span></div>
-      <FileToolbar search={search} onSearch={setSearch} view={view} onView={setView} sort={sort} onSort={setSort} type={type} onType={setType} onUpload={() => setUploadOpen(true)} onCreateFolder={() => setCreateFolderOpen(true)} onRefresh={query.refetch} canUpload={can(PERMISSIONS.UPLOAD_FILES)} refreshing={query.isFetching} />
+      <FileToolbar search={search} onSearch={setSearch} view={view} onView={setView} sort={sort} onSort={setSort} type={type} onType={setType} onUpload={openUpload} onCreateFolder={() => setCreateFolderOpen(true)} onRefresh={query.refetch} canUpload={can(PERMISSIONS.UPLOAD_FILES)} refreshing={query.isFetching} />
       {query.isLoading ? <LoadingSkeleton rows={view === 'grid' ? 8 : 6} cards={view === 'grid'} /> : query.isError ? <ErrorState message={query.error.status === 500 ? 'The request reached AWS, but the storage service failed. Check the Lambda logs and its S3 permissions.' : query.error.message} requestId={query.error.requestId} onRetry={query.refetch} /> : <>
         {folders.length > 0 && !debouncedSearch && type === 'all' && <section className="folder-section"><h2>Folders</h2><div className="folder-grid">{folders.map((item) => <FolderCard key={item} folder={item} onOpen={() => navigateFolder(normalizeFolder(item))} onDelete={requestFolderDelete} canDelete={canDeleteFolders} />)}</div></section>}
         <section className="file-section"><div className="file-section-title"><h2>Files</h2><span>{files.length} visible</span></div>
-          {files.length ? view === 'grid' ? <div className="file-grid">{files.map((file) => <FileCard key={file.key} file={file} selected={selected?.key === file.key} onSelect={() => setSelected(file)} onPreview={preview.openPreview} onDownload={download} onDelete={requestFileDelete} canDelete={canDeleteFiles} downloading={downloading} />)}</div> : <FileTable files={files} selectedKey={selected?.key} onSelect={setSelected} onPreview={preview.openPreview} onDownload={download} onDelete={requestFileDelete} canDelete={canDeleteFiles} downloading={downloading} /> : <EmptyState icon={debouncedSearch || type !== 'all' ? SearchX : FolderOpen} title={debouncedSearch || type !== 'all' ? 'No matching loaded files' : 'This folder is empty'} description={debouncedSearch || type !== 'all' ? 'Try changing your search or filter. Search only covers results already loaded.' : can(PERMISSIONS.UPLOAD_FILES) ? 'Create a folder or upload a file to organize this location.' : 'There are no files available in this folder.'} action={can(PERMISSIONS.UPLOAD_FILES) && !debouncedSearch && type === 'all' ? <div className="empty-actions"><Button variant="secondary" onClick={() => setCreateFolderOpen(true)}><FolderOpen size={17} />New folder</Button><Button onClick={() => setUploadOpen(true)}><CloudUpload size={17} />Upload files</Button></div> : null} />}
+          {files.length ? view === 'grid' ? <div className="file-grid">{files.map((file) => <FileCard key={file.key} file={file} selected={selected?.key === file.key} onSelect={() => setSelected(file)} onPreview={preview.openPreview} onDownload={download} onDelete={requestFileDelete} canDelete={canDeleteFiles} downloading={downloading} />)}</div> : <FileTable files={files} selectedKey={selected?.key} onSelect={setSelected} onPreview={preview.openPreview} onDownload={download} onDelete={requestFileDelete} canDelete={canDeleteFiles} downloading={downloading} /> : <EmptyState icon={debouncedSearch || type !== 'all' ? SearchX : FolderOpen} title={debouncedSearch || type !== 'all' ? 'No matching loaded files' : 'This folder is empty'} description={debouncedSearch || type !== 'all' ? 'Try changing your search or filter. Search only covers results already loaded.' : can(PERMISSIONS.UPLOAD_FILES) ? 'Create a folder or upload a file to organize this location.' : 'There are no files available in this folder.'} action={can(PERMISSIONS.UPLOAD_FILES) && !debouncedSearch && type === 'all' ? <div className="empty-actions"><Button variant="secondary" onClick={() => setCreateFolderOpen(true)}><FolderOpen size={17} />New folder</Button><Button onClick={openUpload}><CloudUpload size={17} />Upload files</Button></div> : null} />}
         </section>
         {query.hasNextPage && <div className="load-more"><Button variant="secondary" loading={query.isFetchingNextPage} onClick={() => query.fetchNextPage()}>Load more results</Button><span>Additional API pages are available.</span></div>}
       </>}
     </div>
     <FileDetailsPanel file={selected} onClose={() => setSelected(null)} onPreview={preview.openPreview} onDownload={download} onDelete={requestFileDelete} canDelete={canDeleteFiles} downloading={downloading} />
-    <UploadManager open={uploadOpen} onClose={() => setUploadOpen(false)} folder={folder} filesApi={filesApi} onComplete={query.refetch} />
+    {uploadFolder !== null && <UploadManager
+      open onClose={() => setUploadFolder(null)} folder={uploadFolder} filesApi={filesApi}
+      onComplete={() => queryClient.invalidateQueries({ queryKey: ['files', uploadFolder], exact: true })}
+    />}
     <CreateFolderModal open={createFolderOpen} onClose={() => setCreateFolderOpen(false)} parentFolder={folder} filesApi={filesApi} onComplete={query.refetch} />
     <DeleteConfirmationModal target={deleteTarget} deleting={deleting} onClose={() => setDeleteTarget(null)} onConfirm={confirmDelete} />
     {preview.file && <Suspense fallback={null}><FilePreviewModal key={preview.file.key} file={preview.file} filesApi={filesApi} canEdit={can(PERMISSIONS.UPLOAD_FILES)} onClose={preview.closePreview} onDownload={download} onSaved={query.refetch} onPrevious={preview.previous} onNext={preview.next} hasPrevious={preview.hasPrevious} hasNext={preview.hasNext} /></Suspense>}

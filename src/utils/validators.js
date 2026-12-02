@@ -34,8 +34,11 @@ export function isFolderMarker(file) {
 }
 
 export function normalizeFolder(folder = '') {
-  const cleaned = folder.replace(/^company\//, '').replace(/^\/+/, '').replace(/\.{2}/g, '').replace(/\/+$/, '')
-  return cleaned ? `${cleaned}/` : ''
+  return normalizeRelativeFolder(folder.replace(/^\/+/, '').replace(/^company\//, ''))
+}
+
+export function normalizeRelativeFolder(folder = '') {
+  return folder && !folder.endsWith('/') ? `${folder}/` : folder
 }
 
 export function buildBreadcrumbs(folder = '') {
