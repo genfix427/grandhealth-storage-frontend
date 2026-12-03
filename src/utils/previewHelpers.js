@@ -4,9 +4,12 @@ export function isInteractiveTarget(target) {
 
 export async function fetchPreviewContent(url, { signal, maxBytes, expectedBytes } = {}) {
   if (maxBytes && expectedBytes > maxBytes) throw new Error('FILE_TOO_LARGE')
+  const deadline = AbortSignal.timeout(60_000)
+  const requestSignal = signal ? AbortSignal.any([signal, deadline]) : deadline
   let response
-  try { response = await fetch(url, { signal, credentials: 'omit', cache: 'no-store' }) }
+  try { response = await fetch(url, { signal: requestSignal, credentials: 'omit', cache: 'no-store' }) }
   catch (error) {
+    if (error?.name === 'TimeoutError') throw new Error('PREVIEW_TIMEOUT', { cause: error })
     if (error?.name === 'AbortError') throw error
     throw new Error('PREVIEW_NETWORK_OR_CORS', { cause: error })
   }
@@ -17,7 +20,15 @@ export async function fetchPreviewContent(url, { signal, maxBytes, expectedBytes
   }
   const contentLength = Number(response.headers.get('content-length'))
   if (maxBytes && contentLength && contentLength > maxBytes) throw new Error('FILE_TOO_LARGE')
-  const buffer = await response.arrayBuffer()
+  let buffer
+  try {
+    buffer = await response.arrayBuffer()
+  } catch (error) {
+    if (error?.name === 'TimeoutError' || (deadline.aborted && requestSignal.reason === deadline.reason)) {
+      throw new Error('PREVIEW_TIMEOUT', { cause: error })
+    }
+    throw error
+  }
   if (maxBytes && buffer.byteLength > maxBytes) throw new Error('FILE_TOO_LARGE')
   return { buffer, etag: response.headers.get('etag') }
 }
@@ -39,6 +50,7 @@ export function previewErrorMessage(error) {
     PREVIEW_URL_EXPIRED: 'The secure preview link expired or access was denied. Request a fresh preview and try again.',
     PREVIEW_NOT_FOUND: 'This file could not be found in storage.',
     PREVIEW_FETCH_FAILED: 'The file could not be loaded for preview.',
+    PREVIEW_TIMEOUT: 'The file took too long to load from storage. Try opening it again.',
     INVALID_LEGACY_DOC: 'This file does not contain a valid Word 97–2003 document. It may have the wrong extension or be damaged.',
     LEGACY_DOC_ENCRYPTED: 'Password-protected legacy Word documents cannot be previewed. Download the original and open it in Microsoft Word.',
     LEGACY_DOC_UNSUPPORTED: 'This legacy Word document uses content the browser renderer could not read. Download the original to open it in Microsoft Word.',

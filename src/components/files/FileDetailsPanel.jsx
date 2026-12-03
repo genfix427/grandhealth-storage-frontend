@@ -7,7 +7,14 @@ import { getTypeLabel } from '../../utils/fileTypes.js'
 
 export default function FileDetailsPanel({ file, onClose, onPreview, onDownload, onDelete, canDelete, downloading }) {
   if (!file) return null
-  const copy = async (value, label) => { await navigator.clipboard.writeText(value); toast.success(`${label} copied`) }
+  const copy = async (value, label) => {
+    try {
+      await navigator.clipboard.writeText(value)
+      toast.success(`${label} copied`)
+    } catch {
+      toast.error('Clipboard access was blocked. You can select and copy the text from file details.')
+    }
+  }
   return <aside className="details-panel">
     <header><div><span>File details</span><h2>{file.name}</h2></div><button className="icon-btn" onClick={onClose} aria-label="Close details"><X size={19} /></button></header>
     <button className="details-preview" onClick={() => onPreview(file)}><FileIcon name={file.name} size={42} /><FileSearch size={24} /><span>Open a secure, short-lived preview of this file.</span></button>

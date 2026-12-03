@@ -1,7 +1,7 @@
 /* global __WORD_CONVERTER_DIRECTORY__ */
 import { isOleDocument, isZipDocument } from './wordFormat.js'
 
-export function openLegacyWordConverter() {
+export function openLegacyWordConverter({ initializeTimeout = 150_000, conversionTimeout } = {}) {
   if (!globalThis.crossOriginIsolated || typeof SharedArrayBuffer === 'undefined') {
     throw new Error('LEGACY_EDIT_ISOLATION_REQUIRED')
   }
@@ -53,11 +53,11 @@ export function openLegacyWordConverter() {
         sofficeWasm: `${baseUrl}soffice.wasm`,
         sofficeData: `${baseUrl}soffice.data`,
         sofficeWorkerJs: `${baseUrl}soffice.worker.js`,
-      }, 150_000)
+      }, initializeTimeout)
     },
     convert(buffer, { inputFormat, outputFormat }) {
       const bytes = new Uint8Array(buffer.slice(0))
-      const timeout = outputFormat === 'docx' ? 45_000 : 90_000
+      const timeout = conversionTimeout ?? (outputFormat === 'docx' ? 45_000 : 90_000)
       return request('convert', { inputData: bytes, inputExt: inputFormat, outputFormat }, timeout, [bytes.buffer])
     },
     destroy() {

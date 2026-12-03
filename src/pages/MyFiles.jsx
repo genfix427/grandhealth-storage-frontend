@@ -7,9 +7,11 @@ import { useAuth } from '../auth/useAuth.js'
 import { PERMISSIONS } from '../auth/permissions.js'
 import { useDebounce } from '../hooks/useDebounce.js'
 import { useFiles, useFilesApi } from '../hooks/useFiles.js'
+import { forgetFolderFile, forgetFolderTree, mergeFolderFiles, recordFolderFiles, useRecentFolderFiles } from '../hooks/recentFolderFiles.js'
 import { useFilePreview } from '../hooks/useFilePreview.js'
 import { getFileType } from '../utils/fileTypes.js'
-import { isFolderMarker, normalizeFolder, normalizeRelativeFolder } from '../utils/validators.js'
+import { folderFromObjectKey } from '../utils/fileEditing.js'
+import { isFileInFolder, isFolderMarker, normalizeFolder, normalizeRelativeFolder } from '../utils/validators.js'
 import Button from '../components/ui/Button.jsx'
 import EmptyState from '../components/ui/EmptyState.jsx'
 import ErrorState from '../components/ui/ErrorState.jsx'
@@ -21,6 +23,7 @@ import FileCard from '../components/files/FileCard.jsx'
 import FileTable from '../components/files/FileTable.jsx'
 import FileDetailsPanel from '../components/files/FileDetailsPanel.jsx'
 import UploadManager from '../components/files/UploadManager.jsx'
+import UploadFolderPicker from '../components/files/UploadFolderPicker.jsx'
 import CreateFolderModal from '../components/files/CreateFolderModal.jsx'
 import DeleteConfirmationModal from '../components/files/DeleteConfirmationModal.jsx'
 
@@ -31,6 +34,7 @@ export default function MyFiles() {
   const folder = normalizeRelativeFolder(params.get('folder') || '')
   const queryClient = useQueryClient()
   const query = useFiles(folder)
+  const recentFiles = useRecentFolderFiles(folder)
   const filesApi = useFilesApi()
   const { can } = useAuth()
   const [search, setSearch] = useState('')
@@ -44,11 +48,13 @@ export default function MyFiles() {
   const [downloading, setDownloading] = useState(false)
   const [deleteTarget, setDeleteTarget] = useState(null)
   const [deleting, setDeleting] = useState(false)
+  const [copySource, setCopySource] = useState(null)
+  const [copying, setCopying] = useState(false)
 
   useEffect(() => { localStorage.setItem('ghs-file-view', view) }, [view])
   useEffect(() => { localStorage.setItem('ghs-file-sort', sort) }, [sort])
 
-  const loadedFiles = useMemo(() => (query.data?.pages.flatMap((page) => page.files || []) || []).filter((file) => !isFolderMarker(file)), [query.data])
+  const loadedFiles = useMemo(() => mergeFolderFiles(query.data?.pages, recentFiles).filter((file) => !isFolderMarker(file)), [query.data, recentFiles])
   const folders = useMemo(() => [...new Set(query.data?.pages.flatMap((page) => page.folders || []) || [])], [query.data])
   const files = useMemo(() => {
     const needle = debouncedSearch.trim().toLowerCase()
@@ -69,6 +75,7 @@ export default function MyFiles() {
   const preview = useFilePreview(files)
   const canDeleteFiles = can(PERMISSIONS.DELETE_FILES)
   const canDeleteFolders = can(PERMISSIONS.DELETE_FOLDERS)
+  const canWrite = can(PERMISSIONS.UPLOAD_FILES)
   const openUpload = () => setUploadFolder(folder)
 
   const navigateFolder = (nextFolder) => {
@@ -88,23 +95,53 @@ export default function MyFiles() {
   }
   const requestFileDelete = (file) => setDeleteTarget({ type: 'file', name: file.name, file })
   const requestFolderDelete = (folderPath, name) => setDeleteTarget({ type: 'folder', name, folder: normalizeFolder(folderPath) })
+  const copyFile = async (destination) => {
+    if (!copySource || copying) return
+    setCopying(true)
+    try {
+      const copied = await filesApi.copyFile(copySource.key, destination)
+      if (!isFileInFolder(copied?.key, destination) || copied.key === copySource.key) {
+        throw new Error('Storage did not confirm a copy in the selected folder.')
+      }
+      setCopySource(null)
+      if (destination === folder) { setSearch(''); setType('all') }
+      await recordFolderFiles(queryClient, destination, [copied])
+      toast.success('File copied to the selected folder.')
+    } catch (error) {
+      toast.error(error?.message || 'The file could not be copied.')
+    } finally {
+      setCopying(false)
+    }
+  }
+  const fileSaved = (result) => {
+    if (!result?.key) return query.refetch()
+    return recordFolderFiles(queryClient, folderFromObjectKey(result.key), [{
+      key: result.key, name: result.filename, size: result.size, lastModified: new Date().toISOString(),
+    }])
+  }
   const confirmDelete = async () => {
     if (!deleteTarget) return
     setDeleting(true)
     try {
       if (deleteTarget.type === 'file') {
         await filesApi.deleteFile(deleteTarget.file.key)
+        forgetFolderFile(queryClient, folderFromObjectKey(deleteTarget.file.key), deleteTarget.file.key)
         if (selected?.key === deleteTarget.file.key) setSelected(null)
         if (preview.file?.key === deleteTarget.file.key) preview.closePreview()
         toast.success(`“${deleteTarget.name}” was permanently deleted.`)
       } else {
         await filesApi.deleteFolder(deleteTarget.folder)
+        forgetFolderTree(queryClient, deleteTarget.folder)
         toast.success(`Folder “${deleteTarget.name}” and its contents were permanently deleted.`)
       }
       setDeleteTarget(null)
       await query.refetch()
     } catch (error) {
-      toast.error(error?.message || 'Deletion failed. Nothing else was changed.')
+      if (error?.code === 'PARTIAL_FOLDER_DELETE') {
+        forgetFolderTree(queryClient, deleteTarget.folder)
+        await query.refetch()
+      }
+      toast.error(error?.message || 'Deletion failed.')
     } finally {
       setDeleting(false)
     }
@@ -117,7 +154,7 @@ export default function MyFiles() {
       {query.isLoading ? <LoadingSkeleton rows={view === 'grid' ? 8 : 6} cards={view === 'grid'} /> : query.isError ? <ErrorState message={query.error.status === 500 ? 'The request reached AWS, but the storage service failed. Check the Lambda logs and its S3 permissions.' : query.error.message} requestId={query.error.requestId} onRetry={query.refetch} /> : <>
         {folders.length > 0 && !debouncedSearch && type === 'all' && <section className="folder-section"><h2>Folders</h2><div className="folder-grid">{folders.map((item) => <FolderCard key={item} folder={item} onOpen={() => navigateFolder(normalizeFolder(item))} onDelete={requestFolderDelete} canDelete={canDeleteFolders} />)}</div></section>}
         <section className="file-section"><div className="file-section-title"><h2>Files</h2><span>{files.length} visible</span></div>
-          {files.length ? view === 'grid' ? <div className="file-grid">{files.map((file) => <FileCard key={file.key} file={file} selected={selected?.key === file.key} onSelect={() => setSelected(file)} onPreview={preview.openPreview} onDownload={download} onDelete={requestFileDelete} canDelete={canDeleteFiles} downloading={downloading} />)}</div> : <FileTable files={files} selectedKey={selected?.key} onSelect={setSelected} onPreview={preview.openPreview} onDownload={download} onDelete={requestFileDelete} canDelete={canDeleteFiles} downloading={downloading} /> : <EmptyState icon={debouncedSearch || type !== 'all' ? SearchX : FolderOpen} title={debouncedSearch || type !== 'all' ? 'No matching loaded files' : 'This folder is empty'} description={debouncedSearch || type !== 'all' ? 'Try changing your search or filter. Search only covers results already loaded.' : can(PERMISSIONS.UPLOAD_FILES) ? 'Create a folder or upload a file to organize this location.' : 'There are no files available in this folder.'} action={can(PERMISSIONS.UPLOAD_FILES) && !debouncedSearch && type === 'all' ? <div className="empty-actions"><Button variant="secondary" onClick={() => setCreateFolderOpen(true)}><FolderOpen size={17} />New folder</Button><Button onClick={openUpload}><CloudUpload size={17} />Upload files</Button></div> : null} />}
+          {files.length ? view === 'grid' ? <div className="file-grid">{files.map((file) => <FileCard key={file.key} file={file} selected={selected?.key === file.key} onSelect={() => setSelected(file)} onPreview={preview.openPreview} onDownload={download} onCopy={canWrite ? setCopySource : undefined} onDelete={requestFileDelete} canDelete={canDeleteFiles} downloading={downloading} />)}</div> : <FileTable files={files} selectedKey={selected?.key} onSelect={setSelected} onPreview={preview.openPreview} onDownload={download} onCopy={canWrite ? setCopySource : undefined} onDelete={requestFileDelete} canDelete={canDeleteFiles} downloading={downloading} /> : <EmptyState icon={debouncedSearch || type !== 'all' ? SearchX : FolderOpen} title={debouncedSearch || type !== 'all' ? 'No matching loaded files' : 'This folder is empty'} description={debouncedSearch || type !== 'all' ? 'Try changing your search or filter. Search only covers results already loaded.' : canWrite ? 'Create a folder or upload a file to organize this location.' : 'There are no files available in this folder.'} action={canWrite && !debouncedSearch && type === 'all' ? <div className="empty-actions"><Button variant="secondary" onClick={() => setCreateFolderOpen(true)}><FolderOpen size={17} />New folder</Button><Button onClick={openUpload}><CloudUpload size={17} />Upload files</Button></div> : null} />}
         </section>
         {query.hasNextPage && <div className="load-more"><Button variant="secondary" loading={query.isFetchingNextPage} onClick={() => query.fetchNextPage()}>Load more results</Button><span>Additional API pages are available.</span></div>}
       </>}
@@ -125,10 +162,14 @@ export default function MyFiles() {
     <FileDetailsPanel file={selected} onClose={() => setSelected(null)} onPreview={preview.openPreview} onDownload={download} onDelete={requestFileDelete} canDelete={canDeleteFiles} downloading={downloading} />
     {uploadFolder !== null && <UploadManager
       open onClose={() => setUploadFolder(null)} folder={uploadFolder} filesApi={filesApi}
-      onComplete={() => queryClient.invalidateQueries({ queryKey: ['files', uploadFolder], exact: true })}
+      onComplete={(files) => {
+        if (folder === uploadFolder) { setSearch(''); setType('all') }
+        return recordFolderFiles(queryClient, uploadFolder, files)
+      }}
     />}
     <CreateFolderModal open={createFolderOpen} onClose={() => setCreateFolderOpen(false)} parentFolder={folder} filesApi={filesApi} onComplete={query.refetch} />
     <DeleteConfirmationModal target={deleteTarget} deleting={deleting} onClose={() => setDeleteTarget(null)} onConfirm={confirmDelete} />
-    {preview.file && <Suspense fallback={null}><FilePreviewModal key={preview.file.key} file={preview.file} filesApi={filesApi} canEdit={can(PERMISSIONS.UPLOAD_FILES)} onClose={preview.closePreview} onDownload={download} onSaved={query.refetch} onPrevious={preview.previous} onNext={preview.next} hasPrevious={preview.hasPrevious} hasNext={preview.hasNext} /></Suspense>}
+    {copySource && <UploadFolderPicker title="Copy file" description={copySource.name} submitLabel="Copy here" initialFolder={folder} busy={copying} onClose={() => setCopySource(null)} onSelect={copyFile} />}
+    {preview.file && <Suspense fallback={null}><FilePreviewModal key={preview.file.key} file={preview.file} filesApi={filesApi} canEdit={canWrite} onClose={preview.closePreview} onDownload={download} onSaved={fileSaved} onPrevious={preview.previous} onNext={preview.next} hasPrevious={preview.hasPrevious} hasNext={preview.hasNext} /></Suspense>}
   </div>
 }

@@ -41,6 +41,9 @@ export function createFilesApi(apiRequest, putImpl = putPresignedFile) {
     createPreviewUrl(key, signal) {
       return apiRequest('/files/download-url', { method: 'POST', body: { key }, signal })
     },
+    copyFile(key, folder, signal) {
+      return apiRequest('/files/copy', { method: 'POST', body: { key, folder }, signal })
+    },
     async replaceFile({ key, filename, folder = '', data, signal, expectedETag }) {
       if (typeof key !== 'string' || !key) {
         throw new ApiError('The existing file key is missing. Reopen the file and try again.', { code: 'MISSING_REPLACEMENT_KEY' })

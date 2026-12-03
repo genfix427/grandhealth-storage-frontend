@@ -4,7 +4,7 @@ import { toast } from 'sonner'
 import Modal from '../ui/Modal.jsx'
 import Button from '../ui/Button.jsx'
 import { formatBytes } from '../../utils/formatters.js'
-import { validateUploadFile } from '../../utils/validators.js'
+import { isFileInFolder, validateUploadFile } from '../../utils/validators.js'
 
 function uploadToS3(url, file, onProgress, onRegister) {
   return new Promise((resolve, reject) => {
@@ -46,15 +46,15 @@ export default function UploadManager({ open, onClose, folder, filesApi, onCompl
       if (typeof response?.url !== 'string' || !response.url) {
         throw new Error('The storage API did not return an upload URL for this folder.')
       }
-      const separator = typeof response?.key === 'string' ? response.key.lastIndexOf('/') : -1
-      if (separator < 0 || separator === response.key.length - 1 || response.key.slice(0, separator + 1) !== `company/${folder}`) {
+      if (!isFileInFolder(response.key, folder)) {
         patchItem(item.id, { status: 'failed', error: 'Storage returned a different folder. The file was not uploaded.' })
         return false
       }
-      await uploadToS3(response.url, item.file, (progress) => patchItem(item.id, { status: 'uploading', progress }), (xhr) => controllers.current.set(item.id, xhr))
+      patchItem(item.id, { status: 'uploading' })
+      await uploadToS3(response.url, item.file, (progress) => patchItem(item.id, { progress }), (xhr) => controllers.current.set(item.id, xhr))
       controllers.current.delete(item.id)
       patchItem(item.id, { status: 'complete', progress: 100, key: response.key })
-      return true
+      return { key: response.key, name: response.filename || item.name, size: item.file.size, lastModified: new Date().toISOString() }
     } catch (error) {
       controllers.current.delete(item.id)
       if (error?.name === 'AbortError') patchItem(item.id, { status: 'cancelled', error: 'Upload cancelled.' })
@@ -65,8 +65,11 @@ export default function UploadManager({ open, onClose, folder, filesApi, onCompl
 
   const uploadItems = async (pending) => {
     const results = await Promise.all(pending.map(uploadOne))
-    const successful = results.filter(Boolean).length
-    if (successful) { toast.success(`${successful} ${successful === 1 ? 'file' : 'files'} uploaded securely`); onComplete() }
+    const uploaded = results.filter(Boolean)
+    if (uploaded.length) {
+      toast.success(`${uploaded.length} ${uploaded.length === 1 ? 'file' : 'files'} uploaded securely`)
+      await onComplete(uploaded)
+    }
   }
   const pending = items.filter(({ status }) => ['ready', 'failed', 'cancelled'].includes(status))
   const destination = folder ? `My Files / ${folder.slice(0, -1).split('/').join(' / ')}` : 'My Files (root)'

@@ -5,6 +5,11 @@ import FilePreviewModal from './FilePreviewModal.jsx'
 vi.mock('./TextPreview.jsx', () => ({ default: ({ file }) => <div>Text preview ready for {file.name}</div> }))
 vi.mock('./LegacyWordPreview.jsx', () => ({ default: ({ file }) => <div>Legacy Word preview ready for {file.name}</div> }))
 vi.mock('./FileEditorModal.jsx', () => ({ default: ({ file }) => <div role="dialog">Editor ready for {file.name}</div> }))
+const { openConverter, destroyConverter } = vi.hoisted(() => ({ openConverter: vi.fn(), destroyConverter: vi.fn() }))
+vi.mock('../../utils/legacyWordConverter.js', () => ({
+  openLegacyWordConverter: openConverter,
+  convertWordDocument: vi.fn(),
+}))
 
 const baseProps = { onClose: vi.fn(), onDownload: vi.fn(), onPrevious: vi.fn(), onNext: vi.fn(), hasPrevious: true, hasNext: true }
 
@@ -46,9 +51,17 @@ describe('file preview modal', () => {
     const filesApi = { createPreviewUrl: vi.fn().mockResolvedValue({ url: 'https://s3.example/private-doc' }) }
     render(<FilePreviewModal {...baseProps} file={{ key: 'records/letter.doc', name: 'letter.doc', size: 1536, lastModified: '2026-01-01' }} filesApi={filesApi} />)
     expect(await screen.findByText('Legacy Word preview ready for letter.doc', {}, { timeout: 3000 })).toBeInTheDocument()
-    expect(screen.getByText(/some images, tables, or charts may be missing/i)).toBeInTheDocument()
+    expect(screen.getByText('Quick preview')).toBeInTheDocument()
+    expect(openConverter).not.toHaveBeenCalled()
     expect(filesApi.createPreviewUrl).toHaveBeenCalledWith('records/letter.doc', expect.any(AbortSignal))
     expect(fetch).toHaveBeenCalledOnce()
+    openConverter.mockReturnValueOnce({ initialize: () => new Promise(() => {}), destroy: destroyConverter })
+    fireEvent.click(screen.getByRole('button', { name: 'Show full layout' }))
+    expect(openConverter).toHaveBeenCalledOnce()
+    expect(screen.getByText('Legacy Word preview ready for letter.doc')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel full layout' }))
+    expect(destroyConverter).toHaveBeenCalledOnce()
+    expect(screen.getByText('Quick preview')).toBeInTheDocument()
   })
 
   it('only exposes the editor to users with edit permission', async () => {

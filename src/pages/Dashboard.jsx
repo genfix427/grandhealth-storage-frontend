@@ -7,6 +7,7 @@ import { toast } from 'sonner'
 import { useAuth } from '../auth/useAuth.js'
 import { PERMISSIONS } from '../auth/permissions.js'
 import { useFiles, useFilesApi } from '../hooks/useFiles.js'
+import { mergeFolderFiles, recordFolderFiles, useRecentFolderFiles } from '../hooks/recentFolderFiles.js'
 import { useFilePreview } from '../hooks/useFilePreview.js'
 import { formatBytes, formatRelativeDate } from '../utils/formatters.js'
 import { getFileType } from '../utils/fileTypes.js'
@@ -31,10 +32,11 @@ export default function Dashboard() {
   const queryClient = useQueryClient()
   const { identity, can } = useAuth()
   const query = useFiles('')
+  const recentRootFiles = useRecentFolderFiles('')
   const filesApi = useFilesApi()
   const [choosingUploadFolder, setChoosingUploadFolder] = useState(false)
   const [uploadFolder, setUploadFolder] = useState(null)
-  const files = useMemo(() => (query.data?.pages.flatMap((page) => page.files || []) || []).filter((file) => !isFolderMarker(file)), [query.data])
+  const files = useMemo(() => mergeFolderFiles(query.data?.pages, recentRootFiles).filter((file) => !isFolderMarker(file)), [query.data, recentRootFiles])
   const folders = useMemo(() => query.data?.pages.flatMap((page) => page.folders || []) || [], [query.data])
   const totalSize = files.reduce((sum, file) => sum + (Number(file.size) || 0), 0)
   const breakdown = useMemo(() => Object.entries(files.reduce((acc, file) => { const type = getFileType(file.name); acc[type] = (acc[type] || 0) + 1; return acc }, {})).map(([name, value]) => ({ name, value })), [files])
@@ -63,7 +65,7 @@ export default function Dashboard() {
     }} />}
     {uploadFolder !== null && <UploadManager
       open onClose={() => setUploadFolder(null)} folder={uploadFolder} filesApi={filesApi}
-      onComplete={() => queryClient.invalidateQueries({ queryKey: ['files', uploadFolder], exact: true })}
+      onComplete={(files) => recordFolderFiles(queryClient, uploadFolder, files)}
     />}
     {preview.file && <Suspense fallback={null}><FilePreviewModal key={preview.file.key} file={preview.file} filesApi={filesApi} canEdit={can(PERMISSIONS.UPLOAD_FILES)} onClose={preview.closePreview} onDownload={download} onSaved={query.refetch} onPrevious={preview.previous} onNext={preview.next} hasPrevious={preview.hasPrevious} hasNext={preview.hasNext} /></Suspense>}
   </div>

@@ -33,6 +33,12 @@ export function isFolderMarker(file) {
   return file?.name === FOLDER_MARKER_NAME || file?.key?.split('/').pop() === FOLDER_MARKER_NAME
 }
 
+export function isFileInFolder(key, folder) {
+  if (typeof key !== 'string') return false
+  const separator = key.lastIndexOf('/')
+  return separator < key.length - 1 && key.slice(0, separator + 1) === `company/${folder}`
+}
+
 export function normalizeFolder(folder = '') {
   return normalizeRelativeFolder(folder.replace(/^\/+/, '').replace(/^company\//, ''))
 }

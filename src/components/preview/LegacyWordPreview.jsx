@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { previewErrorMessage } from '../../utils/previewHelpers.js'
 import { isOleDocument } from '../../utils/wordFormat.js'
+import { readLegacyWord } from '../../utils/readLegacyWord.js'
 import PreviewLoading from './PreviewLoading.jsx'
 import PreviewError from './PreviewError.jsx'
 
@@ -16,7 +17,8 @@ export default function LegacyWordPreview({ file, zoom, onDownload, documentByte
   const [error, setError] = useState(null)
 
   useEffect(() => {
-    let active = true
+    const controller = new AbortController()
+    const { signal } = controller
     const container = containerRef.current
 
     ;(async () => {
@@ -24,17 +26,15 @@ export default function LegacyWordPreview({ file, zoom, onDownload, documentByte
       setError(null)
       try {
         if (!isOleDocument(documentBytes)) throw new Error('INVALID_LEGACY_DOC')
-        const { parseMsDocToHtml, mountMsDoc } = await import('@file-viewer/doc')
-        if (!active || !container) return
-        const rendered = await parseMsDocToHtml(documentBytes, {
-          parseOptions: { maxPictureBytes: 12 * 1024 * 1024 },
-          renderOptions: { externalLinkPolicy: 'block', externalResourcePolicy: 'block' },
-        })
-        if (!active || !container) return
+        const [rendered, { mountMsDoc }] = await Promise.all([
+          readLegacyWord(documentBytes, signal),
+          import('@file-viewer/doc'),
+        ])
+        if (signal.aborted || !container) return
         mountMsDoc(container, rendered)
         setStatus('ready')
       } catch (cause) {
-        if (cause?.name !== 'AbortError' && active) {
+        if (!signal.aborted) {
           setError(normalizeLegacyDocError(cause))
           setStatus('error')
         }
@@ -42,7 +42,7 @@ export default function LegacyWordPreview({ file, zoom, onDownload, documentByte
     })()
 
     return () => {
-      active = false
+      controller.abort()
       container?.replaceChildren()
     }
   }, [documentBytes])

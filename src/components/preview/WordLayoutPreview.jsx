@@ -12,8 +12,9 @@ const PdfPreview = lazy(() => import('./PdfPreview.jsx'))
 export default function WordLayoutPreview({ url, file, signal, kind, onError, ...viewerProps }) {
   const [documentBytes, setDocumentBytes] = useState(null)
   const [pdfUrl, setPdfUrl] = useState(null)
-  const [showBasic, setShowBasic] = useState(false)
-  const [layoutUnavailable, setLayoutUnavailable] = useState(false)
+  const [layoutAttempt, setLayoutAttempt] = useState(0)
+  const [showLayout, setShowLayout] = useState(false)
+  const [layoutFailed, setLayoutFailed] = useState(false)
 
   useEffect(() => {
     const controller = new AbortController()
@@ -38,7 +39,7 @@ export default function WordLayoutPreview({ url, file, signal, kind, onError, ..
   }, [url, signal, kind, file.size, onError])
 
   useEffect(() => {
-    if (!documentBytes) return undefined
+    if (!documentBytes || !layoutAttempt) return undefined
     let active = true
     let converter
     let objectUrl
@@ -47,7 +48,7 @@ export default function WordLayoutPreview({ url, file, signal, kind, onError, ..
       try {
         const inputFormat = isOleDocument(documentBytes) ? 'doc' : 'docx'
         if (inputFormat === 'docx' && !isZipDocument(documentBytes)) throw new Error('INVALID_WORD_DOCUMENT')
-        converter = openLegacyWordConverter()
+        converter = openLegacyWordConverter({ initializeTimeout: 30_000, conversionTimeout: 30_000 })
         await converter.initialize()
         if (!active) return
         const pdf = await convertWordDocument(converter, documentBytes, inputFormat, 'pdf')
@@ -55,7 +56,7 @@ export default function WordLayoutPreview({ url, file, signal, kind, onError, ..
         objectUrl = URL.createObjectURL(pdf)
         setPdfUrl(objectUrl)
       } catch {
-        if (active) setLayoutUnavailable(true)
+        if (active) setLayoutFailed(true)
       } finally {
         converter?.destroy()
         converter = undefined
@@ -69,39 +70,50 @@ export default function WordLayoutPreview({ url, file, signal, kind, onError, ..
       converter = undefined
       if (objectUrl) URL.revokeObjectURL(objectUrl)
     }
-  }, [documentBytes])
+  }, [documentBytes, layoutAttempt])
 
   if (!documentBytes) return <PreviewLoading label="Loading Word document…" />
   const BasicPreview = isOleDocument(documentBytes) || (kind === PREVIEW_KINDS.LEGACY_DOC && !isZipDocument(documentBytes))
     ? LegacyWordPreview
     : WordPreview
-  const useBasic = showBasic || layoutUnavailable
-  const isPreparing = !pdfUrl && !layoutUnavailable
+  const isPreparing = layoutAttempt > 0 && !pdfUrl && !layoutFailed
+  const useLayout = showLayout && Boolean(pdfUrl) && !layoutFailed
+  const toggleLayout = () => {
+    if (isPreparing) {
+      setLayoutAttempt(0)
+      setShowLayout(false)
+    } else if (useLayout) {
+      setShowLayout(false)
+    } else {
+      setShowLayout(true)
+      if (!pdfUrl || layoutFailed) {
+        setPdfUrl(null)
+        setLayoutFailed(false)
+        setLayoutAttempt((attempt) => attempt + 1)
+      }
+    }
+  }
 
   return (
     <div className="word-layout-preview">
       <div className="word-layout-toolbar">
         <span role="status">
-          {layoutUnavailable
-            ? 'Basic preview. Some images, tables, or charts may be missing.'
+          {layoutFailed
+            ? 'Full layout unavailable. You can continue reading in Quick preview.'
             : isPreparing
-              ? 'Preparing document layout…'
-              : useBasic ? 'Basic preview' : 'Document layout'}
+              ? 'Preparing full layout…'
+              : useLayout ? 'Document layout' : 'Quick preview'}
         </span>
-        {!layoutUnavailable && (!showBasic || pdfUrl) && (
-          <button type="button" onClick={() => setShowBasic((value) => !value)}>
-            {useBasic ? 'Show document layout' : 'Show basic preview'}
-          </button>
-        )}
+        <button type="button" onClick={toggleLayout}>
+          {isPreparing ? 'Cancel full layout' : useLayout ? 'Show quick preview' : layoutFailed ? 'Retry full layout' : 'Show full layout'}
+        </button>
       </div>
       <div className="word-layout-content">
         <Suspense fallback={<PreviewLoading label="Loading Word preview…" />}>
-          {useBasic ? (
-            <BasicPreview {...viewerProps} file={file} documentBytes={documentBytes} />
-          ) : pdfUrl ? (
-            <PdfPreview {...viewerProps} url={pdfUrl} file={file} wordLayout onError={() => setLayoutUnavailable(true)} />
+          {useLayout ? (
+            <PdfPreview {...viewerProps} url={pdfUrl} file={file} wordLayout onError={() => setLayoutFailed(true)} />
           ) : (
-            <PreviewLoading label="Rendering Word pages. The first preview may take a minute." />
+            <BasicPreview {...viewerProps} file={file} documentBytes={documentBytes} />
           )}
         </Suspense>
       </div>

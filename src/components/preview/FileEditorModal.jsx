@@ -128,7 +128,7 @@ export default function FileEditorModal({ file, kind, filesApi, onClose, onDownl
               const { convertWordDocument, openLegacyWordConverter } = await import('../../utils/legacyWordConverter.js')
               if (!active) return
               try {
-                const converter = openLegacyWordConverter()
+                const converter = openLegacyWordConverter({ initializeTimeout: 8_000, conversionTimeout: 8_000 })
                 converterRef.current = converter
                 await converter.initialize()
                 if (!active) return

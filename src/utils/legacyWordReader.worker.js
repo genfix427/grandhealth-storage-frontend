@@ -7,12 +7,12 @@ self.onmessage = ({ data }) => {
       self.postMessage({ error: 'LEGACY_EDIT_ENCRYPTED' })
       return
     }
-    const { html } = renderMsDoc(parsed, {
+    const { html, css, layoutPages } = renderMsDoc(parsed, {
       reviewMode: 'final',
       externalLinkPolicy: 'block',
       externalResourcePolicy: 'block',
     })
-    self.postMessage({ html })
+    self.postMessage({ html, css, layoutPages: layoutPages?.map(({ width, height }) => ({ width, height })) })
   } catch (error) {
     const encrypted = /encrypt|password/i.test(error?.message || '')
     self.postMessage({ error: encrypted ? 'LEGACY_EDIT_ENCRYPTED' : 'LEGACY_EDIT_RECOVERY_FAILED' })

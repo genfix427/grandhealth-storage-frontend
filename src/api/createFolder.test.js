@@ -3,7 +3,7 @@ import { createFolder } from './createFolder.js'
 
 describe('createFolder', () => {
   it('creates a private marker object through the existing signed upload flow', async () => {
-    const filesApi = { createUploadUrl: vi.fn().mockResolvedValue({ url: 'https://s3.example/folder' }) }
+    const filesApi = { createUploadUrl: vi.fn().mockResolvedValue({ url: 'https://s3.example/folder', key: 'company/reports/Annual Reports/uuid-.folder' }) }
     const put = vi.fn().mockResolvedValue({ ok: true })
 
     await expect(createFolder(filesApi, 'reports/', 'Annual Reports', put)).resolves.toBe('reports/Annual Reports/')

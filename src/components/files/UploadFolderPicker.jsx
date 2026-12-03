@@ -8,12 +8,12 @@ import Modal from '../ui/Modal.jsx'
 import FileBreadcrumbs from './FileBreadcrumbs.jsx'
 import FolderCard from './FolderCard.jsx'
 
-export default function UploadFolderPicker({ onClose, onSelect }) {
-  const [folder, setFolder] = useState('')
+export default function UploadFolderPicker({ onClose, onSelect, initialFolder = '', title = 'Choose upload folder', description, submitLabel = 'Use this folder', busy = false }) {
+  const [folder, setFolder] = useState(initialFolder)
   const query = useFiles(folder)
   const folders = [...new Set(query.data?.pages.flatMap((page) => page.folders || []) || [])]
 
-  return <Modal open onClose={onClose} title="Choose upload folder" size="lg">
+  return <Modal open onClose={busy ? () => {} : onClose} title={title} description={description} size="lg">
     <div className="upload-body upload-folder-picker">
       <FileBreadcrumbs folder={folder} onNavigate={setFolder} />
       {query.isLoading ? <p role="status">Loading folders…</p>
@@ -26,9 +26,9 @@ export default function UploadFolderPicker({ onClose, onSelect }) {
       </Button>}
     </div>
     <footer className="modal-footer">
-      <Button variant="ghost" onClick={onClose}>Cancel</Button>
-      <Button disabled={query.isLoading || query.isError} onClick={() => onSelect(folder)}>
-        <Folder size={17} />Use this folder
+      <Button variant="ghost" onClick={onClose} disabled={busy}>Cancel</Button>
+      <Button disabled={query.isLoading || query.isError || busy} loading={busy} onClick={() => onSelect(folder)}>
+        <Folder size={17} />{submitLabel}
       </Button>
     </footer>
   </Modal>
