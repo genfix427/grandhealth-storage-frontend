@@ -14,4 +14,14 @@ describe('legacy Word export', () => {
     const converter = { convert: vi.fn().mockResolvedValue(Uint8Array.of(0x50, 0x4b, 0x03, 0x04)) }
     await expect(convertWordDocument(converter, new ArrayBuffer(8), 'docx', 'doc')).rejects.toThrow('LEGACY_EDIT_INVALID_EXPORT')
   })
+
+  it('validates PDF output for document layout preview', async () => {
+    const converter = { convert: vi.fn().mockResolvedValue(new TextEncoder().encode('%PDF-1.7')) }
+    const buffer = new ArrayBuffer(8)
+    const output = await convertWordDocument(converter, buffer, 'docx', 'pdf')
+    expect(output.type).toBe('application/pdf')
+    expect(converter.convert).toHaveBeenCalledWith(buffer, { inputFormat: 'docx', outputFormat: 'pdf' })
+    converter.convert.mockResolvedValue(Uint8Array.of(0x50, 0x4b, 0x03, 0x04))
+    await expect(convertWordDocument(converter, buffer, 'docx', 'pdf')).rejects.toThrow('LEGACY_EDIT_INVALID_EXPORT')
+  })
 })

@@ -4,11 +4,11 @@ import FileEditorModal from './FileEditorModal.jsx'
 import { PREVIEW_KINDS } from '../../utils/previewTypes.js'
 
 const wordMocks = vi.hoisted(() => ({
-  importDocx: vi.fn().mockResolvedValue(undefined),
+  importDocx: vi.fn().mockResolvedValue('<p>Imported report</p>'),
+  setDocument: vi.fn(),
   destroy: vi.fn(),
   toBlob: vi.fn().mockResolvedValue(new Blob(['edited docx'])),
   onUpdate: null,
-  initialContent: '',
 }))
 const legacyMocks = vi.hoisted(() => ({
   converter: { initialize: vi.fn(), destroy: vi.fn() },
@@ -29,9 +29,8 @@ vi.mock('@raazkhnl/rk-editor-ui', () => ({
   EditorShell: class {
     constructor(options) {
       wordMocks.onUpdate = options.onUpdate
-      wordMocks.initialContent = options.initialContent
       this.editor = {
-        importDocx: wordMocks.importDocx,
+        setDocument: wordMocks.setDocument,
         styleManager: {},
         getJSON: () => ({ type: 'doc', content: [] }),
         getPageLayout: () => ({ pageSize: 'Letter' }),
@@ -42,6 +41,7 @@ vi.mock('@raazkhnl/rk-editor-ui', () => ({
 }))
 
 vi.mock('@raazkhnl/rk-editor-core', () => ({
+  ImportEngine: class { importDocx(...args) { return wordMocks.importDocx(...args) } },
   ExportEngine: class { toBlob(...args) { return wordMocks.toBlob(...args) } },
 }))
 
@@ -108,7 +108,6 @@ describe('file editor', () => {
   })
 
   it('opens DOCX files in the browser editor and saves an exported DOCX revision', async () => {
-    wordMocks.importDocx.mockResolvedValue(undefined)
     wordMocks.toBlob.mockResolvedValue(new Blob(['edited docx']))
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('docx bytes', { status: 200, headers: { 'content-length': '10' } })))
     vi.stubGlobal('confirm', vi.fn().mockReturnValue(true))
@@ -170,7 +169,7 @@ describe('file editor', () => {
     }
     render(<FileEditorModal file={file} kind={PREVIEW_KINDS.LEGACY_DOC} filesApi={filesApi} onClose={vi.fn()} onDownload={vi.fn()} />)
     expect(await screen.findByText(/recovered content. review it/i)).toBeInTheDocument()
-    expect(wordMocks.initialContent).toBe('<p>Recovered report</p>')
+    expect(wordMocks.setDocument).toHaveBeenCalledWith('<p>Recovered report</p>')
     act(() => wordMocks.onUpdate())
     const save = screen.getByRole('button', { name: /save changes/i })
     fireEvent.click(save)

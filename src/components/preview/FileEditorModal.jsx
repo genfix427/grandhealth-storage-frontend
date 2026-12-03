@@ -10,6 +10,7 @@ import { columnLabel, fetchPreviewContent, previewErrorMessage } from '../../uti
 import { PREVIEW_KINDS, PREVIEW_LIMITS } from '../../utils/previewTypes.js'
 import { canEditInBrowser, folderFromObjectKey, hasMatchingExtension, textMimeType } from '../../utils/fileEditing.js'
 import { isOleDocument, isZipDocument } from '../../utils/wordFormat.js'
+import { setWordEditorContent } from '../../utils/wordEditorContent.js'
 import PreviewLoading from './PreviewLoading.jsx'
 import '@raazkhnl/rk-editor-ui/styles.css'
 
@@ -110,7 +111,7 @@ export default function FileEditorModal({ file, kind, filesApi, onClose, onDownl
           setSheetName(workbook.SheetNames[0] || '')
         } else if (word) {
           let input = buffer
-          let recoveredHtml
+          let wordHtml
           const inputName = legacyWord ? file.name.replace(/\.doc$/i, '.docx') : file.name
           const recoverWord = async () => {
             signal.throwIfAborted()
@@ -126,18 +127,18 @@ export default function FileEditorModal({ file, kind, filesApi, onClose, onDownl
             if (binaryDoc) {
               const { convertWordDocument, openLegacyWordConverter } = await import('../../utils/legacyWordConverter.js')
               if (!active) return
-              const converter = openLegacyWordConverter()
-              converterRef.current = converter
-              await converter.initialize()
-              if (!active) return
-              setWordLoadingMessage('Reading the legacy Word file…')
               try {
+                const converter = openLegacyWordConverter()
+                converterRef.current = converter
+                await converter.initialize()
+                if (!active) return
+                setWordLoadingMessage('Reading the legacy Word file…')
                 input = await convertWordDocument(converter, buffer, 'doc', 'docx')
               } catch {
                 if (!active) return
-                converter.destroy()
+                converterRef.current?.destroy()
                 converterRef.current = null
-                recoveredHtml = await recoverWord()
+                wordHtml = await recoverWord()
               }
             }
           }
@@ -146,7 +147,7 @@ export default function FileEditorModal({ file, kind, filesApi, onClose, onDownl
           let importing = true
           const shell = new EditorShell({
             container: wordContainerRef.current,
-            initialContent: recoveredHtml || '<p></p>',
+            initialContent: '<p></p>',
             theme: 'light',
             outline: false,
             propertyPanel: false,
@@ -160,16 +161,19 @@ export default function FileEditorModal({ file, kind, filesApi, onClose, onDownl
             },
           })
           wordShellRef.current = shell
-          if (!recoveredHtml) {
+          if (!wordHtml) {
             try {
-              await shell.editor.importDocx(new File([input], inputName, { type: DOCX_MIME }))
+              const { ImportEngine } = await import('@raazkhnl/rk-editor-core')
+              const importer = new ImportEngine()
+              wordHtml = await importer.importDocx(new File([input], inputName, { type: DOCX_MIME }))
             } catch (cause) {
               if (!binaryDoc) throw cause
-              const html = await recoverWord()
               if (!active) return
-              shell.editor.setDocument(html)
+              wordHtml = await recoverWord()
             }
           }
+          if (!active) return
+          setWordEditorContent(shell.editor, wordHtml)
           importing = false
         }
         if (active) setStatus('ready')
@@ -336,7 +340,7 @@ export default function FileEditorModal({ file, kind, filesApi, onClose, onDownl
     {direct && word && <div className="file-editor-docx" hidden={status === 'error'} inert={saving || status !== 'ready'}>
       <p><AlertTriangle size={15} />{recoveredWord
         ? 'Recovered content. Review it before saving over the original. Some layout, headers, images, or embedded objects may be missing.'
-        : `${legacyWord ? 'Edits will be saved in Word 97–2003 (.doc) format. ' : ''}Complex Word layout, fields, comments, and tracked changes may be simplified.`}</p>
+        : `${legacyWord ? 'Edits will be saved in Word 97–2003 (.doc) format. ' : ''}Charts and complex Word formatting may be simplified when you save. Open Preview to see the full page layout.`}</p>
       <div className="file-editor-docx-host" ref={wordContainerRef} />
     </div>}
     {status === 'loading' && <div className={word ? 'file-editor-loading overlay' : 'file-editor-loading'}>

@@ -69,11 +69,21 @@ export function openLegacyWordConverter() {
 
 export async function convertWordDocument(converter, buffer, inputFormat, outputFormat) {
   const bytes = await converter.convert(buffer, { inputFormat, outputFormat })
-  const blob = new Blob([bytes], {
-    type: outputFormat === 'doc' ? 'application/msword' : 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-  })
-  const signature = await blob.slice(0, 8).arrayBuffer()
-  const isExpectedFormat = outputFormat === 'doc' ? isOleDocument(signature) : isZipDocument(signature)
+  const format = wordOutputFormats[outputFormat]
+  const blob = new Blob([bytes], { type: format.type })
+  const isExpectedFormat = format.matches(await blob.slice(0, 8).arrayBuffer())
   if (!isExpectedFormat) throw new Error('LEGACY_EDIT_INVALID_EXPORT')
   return blob
+}
+
+const wordOutputFormats = {
+  doc: { type: 'application/msword', matches: isOleDocument },
+  docx: {
+    type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    matches: isZipDocument,
+  },
+  pdf: {
+    type: 'application/pdf',
+    matches: (signature) => new TextDecoder().decode(signature).startsWith('%PDF-'),
+  },
 }

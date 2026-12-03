@@ -1,5 +1,5 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import FilePreviewModal from './FilePreviewModal.jsx'
 
 vi.mock('./TextPreview.jsx', () => ({ default: ({ file }) => <div>Text preview ready for {file.name}</div> }))
@@ -9,6 +9,8 @@ vi.mock('./FileEditorModal.jsx', () => ({ default: ({ file }) => <div role="dial
 const baseProps = { onClose: vi.fn(), onDownload: vi.fn(), onPrevious: vi.fn(), onNext: vi.fn(), hasPrevious: true, hasNext: true }
 
 describe('file preview modal', () => {
+  afterEach(() => vi.unstubAllGlobals())
+
   it('opens an honest unsupported fallback and handles keyboard navigation', async () => {
     const props = { ...baseProps, onClose: vi.fn(), onPrevious: vi.fn(), onNext: vi.fn() }
     render(<FilePreviewModal {...props} file={{ key: 'archive', name: 'records.zip', size: 10, lastModified: '2026-01-01' }} filesApi={{ createPreviewUrl: vi.fn() }} />)
@@ -38,10 +40,15 @@ describe('file preview modal', () => {
   })
 
   it('loads a signed URL and opens legacy doc files in the local Word renderer', async () => {
+    const bytes = Uint8Array.of(0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1)
+    const fetch = vi.fn().mockResolvedValue(new Response(bytes))
+    vi.stubGlobal('fetch', fetch)
     const filesApi = { createPreviewUrl: vi.fn().mockResolvedValue({ url: 'https://s3.example/private-doc' }) }
     render(<FilePreviewModal {...baseProps} file={{ key: 'records/letter.doc', name: 'letter.doc', size: 1536, lastModified: '2026-01-01' }} filesApi={filesApi} />)
-    expect(await screen.findByText('Legacy Word preview ready for letter.doc')).toBeInTheDocument()
+    expect(await screen.findByText('Legacy Word preview ready for letter.doc', {}, { timeout: 3000 })).toBeInTheDocument()
+    expect(screen.getByText(/some images, tables, or charts may be missing/i)).toBeInTheDocument()
     expect(filesApi.createPreviewUrl).toHaveBeenCalledWith('records/letter.doc', expect.any(AbortSignal))
+    expect(fetch).toHaveBeenCalledOnce()
   })
 
   it('only exposes the editor to users with edit permission', async () => {
