@@ -14,7 +14,7 @@ async function readCopySource(url, signal, fetchImpl) {
   let response
   try {
     response = await fetchImpl(url, { signal, credentials: 'omit', cache: 'no-store' })
-  } catch (error) {
+  } catch {
     if (signal?.aborted) throw signal.reason
     throw new ApiError('Could not read the source file from private storage.', { code: 'COPY_SOURCE_FETCH_FAILED' })
   }

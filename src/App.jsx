@@ -10,6 +10,8 @@ const MyFiles = lazy(() => import('./pages/MyFiles.jsx'))
 const Profile = lazy(() => import('./pages/Profile.jsx'))
 const Settings = lazy(() => import('./pages/Settings.jsx'))
 const AdminOverview = lazy(() => import('./pages/AdminOverview.jsx'))
+const Employees = lazy(() => import('./pages/Employees.jsx'))
+const MyTasks = lazy(() => import('./pages/Employees.jsx').then(({ MyTasks }) => ({ default: MyTasks })))
 const NotFound = lazy(() => import('./pages/NotFound.jsx'))
 
 const Fallback = () => <div className="route-loading"><span /><span /><span /></div>
@@ -25,6 +27,8 @@ export default function App() {
         <Route path="/profile" element={<Profile />} />
         <Route path="/settings" element={<Settings />} />
         <Route path="/admin" element={<AdminOverview />} />
+        <Route path="/admin/employees" element={<Employees />} />
+        <Route path="/tasks" element={<MyTasks />} />
       </Route>
     </Route>
     <Route path="*" element={<NotFound />} />

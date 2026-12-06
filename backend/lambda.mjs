@@ -10,7 +10,12 @@ import {
   DeleteObjectsCommand,
 } from '@aws-sdk/client-s3'
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner'
+import { CognitoIdentityProviderClient } from '@aws-sdk/client-cognito-identity-provider'
+import { DynamoDBClient } from '@aws-sdk/client-dynamodb'
+import { DynamoDBDocumentClient } from '@aws-sdk/lib-dynamodb'
 import { createS3ReplacementUpload, withReplacementUpload } from './replacementUpload.js'
+import { createEmployeeStore } from './employeeStore.mjs'
+import { createEmployeeRoutes, isEmployeeRoute } from './employeeRoutes.mjs'
 
 const ROOT = 'company/'
 const MAX_FILE_SIZE = 100 * 1024 * 1024
@@ -42,8 +47,9 @@ function getPermissions(claims) {
     .filter((entry) => typeof entry === 'string')
     .map((entry) => entry.trim().replace(/^"|"$/g, '').toLowerCase())
   const isAdmin = groups.includes('admin')
-  const canWrite = isAdmin || groups.includes('employee')
-  return { isAdmin, canWrite, canRead: canWrite || groups.includes('readonly') }
+  const isEmployee = groups.includes('employee')
+  const canWrite = isAdmin || isEmployee
+  return { isAdmin, isEmployee, canWrite, canRead: canWrite || groups.includes('readonly') }
 }
 
 function hasControlCharacters(value) {
@@ -105,6 +111,17 @@ function parseBody(event) {
   return body
 }
 
+function configuredEmployeeStore() {
+  const { COGNITO_USER_POOL_ID, EMPLOYEE_TABLE_NAME, AWS_REGION_NAME, AWS_REGION } = process.env
+  if (!COGNITO_USER_POOL_ID || !EMPLOYEE_TABLE_NAME) return null
+  return createEmployeeStore({
+    cognito: new CognitoIdentityProviderClient({ region: COGNITO_USER_POOL_ID.split('_')[0] }),
+    db: DynamoDBDocumentClient.from(new DynamoDBClient({ region: AWS_REGION || AWS_REGION_NAME || 'us-east-2' })),
+    userPoolId: COGNITO_USER_POOL_ID,
+    tableName: EMPLOYEE_TABLE_NAME,
+  })
+}
+
 export function createStorageHandler({
   s3 = new S3Client({
     region: process.env.AWS_REGION_NAME || process.env.AWS_REGION || 'us-east-2',
@@ -112,7 +129,9 @@ export function createStorageHandler({
   }),
   bucket = process.env.BUCKET_NAME,
   sign = getSignedUrl,
+  employeeStore = configuredEmployeeStore(),
 } = {}) {
+  const employeeRoutes = createEmployeeRoutes({ store: employeeStore, respond: json, readBody: parseBody })
   async function listFiles(folder, cursor) {
     const result = await s3.send(new ListObjectsV2Command({
       Bucket: bucket, Prefix: ROOT + folder, Delimiter: '/', MaxKeys: 100,
@@ -237,7 +256,9 @@ export function createStorageHandler({
     try {
       const claims = getPrincipal(event)
       if (!claims) return json(401, { error: 'Unauthorized' })
-      const { isAdmin, canWrite, canRead } = getPermissions(claims)
+      const permissions = getPermissions(claims)
+      if (isEmployeeRoute(event.routeKey)) return await employeeRoutes(event, claims, permissions)
+      const { isAdmin, canWrite, canRead } = permissions
       if (!canRead) return json(403, { error: 'Access denied' })
       if (!bucket) return json(500, { error: 'Storage bucket is not configured' })
       const route = event.routeKey

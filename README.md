@@ -128,8 +128,8 @@ The interface intentionally does not fabricate unsupported functions. These requ
 - Rename or move files and folders
 - External sharing and version history
 - Global/server-side search
-- Admin user or Cognito group management
-- Storage analytics and audit logs
+- Creating or changing Cognito users and groups
+- Storage analytics and storage access audit logs
 - Multipart uploads and files larger than 100 MB
 
 ## Future backend enhancements
@@ -140,6 +140,29 @@ The interface intentionally does not fabricate unsupported functions. These requ
 4. Add separately authorized endpoints for rename, move, and user administration.
 5. Add an organization-controlled document conversion pipeline for PPT/PPTX and pixel-identical legacy DOC previews.
 6. Add an atomic file-version endpoint so edited copies can be promoted to the current version without a delete-and-upload race.
+
+## Employee directory and task records
+
+Open **Administration → Employees** as a Cognito `Admin`. The directory lists members of the Cognito `Employee` group and uses their Cognito profiles. Select an employee to assign tasks, review their status and completion notes, or open the activity log. Employees use **My Tasks** to start and complete their own assignments and record contributions. Accounts in both groups can use both pages.
+
+The activity log includes task assignments, starts, completions, and employee-entered contributions recorded after deployment. Employee records are stored separately from S3 files.
+
+### AWS setup
+
+1. In the Lambda's AWS Region, create a DynamoDB table with string partition key `pk` and string sort key `sk`. For example, run `aws dynamodb create-table --table-name GrandHealthEmployeeWork --attribute-definitions AttributeName=pk,AttributeType=S AttributeName=sk,AttributeType=S --key-schema AttributeName=pk,KeyType=HASH AttributeName=sk,KeyType=RANGE --billing-mode PAY_PER_REQUEST` with the workspace's AWS profile and region.
+2. On the existing storage Lambda, set `EMPLOYEE_TABLE_NAME` to the table name and `COGNITO_USER_POOL_ID` to the existing workspace Cognito pool ID. Keep the existing storage environment variables.
+3. Extend the Lambda execution role with `dynamodb:GetItem`, `dynamodb:Query`, `dynamodb:PutItem`, and `dynamodb:UpdateItem` on this table ARN. Grant `cognito-idp:ListUsersInGroup`, `cognito-idp:AdminGetUser`, and `cognito-idp:AdminListGroupsForUser` on the existing user pool ARN. Assignment and status changes update the task, counts, and activity in a single DynamoDB transaction. [AWS transaction permissions](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/transaction-apis-iam.html) · [Cognito employee group listing](https://docs.aws.amazon.com/cognito-user-identity-pools/latest/APIReference/API_ListUsersInGroup.html)
+4. Build the Lambda bundle with `npm run build:lambda` and deploy `backend/index.mjs` to the existing `index.handler` function. Add the routes below to the existing API Gateway HTTP API, using the same Lambda integration and Cognito JWT authorizer as the storage routes. Allow `GET`, `POST`, and the existing authorization and content-type request headers in API Gateway CORS for the frontend origin.
+5. Deploy the frontend. With test users in staging, verify that an administrator can assign a task, its employee can start and complete it, and the admin record shows the timestamps, completion note, and any submitted contribution.
+
+| Method | Route | Access |
+| --- | --- | --- |
+| GET | `/admin/employees` | Admin |
+| GET | `/admin/employee` | Admin |
+| POST | `/admin/employee/tasks` | Admin |
+| GET | `/my-tasks` | Employee |
+| POST | `/my-tasks/status` | Employee |
+| POST | `/my-tasks/contributions` | Employee |
 
 ## Universal file previews
 

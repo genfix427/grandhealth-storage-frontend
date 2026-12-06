@@ -286,7 +286,7 @@ var init_copyDocumentWithTransform = __esmMin((() => {
 	copyDocumentWithTransform = (source, _schemaRef, _transform = (_) => _) => source;
 }));
 // node_modules/@smithy/types/dist-cjs/index.js
-var require_dist_cjs$16 = /* @__PURE__ */ __commonJSMin(((exports) => {
+var require_dist_cjs$23 = /* @__PURE__ */ __commonJSMin(((exports) => {
 	var HttpAuthLocation;
 	(function(HttpAuthLocation) {
 		HttpAuthLocation["HEADER"] = "header";
@@ -336,10 +336,10 @@ var require_dist_cjs$16 = /* @__PURE__ */ __commonJSMin(((exports) => {
 	exports.SMITHY_CONTEXT_KEY = SMITHY_CONTEXT_KEY;
 }));
 // node_modules/@smithy/core/dist-es/submodules/transport/getSmithyContext.js
-var import_dist_cjs$22, getSmithyContext;
+var import_dist_cjs$26, getSmithyContext;
 var init_getSmithyContext = __esmMin((() => {
-	import_dist_cjs$22 = require_dist_cjs$16();
-	getSmithyContext = (context) => context[import_dist_cjs$22.SMITHY_CONTEXT_KEY] || (context[import_dist_cjs$22.SMITHY_CONTEXT_KEY] = {});
+	import_dist_cjs$26 = require_dist_cjs$23();
+	getSmithyContext = (context) => context[import_dist_cjs$26.SMITHY_CONTEXT_KEY] || (context[import_dist_cjs$26.SMITHY_CONTEXT_KEY] = {});
 }));
 // node_modules/@smithy/core/dist-es/submodules/transport/hasOwn.js
 function hasOwn$1(o, k) {
@@ -450,7 +450,9 @@ function parseQueryString(querystring) {
 	const query = {};
 	querystring = querystring.replace(/^\?/, "");
 	if (querystring) for (const pair of querystring.split("&")) {
-		let [key, value = null] = pair.split("=");
+		const separatorIndex = pair.indexOf("=");
+		let key = separatorIndex < 0 ? pair : pair.slice(0, separatorIndex);
+		let value = separatorIndex < 0 ? null : pair.slice(separatorIndex + 1);
 		key = decodeURIComponent(key);
 		if (value) value = decodeURIComponent(value);
 		if (!(key in query)) query[key] = value;
@@ -1371,17 +1373,17 @@ var init_getSSOTokenFromFile = __esmMin((() => {
 // node_modules/@smithy/core/dist-es/submodules/config/shared-ini-file-loader/constants.js
 var init_constants$6 = __esmMin((() => {}));
 // node_modules/@smithy/core/dist-es/submodules/config/shared-ini-file-loader/getConfigData.js
-var import_dist_cjs$21, getConfigData;
+var import_dist_cjs$25, getConfigData;
 var init_getConfigData = __esmMin((() => {
-	import_dist_cjs$21 = require_dist_cjs$16();
+	import_dist_cjs$25 = require_dist_cjs$23();
 	init_constants$6();
 	getConfigData = (data) => Object.entries(data).filter(([key]) => {
 		const indexOfSeparator = key.indexOf(".");
 		if (indexOfSeparator === -1) return false;
-		return Object.values(import_dist_cjs$21.IniSectionType).includes(key.substring(0, indexOfSeparator));
+		return Object.values(import_dist_cjs$25.IniSectionType).includes(key.substring(0, indexOfSeparator));
 	}).reduce((acc, [key, value]) => {
 		const indexOfSeparator = key.indexOf(".");
-		const updatedKey = key.substring(0, indexOfSeparator) === import_dist_cjs$21.IniSectionType.PROFILE ? key.substring(indexOfSeparator + 1) : key;
+		const updatedKey = key.substring(0, indexOfSeparator) === import_dist_cjs$25.IniSectionType.PROFILE ? key.substring(indexOfSeparator + 1) : key;
 		acc[updatedKey] = value;
 		return acc;
 	}, { ...data.default && { default: data.default } });
@@ -1395,9 +1397,9 @@ var init_getCredentialsFilepath = __esmMin((() => {
 	getCredentialsFilepath = () => process.env["AWS_SHARED_CREDENTIALS_FILE"] || join(getHomeDir(), ".aws", "credentials");
 }));
 // node_modules/@smithy/core/dist-es/submodules/config/shared-ini-file-loader/parseIni.js
-var import_dist_cjs$20, prefixKeyRegex, profileNameBlockList, parseIni;
+var import_dist_cjs$24, prefixKeyRegex, profileNameBlockList, parseIni;
 var init_parseIni = __esmMin((() => {
-	import_dist_cjs$20 = require_dist_cjs$16();
+	import_dist_cjs$24 = require_dist_cjs$23();
 	init_constants$6();
 	prefixKeyRegex = /^([\w-]+)\s(["'])?([\w-@+.%:/]+)\2$/;
 	profileNameBlockList = ["__proto__", "profile __proto__"];
@@ -1414,7 +1416,7 @@ var init_parseIni = __esmMin((() => {
 				const matches = prefixKeyRegex.exec(sectionName);
 				if (matches) {
 					const [, prefix, , name] = matches;
-					if (Object.values(import_dist_cjs$20.IniSectionType).includes(prefix)) currentSection = [prefix, name].join(".");
+					if (Object.values(import_dist_cjs$24.IniSectionType).includes(prefix)) currentSection = [prefix, name].join(".");
 				} else currentSection = sectionName;
 				if (profileNameBlockList.includes(sectionName)) throw new Error(`Found invalid profile name "${sectionName}"`);
 			} else if (currentSection) {
@@ -1472,11 +1474,11 @@ var init_loadSharedConfigFiles = __esmMin((() => {
 	};
 }));
 // node_modules/@smithy/core/dist-es/submodules/config/shared-ini-file-loader/getSsoSessionData.js
-var import_dist_cjs$19, getSsoSessionData;
+var import_dist_cjs$23, getSsoSessionData;
 var init_getSsoSessionData = __esmMin((() => {
-	import_dist_cjs$19 = require_dist_cjs$16();
+	import_dist_cjs$23 = require_dist_cjs$23();
 	init_loadSharedConfigFiles();
-	getSsoSessionData = (data) => Object.entries(data).filter(([key]) => key.startsWith(import_dist_cjs$19.IniSectionType.SSO_SESSION + ".")).reduce((acc, [key, value]) => ({
+	getSsoSessionData = (data) => Object.entries(data).filter(([key]) => key.startsWith(import_dist_cjs$23.IniSectionType.SSO_SESSION + ".")).reduce((acc, [key, value]) => ({
 		...acc,
 		[key.substring(key.indexOf(".") + 1)]: value
 	}), {});
@@ -2789,9 +2791,9 @@ var init_schemaLogFilter = __esmMin((() => {
 	SENSITIVE_STRING$1 = "***SensitiveInformation***";
 }));
 // node_modules/@smithy/core/dist-es/submodules/client/smithy-client/command.js
-var import_dist_cjs$18, operationEventStreamMarker, Command, ClassBuilder;
+var import_dist_cjs$22, operationEventStreamMarker, Command, ClassBuilder;
 var init_command = __esmMin((() => {
-	import_dist_cjs$18 = require_dist_cjs$16();
+	import_dist_cjs$22 = require_dist_cjs$23();
 	init_MiddlewareStack();
 	init_schemaLogFilter();
 	init_schema();
@@ -2806,7 +2808,7 @@ var init_command = __esmMin((() => {
 			for (const mw of middlewareFn.bind(this)(CommandCtor, clientStack, configuration, options)) this.middlewareStack.use(mw);
 			const stack = clientStack.concat(this.middlewareStack);
 			const { logger } = configuration;
-			const additionalSmithyContext = additionalContext[import_dist_cjs$18.SMITHY_CONTEXT_KEY];
+			const additionalSmithyContext = additionalContext[import_dist_cjs$22.SMITHY_CONTEXT_KEY];
 			const handlerExecutionContext = {
 				logger,
 				clientName,
@@ -2814,7 +2816,7 @@ var init_command = __esmMin((() => {
 				inputFilterSensitiveLog,
 				outputFilterSensitiveLog,
 				...additionalContext,
-				[import_dist_cjs$18.SMITHY_CONTEXT_KEY]: {
+				[import_dist_cjs$22.SMITHY_CONTEXT_KEY]: {
 					...additionalSmithyContext,
 					commandInstance: this,
 					...smithyContext,
@@ -3107,16 +3109,16 @@ var init_emitWarningIfUnsupportedVersion = __esmMin((() => {
 	};
 }));
 // node_modules/@smithy/core/dist-es/submodules/client/smithy-client/extensions/checksum.js
-var import_dist_cjs$17, knownAlgorithms, getChecksumConfiguration, resolveChecksumRuntimeConfig;
+var import_dist_cjs$21, knownAlgorithms, getChecksumConfiguration, resolveChecksumRuntimeConfig;
 var init_checksum$1 = __esmMin((() => {
 	init_transport();
-	import_dist_cjs$17 = require_dist_cjs$16();
-	knownAlgorithms = Object.values(import_dist_cjs$17.AlgorithmId);
+	import_dist_cjs$21 = require_dist_cjs$23();
+	knownAlgorithms = Object.values(import_dist_cjs$21.AlgorithmId);
 	getChecksumConfiguration = (runtimeConfig) => {
 		const checksumAlgorithms = [];
-		for (const id in import_dist_cjs$17.AlgorithmId) {
-			if (!hasOwn$1(import_dist_cjs$17.AlgorithmId, id)) continue;
-			const algorithmId = import_dist_cjs$17.AlgorithmId[id];
+		for (const id in import_dist_cjs$21.AlgorithmId) {
+			if (!hasOwn$1(import_dist_cjs$21.AlgorithmId, id)) continue;
+			const algorithmId = import_dist_cjs$21.AlgorithmId[id];
 			if (runtimeConfig[algorithmId] === void 0) continue;
 			checksumAlgorithms.push({
 				algorithmId: () => algorithmId,
@@ -3341,7 +3343,7 @@ var init_client_command_builder = __esmMin((() => {
 }));
 // node_modules/@smithy/core/dist-es/submodules/client/index.js
 var client_exports$1 = /* @__PURE__ */ __exportAll({
-	AlgorithmId: () => import_dist_cjs$17.AlgorithmId,
+	AlgorithmId: () => import_dist_cjs$21.AlgorithmId,
 	Client: () => Client,
 	Command: () => Command,
 	NoOpLogger: () => NoOpLogger,
@@ -4237,13 +4239,13 @@ var init_isIpAddress$1 = __esmMin((() => {
 	isIpAddress = (value) => IP_V4_REGEX.test(value) || value.startsWith("[") && value.endsWith("]");
 }));
 // node_modules/@smithy/core/dist-es/submodules/endpoints/util-endpoints/lib/parseURL.js
-var import_dist_cjs$16, DEFAULT_PORTS, parseURL;
+var import_dist_cjs$20, DEFAULT_PORTS, parseURL;
 var init_parseURL = __esmMin((() => {
-	import_dist_cjs$16 = require_dist_cjs$16();
+	import_dist_cjs$20 = require_dist_cjs$23();
 	init_isIpAddress$1();
 	DEFAULT_PORTS = {
-		[import_dist_cjs$16.EndpointURLScheme.HTTP]: 80,
-		[import_dist_cjs$16.EndpointURLScheme.HTTPS]: 443
+		[import_dist_cjs$20.EndpointURLScheme.HTTP]: 80,
+		[import_dist_cjs$20.EndpointURLScheme.HTTPS]: 443
 	};
 	parseURL = (value) => {
 		const whatwgURL = (() => {
@@ -4268,7 +4270,7 @@ var init_parseURL = __esmMin((() => {
 		const { host, hostname, pathname, protocol, search } = whatwgURL;
 		if (search) return null;
 		const scheme = protocol.slice(0, -1);
-		if (!Object.values(import_dist_cjs$16.EndpointURLScheme).includes(scheme)) return null;
+		if (!Object.values(import_dist_cjs$20.EndpointURLScheme).includes(scheme)) return null;
 		const isIp = isIpAddress(hostname);
 		return {
 			scheme,
@@ -5150,26 +5152,45 @@ var init_createBufferedReadable = __esmMin((() => {
 	init_stream_type_check();
 }));
 // node_modules/@smithy/core/dist-es/submodules/serde/util-stream/getAwsChunkedEncodingStream.browser.js
-var getAwsChunkedEncodingStream$1;
+var toBytes, getAwsChunkedEncodingStream$1;
 var init_getAwsChunkedEncodingStream_browser = __esmMin((() => {
+	toBytes = (chunk, encoder) => {
+		if (chunk instanceof Uint8Array) return chunk;
+		if (typeof chunk === "string") return encoder.encode(chunk);
+		throw new TypeError(`aws-chunked encoding: unsupported stream chunk type ${chunk?.constructor?.name ?? typeof chunk}`);
+	};
 	getAwsChunkedEncodingStream$1 = (readableStream, options) => {
 		const { base64Encoder, bodyLengthChecker, checksumAlgorithmFn, checksumLocationName, streamHasher } = options;
 		const checksumRequired = base64Encoder !== void 0 && bodyLengthChecker !== void 0 && checksumAlgorithmFn !== void 0 && checksumLocationName !== void 0 && streamHasher !== void 0;
-		const digest = checksumRequired ? streamHasher(checksumAlgorithmFn, readableStream) : void 0;
-		Promise.resolve(digest).catch(() => {});
+		const hash = checksumRequired ? new checksumAlgorithmFn() : void 0;
+		const encoder = new TextEncoder();
 		const reader = readableStream.getReader();
-		return new ReadableStream({ async pull(controller) {
-			const { value, done } = await reader.read();
-			if (done) {
-				controller.enqueue(`0\r\n`);
-				if (checksumRequired) {
-					const checksum = base64Encoder(await digest);
-					controller.enqueue(`${checksumLocationName}:${checksum}\r\n`);
-					controller.enqueue(`\r\n`);
+		return new ReadableStream({
+			async pull(controller) {
+				while (true) {
+					const { value, done } = await reader.read();
+					if (done) {
+						controller.enqueue(encoder.encode(`0\r\n`));
+						if (checksumRequired) {
+							const checksum = base64Encoder(await hash.digest());
+							controller.enqueue(encoder.encode(`${checksumLocationName}:${checksum}\r\n\r\n`));
+						}
+						controller.close();
+						return;
+					}
+					const bytes = toBytes(value, encoder);
+					if (bytes.byteLength === 0) continue;
+					hash?.update(bytes);
+					controller.enqueue(encoder.encode(`${bytes.byteLength.toString(16)}\r\n`));
+					controller.enqueue(bytes);
+					controller.enqueue(encoder.encode("\r\n"));
+					return;
 				}
-				controller.close();
-			} else controller.enqueue(`${(bodyLengthChecker(value) || 0).toString(16)}\r\n${value}\r\n`);
-		} });
+			},
+			async cancel(reason) {
+				await reader.cancel(reason);
+			}
+		});
 	};
 }));
 // node_modules/@smithy/core/dist-es/submodules/serde/util-stream/getAwsChunkedEncodingStream.js
@@ -6431,7 +6452,8 @@ var init_Int64 = __esmMin((() => {
 			if (bytes.byteLength !== 8) throw new Error("Int64 buffers must be exactly 8 bytes");
 		}
 		static fromNumber(number) {
-			if (number > 0x8000000000000000 || number < -0x8000000000000000) throw new Error(`${number} is too large (or, if negative, too small) to represent as an Int64`);
+			if (!Number.isFinite(number)) throw new Error(`${number} must be finite to represent as an Int64`);
+			if (number >= 2 ** 63 || number < -(2 ** 63)) throw new Error(`${number} is too large (or, if negative, too small) to represent as an Int64`);
 			const bytes = /* @__PURE__ */ new Uint8Array(8);
 			for (let i = 7, remaining = Math.abs(Math.round(number)); i > -1 && remaining > 0; i--, remaining /= 256) bytes[i] = remaining;
 			if (number < 0) negate(bytes);
@@ -8109,14 +8131,14 @@ function determineTimestampFormat(ns, settings) {
 	return (settings.httpBindings ? typeof httpPrefixHeaders === "string" || Boolean(httpHeader) ? 6 : Boolean(httpQuery) || Boolean(httpLabel) ? 5 : void 0 : void 0) ?? settings.timestampFormat.default;
 }
 // node_modules/@smithy/core/dist-es/submodules/protocols/protocol-http/Field.js
-var import_dist_cjs$15, Field;
+var import_dist_cjs$19, Field;
 var init_Field = __esmMin((() => {
-	import_dist_cjs$15 = require_dist_cjs$16();
+	import_dist_cjs$19 = require_dist_cjs$23();
 	Field = class {
 		name;
 		kind;
 		values;
-		constructor({ name, kind = import_dist_cjs$15.FieldPosition.HEADER, values = [] }) {
+		constructor({ name, kind = import_dist_cjs$19.FieldPosition.HEADER, values = [] }) {
 			this.name = name;
 			this.kind = kind;
 			this.values = values;
@@ -8422,11 +8444,11 @@ var init_needsReviver = __esmMin((() => {
 	REVIVER_SYMBOL = Symbol.for("@aws-sdk/reviver");
 }));
 // node_modules/@smithy/core/dist-es/submodules/protocols/common.js
-var collectBodyString;
-var init_common = __esmMin((() => {
+var collectBodyString$1;
+var init_common$1 = __esmMin((() => {
 	init_collect_stream_body();
 	init_serde();
-	collectBodyString = (streamBody, context) => collectBody$1(streamBody, context).then((body) => (context?.utf8Encoder ?? toUtf8$1)(body));
+	collectBodyString$1 = (streamBody, context) => collectBody$1(streamBody, context).then((body) => (context?.utf8Encoder ?? toUtf8$1)(body));
 }));
 // node_modules/@smithy/core/dist-es/submodules/protocols/json/parseJsonBody.js
 async function parseJsonBody(streamBody, context, schema) {
@@ -8438,7 +8460,7 @@ async function parseJsonBody(streamBody, context, schema) {
 			else parsingInput = Buffer.from(buffer.buffer, buffer.byteOffset, buffer.byteLength);
 		}
 	}
-	if (!parsingInput) parsingInput = await collectBodyString(streamBody, context);
+	if (!parsingInput) parsingInput = await collectBodyString$1(streamBody, context);
 	if (parsingInput.length === 0) return {};
 	const reviver = schema && needsReviver(schema) ? jsonReviver : void 0;
 	try {
@@ -8451,7 +8473,7 @@ async function parseJsonBody(streamBody, context, schema) {
 var parseJsonErrorBody, findKey, sanitizeErrorCode, loadRestJsonErrorCode, loadJsonRpcErrorCode, loadSmithyRpcV2JsonErrorCode, loadErrorCode;
 var init_parseJsonBody = __esmMin((() => {
 	init_collect_stream_body();
-	init_common();
+	init_common$1();
 	init_detectBufferParsing();
 	init_jsonReviver();
 	init_needsReviver();
@@ -8750,7 +8772,7 @@ var init_JsonBytesStringAdapter = __esmMin((() => {
 function alloc(size) {
 	return JsonBytesStringAdapter.allocUnsafe(size);
 }
-var encoder, OPEN_BRACE, CLOSE_BRACE, OPEN_BRACKET, CLOSE_BRACKET, QUOTE, COLON, COMMA, BACKSLASH, TRUE, FALSE, NULL, ESCAPE_TABLE, INITIAL_BUFFER_SIZE, JsonShapeSerializer2;
+var encoder, OPEN_BRACE, CLOSE_BRACE, OPEN_BRACKET, CLOSE_BRACKET, QUOTE, COLON, COMMA, BACKSLASH, TRUE, FALSE, NULL, ESCAPE_TABLE, INITIAL_BUFFER_SIZE$1, JsonShapeSerializer2;
 var init_JsonShapeSerializer2 = __esmMin((() => {
 	init_schema();
 	init_serde();
@@ -8794,7 +8816,7 @@ var init_JsonShapeSerializer2 = __esmMin((() => {
 	ESCAPE_TABLE[34] = "\"";
 	ESCAPE_TABLE[92] = "\\";
 	for (let i = 0; i < 32; i++) if (ESCAPE_TABLE[i] === null) ESCAPE_TABLE[i] = "u00" + i.toString(16).padStart(2, "0");
-	INITIAL_BUFFER_SIZE = 2048;
+	INITIAL_BUFFER_SIZE$1 = 2048;
 	JsonShapeSerializer2 = class JsonShapeSerializer2 extends SerdeContextConfig$1 {
 		settings;
 		json;
@@ -8805,7 +8827,7 @@ var init_JsonShapeSerializer2 = __esmMin((() => {
 		constructor(settings) {
 			super();
 			this.settings = settings;
-			this.json = alloc(INITIAL_BUFFER_SIZE);
+			this.json = alloc(INITIAL_BUFFER_SIZE$1);
 		}
 		write(schema, value) {
 			this.i = 0;
@@ -8836,7 +8858,7 @@ var init_JsonShapeSerializer2 = __esmMin((() => {
 			this.rawValue = void 0;
 			if (finalPosition === 0) return raw;
 			const result = this.json.subarray(0, finalPosition);
-			this.json = alloc(INITIAL_BUFFER_SIZE);
+			this.json = alloc(INITIAL_BUFFER_SIZE$1);
 			return result;
 		}
 		ensure(byteCount) {
@@ -9651,7 +9673,7 @@ var init_JsonCodec = __esmMin((() => {
 	};
 }));
 // node_modules/@smithy/core/dist-es/submodules/protocols/index.js
-var protocols_exports = /* @__PURE__ */ __exportAll({
+var protocols_exports$1 = /* @__PURE__ */ __exportAll({
 	AbstractRpcV2Protocol: () => AbstractRpcV2Protocol,
 	Field: () => Field,
 	Fields: () => Fields,
@@ -10195,10 +10217,10 @@ var init_DefaultIdentityProviderConfig = __esmMin((() => {
 	};
 }));
 // node_modules/@smithy/core/dist-es/legacy-root-exports/util-identity-and-auth/httpAuthSchemes/httpApiKeyAuth.js
-var import_dist_cjs$14, HttpApiKeyAuthSigner;
+var import_dist_cjs$18, HttpApiKeyAuthSigner;
 var init_httpApiKeyAuth = __esmMin((() => {
 	init_protocols$1();
-	import_dist_cjs$14 = require_dist_cjs$16();
+	import_dist_cjs$18 = require_dist_cjs$23();
 	HttpApiKeyAuthSigner = class {
 		async sign(httpRequest, identity, signingProperties) {
 			if (!signingProperties) throw new Error("request could not be signed with `apiKey` since the `name` and `in` signer properties are missing");
@@ -10206,8 +10228,8 @@ var init_httpApiKeyAuth = __esmMin((() => {
 			if (!signingProperties.in) throw new Error("request could not be signed with `apiKey` since the `in` signer property is missing");
 			if (!identity.apiKey) throw new Error("request could not be signed with `apiKey` since the `apiKey` is not defined");
 			const clonedRequest = HttpRequest.clone(httpRequest);
-			if (signingProperties.in === import_dist_cjs$14.HttpApiKeyAuthLocation.QUERY) clonedRequest.query[signingProperties.name] = identity.apiKey;
-			else if (signingProperties.in === import_dist_cjs$14.HttpApiKeyAuthLocation.HEADER) clonedRequest.headers[signingProperties.name] = signingProperties.scheme ? `${signingProperties.scheme} ${identity.apiKey}` : identity.apiKey;
+			if (signingProperties.in === import_dist_cjs$18.HttpApiKeyAuthLocation.QUERY) clonedRequest.query[signingProperties.name] = identity.apiKey;
+			else if (signingProperties.in === import_dist_cjs$18.HttpApiKeyAuthLocation.HEADER) clonedRequest.headers[signingProperties.name] = signingProperties.scheme ? `${signingProperties.scheme} ${identity.apiKey}` : identity.apiKey;
 			else throw new Error("request can only be signed with `apiKey` locations `query` or `header`, but found: `" + signingProperties.in + "`");
 			return clonedRequest;
 		}
@@ -10618,12 +10640,13 @@ var init_constants$3 = __esmMin((() => {
 function isNodeJsHttp2TransientError(error) {
 	return error.code === "ERR_HTTP2_STREAM_ERROR" && error.message.includes("NGHTTP2_REFUSED_STREAM");
 }
-var isRetryableByTrait, isClockSkewError, isClockSkewCorrectedError, isBrowserNetworkError, isThrottlingError, isTransientError, isServerError;
+var isRetryableByTrait, isClockSkewError, isClockSkewCorrectedError, isCredentialsInvalidatedError, isBrowserNetworkError, isThrottlingError, isTransientError, isServerError;
 var init_service_error_classification = __esmMin((() => {
 	init_constants$3();
 	isRetryableByTrait = (error) => error?.$retryable !== void 0;
 	isClockSkewError = (error) => CLOCK_SKEW_ERROR_CODES.includes(error.name);
 	isClockSkewCorrectedError = (error) => error.$metadata?.clockSkewCorrected;
+	isCredentialsInvalidatedError = (error) => error.$metadata?.credentialsInvalidated;
 	isBrowserNetworkError = (error) => {
 		const errorMessages = /* @__PURE__ */ new Set([
 			"Failed to fetch",
@@ -10636,7 +10659,7 @@ var init_service_error_classification = __esmMin((() => {
 		return errorMessages.has(error.message);
 	};
 	isThrottlingError = (error) => error.$metadata?.httpStatusCode === 429 || THROTTLING_ERROR_CODES.includes(error.name) || error.$retryable?.throttling == true;
-	isTransientError = (error, depth = 0) => error?.name !== "AbortError" && (isRetryableByTrait(error) || isClockSkewCorrectedError(error) || error.name === "InvalidSignatureException" && error.message?.includes("Signature expired") || TRANSIENT_ERROR_CODES.includes(error.name) || NODEJS_TIMEOUT_ERROR_CODES.includes(error?.code || "") || NODEJS_NETWORK_ERROR_CODES.includes(error?.code || "") || TRANSIENT_ERROR_STATUS_CODES.includes(error.$metadata?.httpStatusCode || 0) || isBrowserNetworkError(error) || isNodeJsHttp2TransientError(error) || error.cause !== void 0 && depth <= 10 && isTransientError(error.cause, depth + 1));
+	isTransientError = (error, depth = 0) => error?.name !== "AbortError" && (isRetryableByTrait(error) || isClockSkewCorrectedError(error) || isCredentialsInvalidatedError(error) || error.name === "InvalidSignatureException" && error.message?.includes("Signature expired") || TRANSIENT_ERROR_CODES.includes(error.name) || NODEJS_TIMEOUT_ERROR_CODES.includes(error?.code || "") || NODEJS_NETWORK_ERROR_CODES.includes(error?.code || "") || TRANSIENT_ERROR_STATUS_CODES.includes(error.$metadata?.httpStatusCode || 0) || isBrowserNetworkError(error) || isNodeJsHttp2TransientError(error) || error.cause !== void 0 && depth <= 10 && isTransientError(error.cause, depth + 1));
 	isServerError = (error) => {
 		if (error.$metadata?.httpStatusCode !== void 0) {
 			const statusCode = error.$metadata.httpStatusCode;
@@ -10733,7 +10756,7 @@ function bindRetryMiddleware(isStreamingPayload) {
 	return (options) => (next, context) => async (args) => {
 		let retryStrategy = await options.retryStrategy();
 		const maxAttempts = await options.maxAttempts();
-		const abortSignal = context[import_dist_cjs$13.SMITHY_CONTEXT_KEY]?.abortSignal;
+		const abortSignal = context[import_dist_cjs$17.SMITHY_CONTEXT_KEY]?.abortSignal;
 		if (isRetryStrategyV2(retryStrategy)) {
 			retryStrategy = retryStrategy;
 			const retryTokenScope = (context["partition_id"] ?? "") + (context.__retryLongPoll ? ":longpoll" : "");
@@ -10789,12 +10812,12 @@ function bindGetRetryPlugin(isStreamingPayload) {
 		clientStack.add(retryMiddleware(options), retryMiddlewareOptions);
 	} });
 }
-var import_dist_cjs$13, isRetryStrategyV2, getRetryErrorInfo, getRetryErrorType, retryMiddlewareOptions;
+var import_dist_cjs$17, isRetryStrategyV2, getRetryErrorInfo, getRetryErrorType, retryMiddlewareOptions;
 var init_retryMiddleware = __esmMin((() => {
 	init_client$1();
 	init_protocols$1();
 	init_serde();
-	import_dist_cjs$13 = require_dist_cjs$16();
+	import_dist_cjs$17 = require_dist_cjs$23();
 	init_service_error_classification();
 	init_race();
 	init_constants$2();
@@ -11433,6 +11456,7 @@ var retry_exports = /* @__PURE__ */ __exportAll({
 	isBrowserNetworkError: () => isBrowserNetworkError,
 	isClockSkewCorrectedError: () => isClockSkewCorrectedError,
 	isClockSkewError: () => isClockSkewError,
+	isCredentialsInvalidatedError: () => isCredentialsInvalidatedError,
 	isNodeJsHttp2TransientError: () => isNodeJsHttp2TransientError,
 	isRetryableByTrait: () => isRetryableByTrait,
 	isServerError: () => isServerError,
@@ -14897,10 +14921,10 @@ var init_s3_expires_middleware = __esmMin((() => {
 	} });
 }));
 // node_modules/@smithy/signature-v4/dist-cjs/index.js
-var require_dist_cjs$15 = /* @__PURE__ */ __commonJSMin(((exports) => {
-	const { hasOwn, fromUtf8, fromHex, toHex, toUint8Array, writeKey, isArrayBuffer } = (init_serde(), __toCommonJS(serde_exports));
+var require_dist_cjs$22 = /* @__PURE__ */ __commonJSMin(((exports) => {
+	const { hasOwn, fromUtf8, fromHex, toHex, writeKey, toUint8Array, isArrayBuffer } = (init_serde(), __toCommonJS(serde_exports));
 	const { normalizeProvider } = (init_client$1(), __toCommonJS(client_exports$1));
-	const { escapeUri, HttpRequest } = (init_protocols$1(), __toCommonJS(protocols_exports));
+	const { escapeUri, HttpRequest } = (init_protocols$1(), __toCommonJS(protocols_exports$1));
 	var HeaderFormatter = class {
 		format(headers) {
 			const chunks = [];
@@ -15064,6 +15088,7 @@ var require_dist_cjs$15 = /* @__PURE__ */ __commonJSMin(((exports) => {
 			if (key.toLowerCase() === SIGNATURE_HEADER) continue;
 			const encodedKey = escapeUri(key);
 			keys.push(encodedKey);
+			if (encodedKey === "__proto__") writeKey(serialized);
 			const value = query[key];
 			if (typeof value === "string") serialized[encodedKey] = `${encodedKey}=${escapeUri(value)}`;
 			else if (Array.isArray(value)) serialized[encodedKey] = value.slice(0).reduce((encoded, value) => encoded.concat([`${encodedKey}=${escapeUri(value)}`]), []).sort().join("&");
@@ -15388,8 +15413,8 @@ ${toHex(hashedRequest)}`;
 	exports.signatureV4aContainer = signatureV4aContainer;
 }));
 // node_modules/@aws-sdk/signature-v4-multi-region/dist-cjs/index.js
-var require_dist_cjs$14 = /* @__PURE__ */ __commonJSMin(((exports) => {
-	const { SignatureV4, signatureV4aContainer } = require_dist_cjs$15();
+var require_dist_cjs$21 = /* @__PURE__ */ __commonJSMin(((exports) => {
+	const { SignatureV4, signatureV4aContainer } = require_dist_cjs$22();
 	const signatureV4CrtContainer = { CrtSignerV4: null };
 	const SESSION_TOKEN_QUERY_PARAM = "X-Amz-S3session-Token";
 	const SESSION_TOKEN_HEADER = SESSION_TOKEN_QUERY_PARAM.toLowerCase();
@@ -15489,10 +15514,10 @@ var require_dist_cjs$14 = /* @__PURE__ */ __commonJSMin(((exports) => {
 	exports.signatureV4CrtContainer = signatureV4CrtContainer;
 }));
 // node_modules/@aws-sdk/middleware-sdk-s3/dist-es/submodules/s3/middleware-s3-express/classes/SignatureV4S3Express.js
-var import_dist_cjs$12, SignatureV4S3Express;
+var import_dist_cjs$16, SignatureV4S3Express;
 var init_SignatureV4S3Express = __esmMin((() => {
-	import_dist_cjs$12 = require_dist_cjs$14();
-	SignatureV4S3Express = class extends import_dist_cjs$12.SignatureV4SignWithCredentials {};
+	import_dist_cjs$16 = require_dist_cjs$21();
+	SignatureV4S3Express = class extends import_dist_cjs$16.SignatureV4SignWithCredentials {};
 })), S3_EXPRESS_AUTH_SCHEME, SESSION_TOKEN_QUERY_PARAM, SESSION_TOKEN_HEADER, NODE_DISABLE_S3_EXPRESS_SESSION_AUTH_ENV_NAME, NODE_DISABLE_S3_EXPRESS_SESSION_AUTH_INI_NAME, NODE_DISABLE_S3_EXPRESS_SESSION_AUTH_OPTIONS;
 var init_constants = __esmMin((() => {
 	init_config$1();
@@ -15753,6 +15778,1127 @@ var init_validate_bucket_name = __esmMin((() => {
 		clientStack.addRelativeTo(bucketEndpointMiddleware$1(options), bucketEndpointMiddlewareOptions$1);
 	} });
 }));
+// node_modules/@smithy/core/dist-es/submodules/cbor/cbor-types.js
+var tagSymbol;
+var init_cbor_types = __esmMin((() => {
+	tagSymbol = Symbol("@smithy/core/cbor::tagSymbol");
+}));
+// node_modules/@smithy/core/dist-es/submodules/cbor/parseCborBody.js
+var loadSmithyRpcV2CborErrorCode;
+var init_parseCborBody = __esmMin((() => {
+	loadSmithyRpcV2CborErrorCode = (output, data) => {
+		const sanitizeErrorCode = (rawValue) => {
+			let cleanValue = rawValue;
+			if (typeof cleanValue === "number") cleanValue = cleanValue.toString();
+			if (cleanValue.indexOf(",") >= 0) cleanValue = cleanValue.split(",")[0];
+			if (cleanValue.indexOf(":") >= 0) cleanValue = cleanValue.split(":")[0];
+			return cleanValue;
+		};
+		if (data["__type"] !== void 0) return sanitizeErrorCode(data["__type"]);
+	};
+}));
+// node_modules/@smithy/core/dist-es/submodules/cbor/codec-v2/CborShapeSerializer2.js
+function loadCborStructIterator(ns) {
+	const schema = ns.getSchema();
+	const existing = schema[CBOR_STRUCT_CACHE];
+	if (existing) return existing;
+	const memberNames = [];
+	const memberSchemas = [];
+	for (const [name, memberSchema] of ns.structIterator()) {
+		memberNames.push(name);
+		memberSchemas.push(memberSchema);
+	}
+	const encodedKeys = new Array(memberNames.length);
+	for (let i = 0; i < memberNames.length; ++i) encodedKeys[i] = encodeCborStringKey(memberNames[i]);
+	const cache = {
+		memberNames,
+		memberSchemas,
+		encodedKeys
+	};
+	schema[CBOR_STRUCT_CACHE] = cache;
+	return cache;
+}
+function encodeCborStringKey(s) {
+	let utf8Bytes;
+	if (USE_BUFFER$1) utf8Bytes = Buffer.from(s, "utf-8");
+	else utf8Bytes = new TextEncoder().encode(s);
+	const byteLen = utf8Bytes.length;
+	let headerSize;
+	if (byteLen < 24) headerSize = 1;
+	else if (byteLen < 256) headerSize = 2;
+	else headerSize = 3;
+	const result = new Uint8Array(headerSize + byteLen);
+	if (headerSize === 1) result[0] = 96 | byteLen;
+	else if (headerSize === 2) {
+		result[0] = 120;
+		result[1] = byteLen;
+	} else {
+		result[0] = 121;
+		result[1] = byteLen >> 8;
+		result[2] = byteLen & 255;
+	}
+	result.set(utf8Bytes, headerSize);
+	return result;
+}
+function allocUnsafe(size) {
+	return USE_BUFFER$1 ? Buffer.allocUnsafe(size) : new Uint8Array(size);
+}
+function writeValue(ns, value, container, serdeContext) {
+	if (value == null) {
+		if (value === void 0 && ns.isIdempotencyToken()) {
+			writeString(generateIdempotencyToken());
+			return;
+		}
+		ensure(1);
+		buf[cursor++] = 246;
+		return;
+	}
+	if (ns.isUnitSchema()) {
+		ensure(1);
+		encodeHeader(5, 0);
+		return;
+	}
+	if (typeof value === "object") {
+		if (ns.isBlobSchema()) {
+			if (value instanceof Uint8Array) {
+				writeBytes(value);
+				return;
+			}
+		}
+		if (ns.isTimestampSchema()) {
+			if (value instanceof Date) {
+				writeTimestamp(value);
+				return;
+			}
+		}
+		if (ns.isStructSchema()) {
+			writeStruct(ns, value, serdeContext);
+			return;
+		}
+		if (Array.isArray(value) && (ns.isListSchema() || ns.isDocumentSchema())) {
+			writeList(ns, value, ns.isDocumentSchema(), serdeContext);
+			return;
+		}
+		if (ns.isMapSchema()) {
+			writeMap(ns, value, false, serdeContext);
+			return;
+		}
+		if (value instanceof Date) {
+			writeTimestamp(value);
+			return;
+		}
+		if (value instanceof Uint8Array) {
+			writeBytes(value);
+			return;
+		}
+		if (value instanceof NumericValue) {
+			writeNumericValue(value);
+			return;
+		}
+		if (value[tagSymbol]) {
+			const tagged = value;
+			writeTag(tagged.tag, tagged.value);
+			return;
+		}
+		if (ns.isDocumentSchema()) {
+			if (Array.isArray(value)) writeList(ns, value, true, serdeContext);
+			else writeMap(ns, value, true, serdeContext);
+			return;
+		}
+		if (ns.isBigDecimalSchema()) {
+			writeUntypedValue(value);
+			return;
+		}
+		writeMap(ns, value, true, serdeContext);
+		return;
+	}
+	if (typeof value === "string") {
+		if (ns.isBlobSchema()) {
+			writeBytes((serdeContext?.base64Decoder ?? fromBase64)(value));
+			return;
+		}
+		writeString(value);
+		return;
+	}
+	if (typeof value === "number") {
+		ensure(9);
+		if (Number.isInteger(value) && value >= -0x20000000000000 && value <= 0x1fffffffffffff) writeInteger(value);
+		else writeFloat64(value);
+		return;
+	}
+	if (typeof value === "boolean") {
+		ensure(1);
+		buf[cursor++] = 224 | (value ? 21 : 20);
+		return;
+	}
+	if (typeof value === "bigint") {
+		writeBigInt(value);
+		return;
+	}
+	writeString(String(value));
+}
+function writeStruct(ns, value, serdeContext) {
+	if (ns.isUnionSchema()) {
+		let wrote = false;
+		for (const [memberName, memberSchema] of ns.structIterator()) {
+			const item = value[memberName];
+			if (item != null) {
+				ensure(9);
+				encodeHeader(5, 1);
+				writeString(memberName);
+				writeValue(memberSchema, item, ns, serdeContext);
+				wrote = true;
+				break;
+			}
+		}
+		if (!wrote) {
+			const { $unknown } = value;
+			if (Array.isArray($unknown)) {
+				ensure(9);
+				encodeHeader(5, 1);
+				writeString($unknown[0]);
+				writeUntypedValue($unknown[1]);
+			} else {
+				ensure(9);
+				encodeHeader(5, 0);
+			}
+		}
+		return;
+	}
+	const { memberNames, memberSchemas, encodedKeys } = loadCborStructIterator(ns);
+	const z = memberNames.length;
+	let headerSize;
+	if (z < 24) headerSize = 1;
+	else if (z < 256) headerSize = 2;
+	else headerSize = 3;
+	ensure(headerSize);
+	const headerPos = cursor;
+	cursor += headerSize;
+	let count = 0;
+	for (let i = 0; i < z; ++i) {
+		const item = value[memberNames[i]];
+		if (item == null && !memberSchemas[i].isIdempotencyToken()) continue;
+		const key = encodedKeys[i];
+		ensure(key.length);
+		buf.set(key, cursor);
+		cursor += key.length;
+		writeValue(memberSchemas[i], item, ns, serdeContext);
+		++count;
+	}
+	if (typeof value.__type === "string") for (const k in value) {
+		if (!hasOwn$1(value, k)) continue;
+		if (!memberNames.includes(k)) {
+			writeString(k);
+			writeUntypedValue(value[k]);
+			++count;
+		}
+	}
+	if (headerSize === 1) buf[headerPos] = 160 | count;
+	else if (headerSize === 2) {
+		buf[headerPos] = 184;
+		buf[headerPos + 1] = count;
+	} else {
+		buf[headerPos] = 185;
+		buf[headerPos + 1] = count >> 8;
+		buf[headerPos + 2] = count & 255;
+	}
+}
+function writeList(ns, value, isDocument, serdeContext) {
+	const sparse = !!ns.getMergedTraits().sparse;
+	const valueSchema = ns.getValueSchema();
+	if (isDocument || sparse) {
+		const items = [];
+		for (let i = 0; i < value.length; ++i) {
+			const item = value[i];
+			if (isDocument) {
+				if (item !== void 0) items.push(item);
+			} else if (item != null || sparse) items.push(item);
+		}
+		ensure(9);
+		encodeHeader(4, items.length);
+		for (let i = 0; i < items.length; ++i) writeValue(valueSchema, items[i], void 0, serdeContext);
+	} else {
+		let count = 0;
+		for (let i = 0; i < value.length; ++i) if (value[i] != null) ++count;
+		ensure(9);
+		encodeHeader(4, count);
+		for (let i = 0; i < value.length; ++i) if (value[i] != null) writeValue(valueSchema, value[i], void 0, serdeContext);
+	}
+}
+function writeMap(ns, value, isDocument, serdeContext) {
+	const sparse = !!ns.getMergedTraits().sparse;
+	const valueSchema = ns.getValueSchema();
+	const keys = [];
+	for (const k in value) {
+		if (!hasOwn$1(value, k)) continue;
+		const v = value[k];
+		if (isDocument ? v !== void 0 : v != null || sparse) keys.push(k);
+	}
+	ensure(9);
+	encodeHeader(5, keys.length);
+	for (let i = 0; i < keys.length; ++i) {
+		const k = keys[i];
+		writeString(k);
+		writeValue(valueSchema, value[k], void 0, serdeContext);
+	}
+}
+function writeUntypedValue(value) {
+	if (value == null) {
+		ensure(1);
+		buf[cursor++] = 246;
+		return;
+	}
+	if (typeof value === "string") {
+		writeString(value);
+		return;
+	}
+	if (typeof value === "number") {
+		ensure(9);
+		if (Number.isInteger(value) && value >= -0x20000000000000 && value <= 0x1fffffffffffff) writeInteger(value);
+		else writeFloat64(value);
+		return;
+	}
+	if (typeof value === "boolean") {
+		ensure(1);
+		buf[cursor++] = 224 | (value ? 21 : 20);
+		return;
+	}
+	if (typeof value === "bigint") {
+		writeBigInt(value);
+		return;
+	}
+	if (value instanceof Uint8Array) {
+		writeBytes(value);
+		return;
+	}
+	if (value instanceof Date) {
+		writeTimestamp(value);
+		return;
+	}
+	if (value instanceof NumericValue) {
+		writeNumericValue(value);
+		return;
+	}
+	if (value[tagSymbol]) {
+		const tagged = value;
+		writeTag(tagged.tag, tagged.value);
+		return;
+	}
+	if (Array.isArray(value)) {
+		ensure(9);
+		encodeHeader(4, value.length);
+		for (let i = 0; i < value.length; ++i) writeUntypedValue(value[i]);
+		return;
+	}
+	if (typeof value === "object") {
+		const keys = Object.keys(value);
+		ensure(9);
+		encodeHeader(5, keys.length);
+		for (let i = 0; i < keys.length; ++i) {
+			writeString(keys[i]);
+			writeUntypedValue(value[keys[i]]);
+		}
+		return;
+	}
+	writeString(String(value));
+}
+function ensure(n) {
+	if (cursor + n > buf.length) {
+		let newSize = buf.length * 2;
+		while (newSize < cursor + n) newSize *= 2;
+		const next = allocUnsafe(newSize);
+		next.set(buf.subarray(0, cursor));
+		buf = next;
+		view = new DataView(next.buffer, next.byteOffset, next.byteLength);
+	}
+}
+function encodeHeader(major, value) {
+	if (value < 24) buf[cursor++] = major << 5 | value;
+	else if (value < 256) {
+		buf[cursor++] = major << 5 | 24;
+		buf[cursor++] = value;
+	} else if (value < 65536) {
+		buf[cursor++] = major << 5 | 25;
+		buf[cursor++] = value >> 8;
+		buf[cursor++] = value & 255;
+	} else if (value < 4294967296) {
+		buf[cursor++] = major << 5 | 26;
+		view.setUint32(cursor, value);
+		cursor += 4;
+	} else {
+		buf[cursor++] = major << 5 | 27;
+		const hi = value / 4294967296 | 0;
+		const lo = value - hi * 4294967296 | 0;
+		view.setUint32(cursor, hi);
+		view.setUint32(cursor + 4, lo);
+		cursor += 8;
+	}
+}
+function encodeBigHeader(major, value) {
+	const n = Number(value);
+	if (n < 4294967296) {
+		encodeHeader(major, n);
+		return;
+	}
+	buf[cursor++] = major << 5 | 27;
+	view.setBigUint64(cursor, value);
+	cursor += 8;
+}
+function writeString(s) {
+	const len = s.length;
+	if (len <= 23) {
+		const cached = stringEncodeCache.get(s);
+		if (cached) {
+			ensure(cached.bytes.length);
+			buf.set(cached.bytes, cursor);
+			cursor += cached.bytes.length;
+			cached.epoch = encodeCacheEpoch;
+			return;
+		}
+		const start = cursor;
+		writeStringUncached(s, len);
+		const end = cursor;
+		const bytes = Uint8Array.prototype.slice.call(buf, start, end);
+		if (stringEncodeCache.size >= STRING_CACHE_MAX) {
+			if (encodeCacheSaturated) return;
+			let evicted = 0;
+			for (const [key, entry] of stringEncodeCache) {
+				if (evicted >= 1024) break;
+				if (entry.epoch !== encodeCacheEpoch) {
+					stringEncodeCache.delete(key);
+					++evicted;
+				}
+			}
+			if (evicted === 0) {
+				encodeCacheSaturated = true;
+				return;
+			}
+		}
+		if (stringEncodeCache.size < STRING_CACHE_MAX) stringEncodeCache.set(s, {
+			epoch: encodeCacheEpoch,
+			bytes
+		});
+		return;
+	}
+	writeStringUncached(s, len);
+}
+function writeStringUncached(s, len) {
+	if (USE_BUFFER$1) {
+		ensure(len * 3 + 9);
+		encodeHeader(3, Buffer.byteLength(s));
+		cursor += buf.write(s, cursor);
+	} else {
+		ensure(len * 3 + 9);
+		const headerPos = cursor;
+		const byteLen = textEncoder.encodeInto(s, buf.subarray(headerPos + 9)).written;
+		let headerSize;
+		if (byteLen < 24) headerSize = 1;
+		else if (byteLen < 256) headerSize = 2;
+		else if (byteLen < 65536) headerSize = 3;
+		else if (byteLen < 4294967296) headerSize = 5;
+		else headerSize = 9;
+		if (headerSize < 9) buf.copyWithin(headerPos + headerSize, headerPos + 9, headerPos + 9 + byteLen);
+		cursor = headerPos;
+		encodeHeader(3, byteLen);
+		cursor += byteLen;
+	}
+}
+function writeFloat64(value) {
+	ensure(9);
+	buf[cursor++] = 251;
+	view.setFloat64(cursor, value);
+	cursor += 8;
+}
+function writeInteger(value) {
+	ensure(9);
+	const nonNegative = value >= 0;
+	encodeHeader(nonNegative ? 0 : 1, nonNegative ? value : -value - 1);
+}
+function writeBigInt(value) {
+	const nonNegative = value >= 0;
+	const major = nonNegative ? 0 : 1;
+	const abs = nonNegative ? value : -value - BigInt(1);
+	if (abs < BigInt("18446744073709551616")) {
+		ensure(9);
+		encodeBigHeader(major, abs);
+	} else {
+		const binaryStr = abs.toString(2);
+		const byteLen = Math.ceil(binaryStr.length / 8);
+		const bigIntBytes = new Uint8Array(byteLen);
+		let b = abs;
+		for (let i = byteLen - 1; i >= 0; --i) {
+			bigIntBytes[i] = Number(b & BigInt(255));
+			b >>= BigInt(8);
+		}
+		ensure(byteLen + 16);
+		buf[cursor++] = nonNegative ? 194 : 195;
+		encodeHeader(2, byteLen);
+		buf.set(bigIntBytes, cursor);
+		cursor += byteLen;
+	}
+}
+function writeBytes(data) {
+	ensure(data.length + 9);
+	encodeHeader(2, data.length);
+	buf.set(data, cursor);
+	cursor += data.length;
+}
+function writeTag(tagValue, innerValue) {
+	ensure(9);
+	if (typeof tagValue === "bigint") encodeBigHeader(6, tagValue);
+	else encodeHeader(6, tagValue);
+	writeUntypedValue(innerValue);
+}
+function writeNumericValue(nv) {
+	let str = nv.string;
+	let expOffset = BigInt(0);
+	const eIndex = str.search(/[eE]/);
+	if (eIndex !== -1) {
+		expOffset = BigInt(str.slice(eIndex + 1));
+		str = str.slice(0, eIndex);
+	}
+	const decimalIndex = str.indexOf(".");
+	const fractionDigits = decimalIndex === -1 ? 0 : str.length - decimalIndex - 1;
+	const exponent = expOffset - BigInt(fractionDigits);
+	const mantissa = BigInt(str.replace(".", ""));
+	ensure(9);
+	buf[cursor++] = 196;
+	encodeHeader(4, 2);
+	ensure(9);
+	if (exponent >= -9007199254740992n && exponent <= 9007199254740991n) writeInteger(Number(exponent));
+	else writeBigInt(exponent);
+	writeBigInt(mantissa);
+}
+function writeTimestamp(date) {
+	ensure(18);
+	encodeHeader(6, 1);
+	const epochSecs = date.getTime() / 1e3;
+	if (Number.isInteger(epochSecs)) writeInteger(epochSecs);
+	else writeFloat64(epochSecs);
+}
+var CborShapeSerializer2, CBOR_STRUCT_CACHE, USE_BUFFER$1, textEncoder, INITIAL_BUFFER_SIZE, buf, view, cursor, STRING_CACHE_MAX, stringEncodeCache, encodeCacheEpoch, encodeCacheSaturated;
+var init_CborShapeSerializer2 = __esmMin((() => {
+	init_transport();
+	init_protocols$1();
+	init_schema();
+	init_serde();
+	init_cbor_types();
+	CborShapeSerializer2 = class extends SerdeContext {
+		write(schema, value) {
+			cursor = 0;
+			writeValue(NormalizedSchema.of(schema), value, void 0, this.serdeContext);
+		}
+		flush() {
+			const result = buf.subarray(0, cursor);
+			cursor = 0;
+			buf = allocUnsafe(INITIAL_BUFFER_SIZE);
+			view = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
+			return result;
+		}
+	};
+	CBOR_STRUCT_CACHE = Symbol.for("@smithy/cbor-struct-cache");
+	USE_BUFFER$1 = typeof Buffer !== "undefined";
+	textEncoder = new TextEncoder();
+	INITIAL_BUFFER_SIZE = 2048;
+	buf = USE_BUFFER$1 ? Buffer.allocUnsafe(INITIAL_BUFFER_SIZE) : new Uint8Array(INITIAL_BUFFER_SIZE);
+	view = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
+	cursor = 0;
+	STRING_CACHE_MAX = 2048;
+	stringEncodeCache = /* @__PURE__ */ new Map();
+	encodeCacheEpoch = 0;
+	encodeCacheSaturated = false;
+}));
+// node_modules/@smithy/core/dist-es/submodules/cbor/codec-v2/CborShapeDeserializer2.js
+function readValue(ns) {
+	if (pos >= end) throw new Error("unexpected end of CBOR payload.");
+	const major = (payload[pos] & 224) >> 5;
+	if ((payload[pos] & 31) === 31 && major >= 2 && major <= 5) return readIndefinite(ns, major);
+	switch (major) {
+		case 0: return readUnsignedInt();
+		case 1: return readNegativeInt();
+		case 2: return readByteString();
+		case 3: return readUtf8String();
+		case 4: return readList(ns);
+		case 5: return readMap(ns);
+		case 6: return readTag(ns);
+		case 7: return readSpecial();
+		default: throw new Error(`unexpected CBOR major type ${major}.`);
+	}
+}
+function readList(ns) {
+	const count = decodeCount();
+	const memberSchema = ns.isListSchema() ? ns.getValueSchema() : ns;
+	const list = Array(count);
+	for (let i = 0; i < count; ++i) list[i] = readValue(memberSchema);
+	return list;
+}
+function readMap(ns) {
+	const count = decodeCount();
+	if (ns.isStructSchema()) return readStruct(ns, count, pos);
+	const valueSchema = ns.isMapSchema() ? ns.getValueSchema() : ns;
+	const map = {};
+	for (let i = 0; i < count; ++i) {
+		const key = readUtf8String();
+		map[key] = readValue(valueSchema);
+	}
+	return map;
+}
+function readStruct(ns, count, startPos) {
+	const isUnion = ns.isUnionSchema();
+	const { memberSchemas, encodedKeys, memberNames } = loadCborStructIterator(ns);
+	const z = encodedKeys.length;
+	const result = {};
+	let unknownKey;
+	let unknownValue;
+	let unknownCount = 0;
+	let hasType = false;
+	let hint = 0;
+	for (let i = 0; i < count; ++i) {
+		const matchIdx = matchStructKey(encodedKeys, z, hint);
+		if (matchIdx >= 0) {
+			hint = matchIdx + 1;
+			if (hint >= z) hint = 0;
+			const val = readValue(memberSchemas[matchIdx]);
+			if (val != null) result[memberNames[matchIdx]] = val;
+		} else {
+			const key = readUtf8String();
+			const val = readValue(NormalizedSchema.of(15));
+			if (key === "__type" && typeof val === "string") hasType = true;
+			else {
+				unknownKey = key;
+				unknownValue = val;
+				++unknownCount;
+			}
+		}
+	}
+	if (isUnion) {
+		let resultEmpty = true;
+		for (const _ in result) {
+			if (!hasOwn$1(result, _)) continue;
+			resultEmpty = false;
+			break;
+		}
+		if (resultEmpty && unknownCount === 1) result.$unknown = [unknownKey, unknownValue];
+	} else if (hasType) {
+		pos = startPos;
+		const docSchema = NormalizedSchema.of(15);
+		for (let i = 0; i < count; ++i) {
+			const key = readUtf8String();
+			const val = readValue(docSchema);
+			if (!(key in result)) result[key] = val;
+		}
+	}
+	return result;
+}
+function readTag(ns) {
+	const tagNum = decodeArgument();
+	const tagNumber = typeof tagNum === "bigint" ? Number(tagNum) : tagNum;
+	if (tagNumber === 1) {
+		const epochValue = readValue(NormalizedSchema.of(15));
+		return _parseEpochTimestamp(epochValue);
+	}
+	if (tagNumber === 2 || tagNumber === 3) {
+		const byteStr = readByteString();
+		let b = BigInt(0);
+		for (let i = 0; i < byteStr.length; ++i) b = b << BigInt(8) | BigInt(byteStr[i]);
+		return tagNumber === 3 ? -b - BigInt(1) : b;
+	}
+	if (tagNumber === 4) {
+		const [rawExponent, mantissa] = readValue(NormalizedSchema.of(15));
+		const absMantissa = BigInt(mantissa < 0 ? -1 : 1) * BigInt(mantissa);
+		const mantissaDigits = String(absMantissa);
+		const sign = mantissa < 0 ? "-" : "";
+		let numericString;
+		if (typeof rawExponent === "number" && Math.abs(rawExponent) <= 2 ** 28) {
+			const exponent = rawExponent;
+			const mantissaStr = "0".repeat(Math.abs(exponent) + 1) + mantissaDigits;
+			numericString = exponent === 0 ? mantissaStr : mantissaStr.slice(0, mantissaStr.length + exponent) + "." + mantissaStr.slice(exponent);
+			numericString = numericString.replace(/^0+/g, "");
+			if (numericString === "") numericString = "0";
+			if (numericString[0] === ".") numericString = "0" + numericString;
+			numericString = sign + numericString;
+		} else {
+			const bigExponent = BigInt(rawExponent);
+			if (mantissaDigits.length === 1) numericString = sign + mantissaDigits + "e" + String(bigExponent);
+			else {
+				const adjustedExp = bigExponent + BigInt(mantissaDigits.length - 1);
+				numericString = sign + mantissaDigits[0] + "." + mantissaDigits.slice(1) + "e" + String(adjustedExp);
+			}
+		}
+		return nv(numericString);
+	}
+	const innerValue = readValue(NormalizedSchema.of(15));
+	return {
+		tag: castBigInt(tagNum),
+		value: innerValue
+	};
+}
+function readIndefinite(ns, major) {
+	switch (major) {
+		case 3: return readUtf8StringIndefinite();
+		case 2: return readByteStringIndefinite();
+		case 4: return readListIndefinite(ns);
+		case 5: return readMapIndefinite(ns);
+		default: throw new Error(`unexpected indefinite length for major ${major}.`);
+	}
+}
+function readUtf8StringIndefinite() {
+	pos += 1;
+	const chunks = [];
+	let totalLen = 0;
+	while (pos < end) {
+		if (payload[pos] === 255) {
+			pos += 1;
+			const combined = new Uint8Array(totalLen);
+			let offset = 0;
+			for (let i = 0; i < chunks.length; ++i) {
+				combined.set(chunks[i], offset);
+				offset += chunks[i].length;
+			}
+			if (USE_BUFFER) return Buffer.from(combined.buffer, combined.byteOffset, combined.byteLength).toString("utf-8");
+			return textDecoder.decode(combined);
+		}
+		const bytes = readByteString();
+		chunks.push(bytes);
+		totalLen += bytes.length;
+	}
+	throw new Error("expected break marker.");
+}
+function readByteStringIndefinite() {
+	pos += 1;
+	const chunks = [];
+	let totalLen = 0;
+	while (pos < end) {
+		if (payload[pos] === 255) {
+			pos += 1;
+			const combined = new Uint8Array(totalLen);
+			let offset = 0;
+			for (let i = 0; i < chunks.length; ++i) {
+				combined.set(chunks[i], offset);
+				offset += chunks[i].length;
+			}
+			return combined;
+		}
+		const bytes = readByteString();
+		chunks.push(bytes);
+		totalLen += bytes.length;
+	}
+	throw new Error("expected break marker.");
+}
+function readListIndefinite(ns) {
+	pos += 1;
+	const memberSchema = ns.isListSchema() ? ns.getValueSchema() : ns;
+	const list = [];
+	while (pos < end) {
+		if (payload[pos] === 255) {
+			pos += 1;
+			return list;
+		}
+		list.push(readValue(memberSchema));
+	}
+	throw new Error("expected break marker.");
+}
+function readMapIndefinite(ns) {
+	pos += 1;
+	if (ns.isStructSchema()) {
+		const { memberSchemas, encodedKeys, memberNames } = loadCborStructIterator(ns);
+		const z = encodedKeys.length;
+		const isUnion = ns.isUnionSchema();
+		const result = {};
+		let unknownKey;
+		let unknownValue;
+		let unknownCount = 0;
+		let hint = 0;
+		while (pos < end) {
+			if (payload[pos] === 255) {
+				pos += 1;
+				if (isUnion) {
+					let resultEmpty = true;
+					for (const _ in result) {
+						if (!hasOwn$1(result, _)) continue;
+						resultEmpty = false;
+						break;
+					}
+					if (resultEmpty && unknownCount === 1) result.$unknown = [unknownKey, unknownValue];
+				}
+				return result;
+			}
+			const matchIdx = matchStructKey(encodedKeys, z, hint);
+			if (matchIdx >= 0) {
+				hint = matchIdx + 1;
+				if (hint >= z) hint = 0;
+				const val = readValue(memberSchemas[matchIdx]);
+				if (val != null) result[memberNames[matchIdx]] = val;
+			} else {
+				const key = readUtf8String();
+				const val = readValue(NormalizedSchema.of(15));
+				if (key !== "__type") {
+					unknownKey = key;
+					unknownValue = val;
+					++unknownCount;
+				}
+			}
+		}
+		throw new Error("expected break marker.");
+	}
+	const valueSchema = ns.isMapSchema() ? ns.getValueSchema() : ns;
+	const map = {};
+	while (pos < end) {
+		if (payload[pos] === 255) {
+			pos += 1;
+			return map;
+		}
+		const key = readUtf8String();
+		map[key] = readValue(valueSchema);
+	}
+	throw new Error("expected break marker.");
+}
+function matchStructKey(encodedKeys, z, hint) {
+	const hintKey = encodedKeys[hint];
+	if (pos + hintKey.length <= end && bytesMatch(pos, hintKey)) {
+		pos += hintKey.length;
+		return hint;
+	}
+	for (let i = 0; i < z; ++i) {
+		if (i === hint) continue;
+		const ek = encodedKeys[i];
+		if (pos + ek.length <= end && bytesMatch(pos, ek)) {
+			pos += ek.length;
+			return i;
+		}
+	}
+	return -1;
+}
+function bytesMatch(at, expected) {
+	const len = expected.length;
+	if (payload[at] !== expected[0]) return false;
+	for (let i = 1; i < len; ++i) if (payload[at + i] !== expected[i]) return false;
+	return true;
+}
+function decodeArgument() {
+	const minor = payload[pos] & 31;
+	if (minor < 24) {
+		pos += 1;
+		return minor;
+	}
+	switch (minor) {
+		case 24:
+			if (end - pos < 2) overflow(1);
+			pos += 2;
+			return payload[pos - 1];
+		case 25:
+			if (end - pos < 3) overflow(2);
+			pos += 3;
+			return dataView.getUint16(pos - 2);
+		case 26:
+			if (end - pos < 5) overflow(4);
+			pos += 5;
+			return dataView.getUint32(pos - 4);
+		case 27: {
+			if (end - pos < 9) overflow(8);
+			pos += 9;
+			const hi = dataView.getUint32(pos - 8);
+			if (hi < 2097152) return hi * 4294967296 + dataView.getUint32(pos - 4);
+			return dataView.getBigUint64(pos - 8);
+		}
+		default: throw new Error(`unexpected minor value ${minor}.`);
+	}
+}
+function decodeCount() {
+	const val = decodeArgument();
+	return typeof val === "bigint" ? Number(val) : val;
+}
+function readUnsignedInt() {
+	return castBigInt(decodeArgument());
+}
+function readNegativeInt() {
+	const val = decodeArgument();
+	if (typeof val === "bigint") return BigInt(-1) - val;
+	return -1 - val;
+}
+function readByteString() {
+	const length = decodeCount();
+	if (end - pos < length) overflow(length);
+	const start = pos;
+	pos += length;
+	return payload.subarray(start, start + length);
+}
+function readUtf8String() {
+	const length = decodeCount();
+	if (end - pos < length) overflow(length);
+	const start = pos;
+	pos += length;
+	if (length < 24) return decodeUtf8Cached(start, length);
+	if (isBuffer) return payload.toString("utf-8", start, start + length);
+	return textDecoder.decode(payload.subarray(start, start + length));
+}
+function decodeUtf8Cached(at, length) {
+	let h = length;
+	for (let i = 0; i < length; ++i) h = h * 31 + payload[at + i] | 0;
+	const slot = h >>> 0 & 2047;
+	const cached = stringCache[slot];
+	if (cached !== void 0 && cached.length === length) {
+		let match = true;
+		for (let i = 0; i < length; ++i) if (cached.charCodeAt(i) !== payload[at + i]) {
+			match = false;
+			break;
+		}
+		if (match) {
+			stringCacheEpochs[slot] = cacheEpoch;
+			return cached;
+		}
+	}
+	const result = isBuffer ? payload.toString("utf-8", at, at + length) : textDecoder.decode(payload.subarray(at, at + length));
+	if (stringCacheEpochs[slot] !== cacheEpoch) {
+		stringCache[slot] = result;
+		stringCacheEpochs[slot] = cacheEpoch;
+	}
+	return result;
+}
+function readSpecial() {
+	const p = pos;
+	const minor = payload[p] & 31;
+	switch (minor) {
+		case 21:
+			pos = p + 1;
+			return true;
+		case 20:
+			pos = p + 1;
+			return false;
+		case 22:
+			pos = p + 1;
+			return null;
+		case 23:
+			pos = p + 1;
+			return null;
+		case 25:
+			if (end - p < 3) overflow(2);
+			pos = p + 3;
+			return bytesToFloat16(payload[p + 1], payload[p + 2]);
+		case 26:
+			if (end - p < 5) overflow(4);
+			pos = p + 5;
+			return dataView.getFloat32(p + 1);
+		case 27:
+			if (end - p < 9) overflow(8);
+			pos = p + 9;
+			return dataView.getFloat64(p + 1);
+		default: throw new Error(`unexpected minor value ${minor} for major 7.`);
+	}
+}
+function bytesToFloat16(a, b) {
+	const sign = a >> 7;
+	const exponent = (a & 124) >> 2;
+	const fraction = (a & 3) << 8 | b;
+	const scalar = sign === 0 ? 1 : -1;
+	if (exponent === 0) {
+		if (fraction === 0) return 0;
+		return scalar * (Math.pow(2, -14) * (fraction / 1024));
+	} else if (exponent === 31) {
+		if (fraction === 0) return scalar * 1e400;
+		return NaN;
+	}
+	return scalar * (Math.pow(2, exponent - 15) * (1 + fraction / 1024));
+}
+function castBigInt(value) {
+	if (typeof value === "number") return value;
+	const num = Number(value);
+	if (Number.MIN_SAFE_INTEGER <= num && num <= Number.MAX_SAFE_INTEGER) return num;
+	return value;
+}
+function overflow(n) {
+	throw new Error(`CBOR: length ${n} greater than remaining buffer length.`);
+}
+function transformObject(ns, value) {
+	if (ns.isTimestampSchema()) {
+		if (typeof value === "number") return _parseEpochTimestamp(value);
+		if (typeof value === "object" && value !== null) {
+			if (value.tag === 1 && "value" in value) return _parseEpochTimestamp(value.value);
+		}
+	}
+	if (ns.isBlobSchema()) return value;
+	if (typeof value === "undefined" || typeof value === "boolean" || typeof value === "number" || typeof value === "string" || typeof value === "bigint" || typeof value === "symbol") return value;
+	if (typeof value !== "object" || value === null) return value;
+	if ("byteLength" in value) return value;
+	if (value instanceof Date) return value;
+	if (value instanceof NumericValue) return value;
+	if (ns.isDocumentSchema()) return value;
+	if (ns.isListSchema()) {
+		const memberSchema = ns.getValueSchema();
+		const out = [];
+		for (const item of value) out.push(transformObject(memberSchema, item));
+		return out;
+	}
+	const newObject = {};
+	if (ns.isMapSchema()) {
+		const targetSchema = ns.getValueSchema();
+		for (const key in value) {
+			if (!hasOwn$1(value, key)) continue;
+			newObject[key] = transformObject(targetSchema, value[key]);
+		}
+	} else if (ns.isStructSchema()) {
+		const isUnion = ns.isUnionSchema();
+		let keys;
+		if (isUnion) {
+			keys = /* @__PURE__ */ new Set();
+			for (const k in value) {
+				if (!hasOwn$1(value, k)) continue;
+				if (k !== "__type") keys.add(k);
+			}
+		}
+		for (const [key, memberSchema] of ns.structIterator()) {
+			if (isUnion) keys.delete(key);
+			if (value[key] != null) newObject[key] = transformObject(memberSchema, value[key]);
+		}
+		if (isUnion && keys?.size === 1) {
+			let newObjectEmpty = true;
+			for (const _ in newObject) {
+				if (!hasOwn$1(newObject, _)) continue;
+				newObjectEmpty = false;
+				break;
+			}
+			if (newObjectEmpty) {
+				const k = keys.values().next().value;
+				newObject.$unknown = [k, value[k]];
+			}
+		} else if (typeof value.__type === "string") for (const k in value) {
+			if (!hasOwn$1(value, k)) continue;
+			if (!(k in newObject)) newObject[k] = value[k];
+		}
+	}
+	return newObject;
+}
+var CborShapeDeserializer2, USE_BUFFER, textDecoder, payload, isBuffer, dataView, pos, end, STRING_CACHE_SIZE, stringCache, stringCacheEpochs, cacheEpoch;
+var init_CborShapeDeserializer2 = __esmMin((() => {
+	init_transport();
+	init_protocols$1();
+	init_schema();
+	init_serde();
+	init_cbor_types();
+	init_CborShapeSerializer2();
+	CborShapeDeserializer2 = class extends SerdeContext {
+		read(schema, bytes) {
+			payload = bytes;
+			isBuffer = USE_BUFFER && bytes instanceof Buffer;
+			dataView = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+			pos = 0;
+			end = bytes.length;
+			cacheEpoch = cacheEpoch + 1 & 65535;
+			return readValue(NormalizedSchema.of(schema));
+		}
+		readValue(_schema, value) {
+			return transformObject(NormalizedSchema.of(_schema), value);
+		}
+	};
+	USE_BUFFER = typeof Buffer !== "undefined";
+	textDecoder = new TextDecoder();
+	payload = /* @__PURE__ */ new Uint8Array(0);
+	isBuffer = false;
+	dataView = /* @__PURE__ */ new DataView(/* @__PURE__ */ new ArrayBuffer(0));
+	pos = 0;
+	end = 0;
+	STRING_CACHE_SIZE = 2048;
+	stringCache = new Array(STRING_CACHE_SIZE);
+	stringCacheEpochs = new Uint16Array(STRING_CACHE_SIZE);
+	cacheEpoch = 0;
+}));
+// node_modules/@smithy/core/dist-es/submodules/cbor/CborCodec.js
+var CborCodec;
+var init_CborCodec = __esmMin((() => {
+	init_protocols$1();
+	init_CborShapeSerializer2();
+	init_CborShapeDeserializer2();
+	CborCodec = class extends SerdeContext {
+		createSerializer() {
+			const serializer = new CborShapeSerializer2();
+			serializer.setSerdeContext(this.serdeContext);
+			return serializer;
+		}
+		createDeserializer() {
+			const deserializer = new CborShapeDeserializer2();
+			deserializer.setSerdeContext(this.serdeContext);
+			return deserializer;
+		}
+	};
+}));
+// node_modules/@smithy/core/dist-es/submodules/cbor/SmithyRpcV2CborProtocol.js
+var SmithyRpcV2CborProtocol;
+var init_SmithyRpcV2CborProtocol = __esmMin((() => {
+	init_protocols$1();
+	init_schema();
+	init_CborCodec();
+	init_parseCborBody();
+	SmithyRpcV2CborProtocol = class extends AbstractRpcV2Protocol {
+		codec = new CborCodec();
+		serializer = this.codec.createSerializer();
+		deserializer = this.codec.createDeserializer();
+		getShapeId() {
+			return "smithy.protocols#rpcv2Cbor";
+		}
+		getPayloadCodec() {
+			return this.codec;
+		}
+		getSmithyProtocolHeaderValue() {
+			return "rpc-v2-cbor";
+		}
+		applyEmptyBody(request) {
+			if (!request.body) {
+				this.serializer.write(15, {});
+				request.body = this.serializer.flush();
+			}
+			if (request.body instanceof Uint8Array) request.headers["content-length"] = String(request.body.byteLength);
+		}
+		async handleError(operationSchema, context, response, dataObject, metadata) {
+			const errorIdentifier = loadSmithyRpcV2CborErrorCode(response, dataObject) ?? "Unknown";
+			const preferredNamespaces = ["*"];
+			const { defaultNamespace } = this.options;
+			preferredNamespaces.unshift(defaultNamespace);
+			const [namespace, errorShapeName] = (() => {
+				if (errorIdentifier.includes("#")) return errorIdentifier.split("#");
+				return [void 0, errorIdentifier];
+			})();
+			if (namespace) preferredNamespaces.unshift(namespace);
+			const errorMetadata = {
+				$metadata: metadata,
+				$fault: response.statusCode < 500 ? "client" : "server"
+			};
+			const preferredRegistries = [this.compositeErrorRegistry];
+			if (namespace) preferredRegistries.push(TypeRegistry.for(namespace));
+			preferredRegistries.push(TypeRegistry.for(defaultNamespace));
+			const [errorSchema, ErrorCtor, errorMode] = this.resolveError(errorShapeName, preferredNamespaces, preferredRegistries);
+			if (errorMode === "native" || errorMode === "synthetic") {
+				if (dataObject.Message) dataObject.message = dataObject.Message;
+				const error = errorMode === "synthetic" ? new ErrorCtor({ name: errorShapeName }) : new Error(errorShapeName);
+				throw Object.assign(error, errorMetadata, dataObject);
+			}
+			const ns = NormalizedSchema.of(errorSchema);
+			const message = dataObject.message ?? dataObject.Message ?? "Unknown";
+			const exception = new ErrorCtor({});
+			const output = {};
+			for (const [name, member] of ns.structIterator()) output[name] = this.deserializer.readValue(member, dataObject[name]);
+			throw Object.assign(exception, errorMetadata, {
+				$fault: ns.getMergedTraits().error,
+				message
+			}, output);
+		}
+		getDefaultContentType() {
+			return "application/cbor";
+		}
+	};
+}));
+// node_modules/@smithy/core/dist-es/submodules/cbor/index.js
+var init_cbor = __esmMin((() => {
+	init_serde();
+	init_cbor_types();
+	init_parseCborBody();
+	init_SmithyRpcV2CborProtocol();
+	init_CborCodec();
+	init_transport();
+	init_protocols$1();
+	init_schema();
+	init_CborShapeSerializer2();
+	init_CborShapeDeserializer2();
+}));
 // node_modules/@aws-sdk/core/dist-es/submodules/protocols/ProtocolLib.js
 var ProtocolLib;
 var init_ProtocolLib = __esmMin((() => {
@@ -15866,6 +17012,163 @@ var init_ProtocolLib = __esmMin((() => {
 		}
 	};
 }));
+// node_modules/@aws-sdk/core/dist-es/submodules/protocols/cbor/AwsSmithyRpcV2CborProtocol.js
+var AwsSmithyRpcV2CborProtocol;
+var init_AwsSmithyRpcV2CborProtocol = __esmMin((() => {
+	init_cbor();
+	init_schema();
+	init_ProtocolLib();
+	AwsSmithyRpcV2CborProtocol = class extends SmithyRpcV2CborProtocol {
+		awsQueryCompatible;
+		mixin;
+		constructor({ defaultNamespace, errorTypeRegistries, awsQueryCompatible }) {
+			super({
+				defaultNamespace,
+				errorTypeRegistries
+			});
+			this.awsQueryCompatible = !!awsQueryCompatible;
+			this.mixin = new ProtocolLib(this.awsQueryCompatible);
+		}
+		async serializeRequest(operationSchema, input, context) {
+			const request = await super.serializeRequest(operationSchema, input, context);
+			if (this.awsQueryCompatible) request.headers["x-amzn-query-mode"] = "true";
+			return request;
+		}
+		async handleError(operationSchema, context, response, dataObject, metadata) {
+			if (this.awsQueryCompatible) this.mixin.setQueryCompatError(dataObject, response);
+			const errorName = (() => {
+				const compatHeader = response.headers["x-amzn-query-error"];
+				if (compatHeader && this.awsQueryCompatible) return compatHeader.split(";")[0];
+				return loadSmithyRpcV2CborErrorCode(response, dataObject) ?? "Unknown";
+			})();
+			this.mixin.compose(this.compositeErrorRegistry, errorName, this.options.defaultNamespace);
+			const { errorSchema, errorMetadata } = await this.mixin.getErrorSchemaOrThrowBaseException(errorName, this.options.defaultNamespace, response, dataObject, metadata, this.awsQueryCompatible ? this.mixin.findQueryCompatibleError : void 0);
+			const ns = NormalizedSchema.of(errorSchema);
+			const message = dataObject.message ?? dataObject.Message ?? "UnknownError";
+			const exception = new ((this.compositeErrorRegistry.getErrorCtor(errorSchema)) ?? Error)({});
+			const output = {};
+			for (const [name, member] of ns.structIterator()) if (dataObject[name] != null) output[name] = this.deserializer.readValue(member, dataObject[name]);
+			if (this.awsQueryCompatible) this.mixin.queryCompatOutput(dataObject, output);
+			throw this.mixin.decorateServiceException(Object.assign(exception, errorMetadata, {
+				$fault: ns.getMergedTraits().error,
+				message
+			}, output), dataObject);
+		}
+	};
+}));
+// node_modules/@aws-sdk/core/dist-es/submodules/protocols/json/AwsJsonRpcProtocol.js
+var AwsJsonRpcProtocol;
+var init_AwsJsonRpcProtocol = __esmMin((() => {
+	init_protocols$1();
+	init_schema();
+	init_ProtocolLib();
+	AwsJsonRpcProtocol = class extends RpcProtocol {
+		serializer;
+		deserializer;
+		serviceTarget;
+		codec;
+		mixin;
+		awsQueryCompatible;
+		constructor({ defaultNamespace, errorTypeRegistries, serviceTarget, awsQueryCompatible, jsonCodec }) {
+			super({
+				defaultNamespace,
+				errorTypeRegistries
+			});
+			this.serviceTarget = serviceTarget;
+			this.codec = jsonCodec ?? new JsonCodec2({
+				timestampFormat: {
+					useTrait: true,
+					default: 7
+				},
+				jsonName: false
+			});
+			this.serializer = this.codec.createSerializer();
+			this.deserializer = this.codec.createDeserializer();
+			this.awsQueryCompatible = !!awsQueryCompatible;
+			this.mixin = new ProtocolLib(this.awsQueryCompatible);
+		}
+		async serializeRequest(operationSchema, input, context) {
+			const request = await super.serializeRequest(operationSchema, input, context);
+			if (!request.path.endsWith("/")) request.path += "/";
+			request.headers["content-type"] = `application/x-amz-json-${this.getJsonRpcVersion()}`;
+			request.headers["x-amz-target"] = `${this.serviceTarget}.${operationSchema.name}`;
+			if (this.awsQueryCompatible) request.headers["x-amzn-query-mode"] = "true";
+			if (deref(operationSchema.input) === "unit" || !request.body) request.body = "{}";
+			return request;
+		}
+		getPayloadCodec() {
+			return this.codec;
+		}
+		async handleError(operationSchema, context, response, dataObject, metadata) {
+			const { awsQueryCompatible } = this;
+			if (awsQueryCompatible) this.mixin.setQueryCompatError(dataObject, response);
+			const errorIdentifier = loadJsonRpcErrorCode(response, dataObject, awsQueryCompatible) ?? "Unknown";
+			this.mixin.compose(this.compositeErrorRegistry, errorIdentifier, this.options.defaultNamespace);
+			const { errorSchema, errorMetadata } = await this.mixin.getErrorSchemaOrThrowBaseException(errorIdentifier, this.options.defaultNamespace, response, dataObject, metadata, awsQueryCompatible ? this.mixin.findQueryCompatibleError : void 0);
+			const ns = NormalizedSchema.of(errorSchema);
+			const message = dataObject.message ?? dataObject.Message ?? "UnknownError";
+			const exception = new ((this.compositeErrorRegistry.getErrorCtor(errorSchema)) ?? Error)({});
+			const output = {};
+			const errorDeserializer = this.codec.createDeserializer();
+			for (const [name, member] of ns.structIterator()) if (dataObject[name] != null) output[name] = errorDeserializer.readObject(member, dataObject[name]);
+			if (awsQueryCompatible) this.mixin.queryCompatOutput(dataObject, output);
+			throw this.mixin.decorateServiceException(Object.assign(exception, errorMetadata, {
+				$fault: ns.getMergedTraits().error,
+				message
+			}, output), dataObject);
+		}
+	};
+}));
+// node_modules/@aws-sdk/core/dist-es/submodules/protocols/json/AwsJson1_0Protocol.js
+var AwsJson1_0Protocol;
+var init_AwsJson1_0Protocol = __esmMin((() => {
+	init_AwsJsonRpcProtocol();
+	AwsJson1_0Protocol = class extends AwsJsonRpcProtocol {
+		constructor({ defaultNamespace, errorTypeRegistries, serviceTarget, awsQueryCompatible, jsonCodec }) {
+			super({
+				defaultNamespace,
+				errorTypeRegistries,
+				serviceTarget,
+				awsQueryCompatible,
+				jsonCodec
+			});
+		}
+		getShapeId() {
+			return "aws.protocols#awsJson1_0";
+		}
+		getJsonRpcVersion() {
+			return "1.0";
+		}
+		getDefaultContentType() {
+			return "application/x-amz-json-1.0";
+		}
+	};
+}));
+// node_modules/@aws-sdk/core/dist-es/submodules/protocols/json/AwsJson1_1Protocol.js
+var AwsJson1_1Protocol;
+var init_AwsJson1_1Protocol = __esmMin((() => {
+	init_AwsJsonRpcProtocol();
+	AwsJson1_1Protocol = class extends AwsJsonRpcProtocol {
+		constructor({ defaultNamespace, errorTypeRegistries, serviceTarget, awsQueryCompatible, jsonCodec }) {
+			super({
+				defaultNamespace,
+				errorTypeRegistries,
+				serviceTarget,
+				awsQueryCompatible,
+				jsonCodec
+			});
+		}
+		getShapeId() {
+			return "aws.protocols#awsJson1_1";
+		}
+		getJsonRpcVersion() {
+			return "1.1";
+		}
+		getDefaultContentType() {
+			return "application/x-amz-json-1.1";
+		}
+	};
+}));
 // node_modules/@aws-sdk/core/dist-es/submodules/protocols/json/AwsRestJsonProtocol.js
 var AwsRestJsonProtocol;
 var init_AwsRestJsonProtocol = __esmMin((() => {
@@ -15944,8 +17247,53 @@ var init_AwsRestJsonProtocol = __esmMin((() => {
 		}
 	};
 }));
+// node_modules/@aws-sdk/core/dist-es/submodules/protocols/json/AwsSmithyRpcV2JsonProtocol.js
+var AwsSmithyRpcV2JsonProtocol;
+var init_AwsSmithyRpcV2JsonProtocol = __esmMin((() => {
+	init_protocols$1();
+	init_schema();
+	init_ProtocolLib();
+	AwsSmithyRpcV2JsonProtocol = class extends SmithyRpcV2JsonProtocol {
+		awsQueryCompatible;
+		mixin;
+		constructor({ defaultNamespace, errorTypeRegistries, awsQueryCompatible }) {
+			super({
+				defaultNamespace,
+				errorTypeRegistries
+			});
+			this.awsQueryCompatible = !!awsQueryCompatible;
+			this.mixin = new ProtocolLib(this.awsQueryCompatible);
+		}
+		async serializeRequest(operationSchema, input, context) {
+			const request = await super.serializeRequest(operationSchema, input, context);
+			if (this.awsQueryCompatible) request.headers["x-amzn-query-mode"] = "true";
+			return request;
+		}
+		async handleError(operationSchema, context, response, dataObject, metadata) {
+			if (this.awsQueryCompatible) this.mixin.setQueryCompatError(dataObject, response);
+			const errorName = (() => {
+				const compatHeader = response.headers["x-amzn-query-error"];
+				if (compatHeader && this.awsQueryCompatible) return compatHeader.split(";")[0];
+				return loadSmithyRpcV2JsonErrorCode(response, dataObject) ?? "Unknown";
+			})();
+			this.mixin.compose(this.compositeErrorRegistry, errorName, this.options.defaultNamespace);
+			const { errorSchema, errorMetadata } = await this.mixin.getErrorSchemaOrThrowBaseException(errorName, this.options.defaultNamespace, response, dataObject, metadata, this.awsQueryCompatible ? this.mixin.findQueryCompatibleError : void 0);
+			const ns = NormalizedSchema.of(errorSchema);
+			const message = dataObject.message ?? dataObject.Message ?? "UnknownError";
+			const exception = new ((this.compositeErrorRegistry.getErrorCtor(errorSchema)) ?? Error)({});
+			const output = {};
+			const errorDeserializer = this.getPayloadCodec().createDeserializer();
+			for (const [name, member] of ns.structIterator()) if (dataObject[name] != null) output[name] = errorDeserializer.readObject(member, dataObject[name]);
+			if (this.awsQueryCompatible) this.mixin.queryCompatOutput(dataObject, output);
+			throw this.mixin.decorateServiceException(Object.assign(exception, errorMetadata, {
+				$fault: ns.getMergedTraits().error,
+				message
+			}, output), dataObject);
+		}
+	};
+}));
 // node_modules/@aws-sdk/xml-builder/dist-cjs/index.js
-var require_dist_cjs$13 = /* @__PURE__ */ __commonJSMin(((exports) => {
+var require_dist_cjs$20 = /* @__PURE__ */ __commonJSMin(((exports) => {
 	const ATTR_ESCAPE_RE = /[&<>"]/g;
 	const ATTR_ESCAPE_MAP = {
 		"&": "&amp;",
@@ -16301,9 +17649,9 @@ function writeKey(obj) {
 	});
 }
 // node_modules/@aws-sdk/core/dist-es/submodules/protocols/xml/XmlShapeDeserializer.js
-var import_dist_cjs$11, XmlShapeDeserializer;
+var import_dist_cjs$15, XmlShapeDeserializer;
 var init_XmlShapeDeserializer = __esmMin((() => {
-	import_dist_cjs$11 = require_dist_cjs$13();
+	import_dist_cjs$15 = require_dist_cjs$20();
 	init_client$1();
 	init_protocols$1();
 	init_schema();
@@ -16397,7 +17745,7 @@ var init_XmlShapeDeserializer = __esmMin((() => {
 			if (xml.length) {
 				let parsedObj;
 				try {
-					parsedObj = (0, import_dist_cjs$11.parseXML)(xml);
+					parsedObj = (0, import_dist_cjs$15.parseXML)(xml);
 				} catch (e) {
 					if (e && typeof e === "object") Object.defineProperty(e, "$responseBodyText", { value: xml });
 					throw e;
@@ -16684,9 +18032,68 @@ var init_AwsQueryProtocol = __esmMin((() => {
 		}
 	};
 }));
+// node_modules/@aws-sdk/core/dist-es/submodules/protocols/query/AwsEc2QueryProtocol.js
+var AwsEc2QueryProtocol;
+var init_AwsEc2QueryProtocol = __esmMin((() => {
+	init_AwsQueryProtocol();
+	AwsEc2QueryProtocol = class extends AwsQueryProtocol {
+		options;
+		constructor(options) {
+			super(options);
+			this.options = options;
+			Object.assign(this.serializer.settings, {
+				capitalizeKeys: true,
+				flattenLists: true,
+				serializeEmptyLists: false,
+				ec2: true
+			});
+		}
+		getShapeId() {
+			return "aws.protocols#ec2Query";
+		}
+		useNestedResult() {
+			return false;
+		}
+	};
+}));
+// node_modules/@aws-sdk/core/dist-es/submodules/protocols/common.js
+var collectBodyString;
+var init_common = __esmMin((() => {
+	init_protocols$1();
+	init_serde();
+	collectBodyString = (streamBody, context) => collectBody$1(streamBody, context).then((body) => (context?.utf8Encoder ?? toUtf8$1)(body));
+}));
 // node_modules/@aws-sdk/core/dist-es/submodules/protocols/xml/parseXmlBody.js
-var loadRestXmlErrorCode;
+var import_dist_cjs$14, parseXmlBody, parseXmlErrorBody, loadRestXmlErrorCode;
 var init_parseXmlBody = __esmMin((() => {
+	import_dist_cjs$14 = require_dist_cjs$20();
+	init_client$1();
+	init_common();
+	parseXmlBody = (streamBody, context) => collectBodyString(streamBody, context).then((encoded) => {
+		if (encoded.length) {
+			let parsedObj;
+			try {
+				parsedObj = (0, import_dist_cjs$14.parseXML)(encoded);
+			} catch (e) {
+				if (e && typeof e === "object") Object.defineProperty(e, "$responseBodyText", { value: encoded });
+				throw e;
+			}
+			const textNodeName = "#text";
+			const key = Object.keys(parsedObj)[0];
+			const parsedObjToReturn = parsedObj[key];
+			if (parsedObjToReturn[textNodeName]) {
+				parsedObjToReturn[key] = parsedObjToReturn[textNodeName];
+				delete parsedObjToReturn[textNodeName];
+			}
+			return getValueFromTextNode(parsedObjToReturn);
+		}
+		return {};
+	});
+	parseXmlErrorBody = async (errorBody, context) => {
+		const value = await parseXmlBody(errorBody, context);
+		if (value.Error) value.Error.message = value.Error.message ?? value.Error.Message;
+		return value;
+	};
 	loadRestXmlErrorCode = (output, data) => {
 		if (data?.Error?.Code !== void 0) return data.Error.Code;
 		if (data?.Code !== void 0) return data.Code;
@@ -16694,9 +18101,9 @@ var init_parseXmlBody = __esmMin((() => {
 	};
 }));
 // node_modules/@aws-sdk/core/dist-es/submodules/protocols/xml/XmlShapeSerializer.js
-var import_dist_cjs$10, XmlShapeSerializer;
+var import_dist_cjs$13, XmlShapeSerializer;
 var init_XmlShapeSerializer = __esmMin((() => {
-	import_dist_cjs$10 = require_dist_cjs$13();
+	import_dist_cjs$13 = require_dist_cjs$20();
 	init_protocols$1();
 	init_schema();
 	init_serde();
@@ -16742,7 +18149,7 @@ var init_XmlShapeSerializer = __esmMin((() => {
 			const traits = ns.getMergedTraits();
 			const name = ns.isMemberSchema() && !traits.httpPayload ? ns.getMemberTraits().xmlName ?? ns.getMemberName() : traits.xmlName ?? ns.getName();
 			if (!name || !ns.isStructSchema()) throw new Error(`@aws-sdk/core/protocols - xml serializer, cannot write struct with empty name or non-struct, schema=${ns.getName(true)}.`);
-			const structXmlNode = import_dist_cjs$10.XmlNode.of(name);
+			const structXmlNode = import_dist_cjs$13.XmlNode.of(name);
 			const [xmlnsAttr, xmlns] = this.getXmlnsAttribute(ns, parentXmlns);
 			for (const [memberName, memberSchema] of ns.structIterator()) {
 				const val = value[memberName];
@@ -16755,7 +18162,7 @@ var init_XmlShapeSerializer = __esmMin((() => {
 					else if (memberSchema.isMapSchema()) this.writeMap(memberSchema, val, structXmlNode, xmlns);
 					else if (memberSchema.isStructSchema()) structXmlNode.addChildNode(this.writeStruct(memberSchema, val, xmlns));
 					else {
-						const memberNode = import_dist_cjs$10.XmlNode.of(memberSchema.getMergedTraits().xmlName ?? memberSchema.getMemberName());
+						const memberNode = import_dist_cjs$13.XmlNode.of(memberSchema.getMergedTraits().xmlName ?? memberSchema.getMemberName());
 						this.writeSimpleInto(memberSchema, val, memberNode, xmlns);
 						structXmlNode.addChildNode(memberNode);
 					}
@@ -16764,9 +18171,9 @@ var init_XmlShapeSerializer = __esmMin((() => {
 			const { $unknown } = value;
 			if ($unknown && ns.isUnionSchema() && Array.isArray($unknown) && Object.keys(value).length === 1) {
 				const [k, v] = $unknown;
-				const node = import_dist_cjs$10.XmlNode.of(k);
+				const node = import_dist_cjs$13.XmlNode.of(k);
 				if (typeof v !== "string") {
-					if (value instanceof import_dist_cjs$10.XmlNode || value instanceof import_dist_cjs$10.XmlText) structXmlNode.addChildNode(value);
+					if (value instanceof import_dist_cjs$13.XmlNode || value instanceof import_dist_cjs$13.XmlText) structXmlNode.addChildNode(value);
 					else throw new Error("@aws-sdk - $unknown union member in XML requires value of type string, @aws-sdk/xml-builder::XmlNode or XmlText.");
 				}
 				this.writeSimpleInto(0, v, node, xmlns);
@@ -16790,7 +18197,7 @@ var init_XmlShapeSerializer = __esmMin((() => {
 					const struct = this.writeStruct(listValueSchema, value, xmlns);
 					container.addChildNode(struct.withName(flat ? listTraits.xmlName ?? listMember.getMemberName() : listValueTraits.xmlName ?? "member"));
 				} else {
-					const listItemNode = import_dist_cjs$10.XmlNode.of(flat ? listTraits.xmlName ?? listMember.getMemberName() : listValueTraits.xmlName ?? "member");
+					const listItemNode = import_dist_cjs$13.XmlNode.of(flat ? listTraits.xmlName ?? listMember.getMemberName() : listValueTraits.xmlName ?? "member");
 					this.writeSimpleInto(listValueSchema, value, listItemNode, xmlns);
 					container.addChildNode(listItemNode);
 				}
@@ -16798,7 +18205,7 @@ var init_XmlShapeSerializer = __esmMin((() => {
 			if (flat) {
 				for (const value of array) if (sparse || value != null) writeItem(container, value);
 			} else {
-				const listNode = import_dist_cjs$10.XmlNode.of(listTraits.xmlName ?? listMember.getMemberName());
+				const listNode = import_dist_cjs$13.XmlNode.of(listTraits.xmlName ?? listMember.getMemberName());
 				if (xmlns) listNode.addAttribute(xmlnsAttr, xmlns);
 				for (const value of array) if (sparse || value != null) writeItem(listNode, value);
 				container.addChildNode(listNode);
@@ -16816,11 +18223,11 @@ var init_XmlShapeSerializer = __esmMin((() => {
 			const flat = !!mapTraits.xmlFlattened;
 			const [xmlnsAttr, xmlns] = this.getXmlnsAttribute(mapMember, parentXmlns);
 			const addKeyValue = (entry, key, val) => {
-				const keyNode = import_dist_cjs$10.XmlNode.of(keyTag, key);
+				const keyNode = import_dist_cjs$13.XmlNode.of(keyTag, key);
 				const [keyXmlnsAttr, keyXmlns] = this.getXmlnsAttribute(mapKeySchema, xmlns);
 				if (keyXmlns) keyNode.addAttribute(keyXmlnsAttr, keyXmlns);
 				entry.addChildNode(keyNode);
-				let valueNode = import_dist_cjs$10.XmlNode.of(valueTag);
+				let valueNode = import_dist_cjs$13.XmlNode.of(valueTag);
 				if (mapValueSchema.isListSchema()) this.writeList(mapValueSchema, val, valueNode, xmlns);
 				else if (mapValueSchema.isMapSchema()) this.writeMap(mapValueSchema, val, valueNode, xmlns, true);
 				else if (mapValueSchema.isStructSchema()) valueNode = this.writeStruct(mapValueSchema, val, xmlns);
@@ -16830,7 +18237,7 @@ var init_XmlShapeSerializer = __esmMin((() => {
 			if (flat) for (const key in map) {
 				const val = map[key];
 				if (sparse || val != null) {
-					const entry = import_dist_cjs$10.XmlNode.of(mapTraits.xmlName ?? mapMember.getMemberName());
+					const entry = import_dist_cjs$13.XmlNode.of(mapTraits.xmlName ?? mapMember.getMemberName());
 					addKeyValue(entry, key, val);
 					container.addChildNode(entry);
 				}
@@ -16838,14 +18245,14 @@ var init_XmlShapeSerializer = __esmMin((() => {
 			else {
 				let mapNode;
 				if (!containerIsMap) {
-					mapNode = import_dist_cjs$10.XmlNode.of(mapTraits.xmlName ?? mapMember.getMemberName());
+					mapNode = import_dist_cjs$13.XmlNode.of(mapTraits.xmlName ?? mapMember.getMemberName());
 					if (xmlns) mapNode.addAttribute(xmlnsAttr, xmlns);
 					container.addChildNode(mapNode);
 				}
 				for (const key in map) {
 					const val = map[key];
 					if (sparse || val != null) {
-						const entry = import_dist_cjs$10.XmlNode.of("entry");
+						const entry = import_dist_cjs$13.XmlNode.of("entry");
 						addKeyValue(entry, key, val);
 						(containerIsMap ? container : mapNode).addChildNode(entry);
 					}
@@ -16889,7 +18296,7 @@ var init_XmlShapeSerializer = __esmMin((() => {
 		writeSimpleInto(_schema, value, into, parentXmlns) {
 			const nodeContents = this.writeSimple(_schema, value);
 			const ns = NormalizedSchema.of(_schema);
-			const content = new import_dist_cjs$10.XmlText(nodeContents);
+			const content = new import_dist_cjs$13.XmlText(nodeContents);
 			const [xmlnsAttr, xmlns] = this.getXmlnsAttribute(ns, parentXmlns);
 			if (xmlns) into.addAttribute(xmlnsAttr, xmlns);
 			into.addChildNode(content);
@@ -17006,14 +18413,107 @@ var init_AwsRestXmlProtocol = __esmMin((() => {
 		}
 	};
 }));
-// node_modules/@aws-sdk/core/dist-es/submodules/protocols/index.js
-var init_protocols = __esmMin((() => {
+// node_modules/@aws-sdk/core/dist-es/submodules/protocols/json/awsExpectUnion.js
+var awsExpectUnion;
+var init_awsExpectUnion = __esmMin((() => {
 	init_serde();
-	init_transport();
-	init_protocols$1();
-	init_schema();
-	init_ProtocolLib();
+	awsExpectUnion = (value) => {
+		if (value == null) return;
+		if (typeof value === "object" && "__type" in value) delete value.__type;
+		return expectUnion(value);
+	};
+}));
+// node_modules/@aws-sdk/core/dist-es/submodules/protocols/coercing-serializers.js
+var _toStr, _toBool, _toNum;
+var init_coercing_serializers = __esmMin((() => {
+	_toStr = (val) => {
+		if (val == null) return val;
+		if (typeof val === "number" || typeof val === "bigint") {
+			const warning = /* @__PURE__ */ new Error(`Received number ${val} where a string was expected.`);
+			warning.name = "Warning";
+			console.warn(warning);
+			return String(val);
+		}
+		if (typeof val === "boolean") {
+			const warning = /* @__PURE__ */ new Error(`Received boolean ${val} where a string was expected.`);
+			warning.name = "Warning";
+			console.warn(warning);
+			return String(val);
+		}
+		return val;
+	};
+	_toBool = (val) => {
+		if (val == null) return val;
+		if (typeof val === "number") {}
+		if (typeof val === "string") {
+			const lowercase = val.toLowerCase();
+			if (val !== "" && lowercase !== "false" && lowercase !== "true") {
+				const warning = /* @__PURE__ */ new Error(`Received string "${val}" where a boolean was expected.`);
+				warning.name = "Warning";
+				console.warn(warning);
+			}
+			return val !== "" && lowercase !== "false";
+		}
+		return val;
+	};
+	_toNum = (val) => {
+		if (val == null) return val;
+		if (typeof val === "boolean") {}
+		if (typeof val === "string") {
+			const num = Number(val);
+			if (num.toString() !== val) {
+				const warning = /* @__PURE__ */ new Error(`Received string "${val}" where a number was expected.`);
+				warning.name = "Warning";
+				console.warn(warning);
+				return val;
+			}
+			return num;
+		}
+		return val;
+	};
+}));
+// node_modules/@aws-sdk/core/dist-es/submodules/protocols/index.js
+var protocols_exports = /* @__PURE__ */ __exportAll({
+	AwsEc2QueryProtocol: () => AwsEc2QueryProtocol,
+	AwsJson1_0Protocol: () => AwsJson1_0Protocol,
+	AwsJson1_1Protocol: () => AwsJson1_1Protocol,
+	AwsJsonRpcProtocol: () => AwsJsonRpcProtocol,
+	AwsQueryProtocol: () => AwsQueryProtocol,
+	AwsRestJsonProtocol: () => AwsRestJsonProtocol,
+	AwsRestXmlProtocol: () => AwsRestXmlProtocol,
+	AwsSmithyRpcV2CborProtocol: () => AwsSmithyRpcV2CborProtocol,
+	AwsSmithyRpcV2JsonProtocol: () => AwsSmithyRpcV2JsonProtocol,
+	JsonCodec: () => JsonCodec,
+	JsonCodec2: () => JsonCodec2,
+	JsonShapeDeserializer: () => JsonShapeDeserializer,
+	JsonShapeDeserializer2: () => JsonShapeDeserializer2,
+	JsonShapeSerializer: () => JsonShapeSerializer,
+	JsonShapeSerializer2: () => JsonShapeSerializer2,
+	QueryShapeSerializer: () => QueryShapeSerializer,
+	XmlCodec: () => XmlCodec,
+	XmlShapeDeserializer: () => XmlShapeDeserializer,
+	XmlShapeSerializer: () => XmlShapeSerializer,
+	_toBool: () => _toBool,
+	_toNum: () => _toNum,
+	_toStr: () => _toStr,
+	awsExpectUnion: () => awsExpectUnion,
+	loadJsonRpcErrorCode: () => loadJsonRpcErrorCode,
+	loadRestJsonErrorCode: () => loadRestJsonErrorCode,
+	loadRestXmlErrorCode: () => loadRestXmlErrorCode,
+	parseJsonBody: () => parseJsonBody,
+	parseJsonErrorBody: () => parseJsonErrorBody,
+	parseXmlBody: () => parseXmlBody,
+	parseXmlErrorBody: () => parseXmlErrorBody
+});
+var init_protocols = __esmMin((() => {
+	init_AwsSmithyRpcV2CborProtocol();
+	init_AwsJson1_0Protocol();
+	init_AwsJson1_1Protocol();
+	init_AwsJsonRpcProtocol();
 	init_AwsRestJsonProtocol();
+	init_AwsSmithyRpcV2JsonProtocol();
+	init_protocols$1();
+	init_AwsEc2QueryProtocol();
 	init_AwsQueryProtocol();
 	init_QueryShapeSerializer();
 	init_AwsRestXmlProtocol();
@@ -17021,6 +18521,8 @@ var init_protocols = __esmMin((() => {
 	init_XmlShapeDeserializer();
 	init_XmlShapeSerializer();
 	init_parseXmlBody();
+	init_awsExpectUnion();
+	init_coercing_serializers();
 }));
 // node_modules/@aws-sdk/middleware-sdk-s3/dist-es/submodules/s3/protocol/S3RestXmlProtocol.js
 var S3RestXmlProtocol;
@@ -17591,17 +19093,17 @@ var init_utils = __esmMin((() => {
 	init_getUpdatedSystemClockOffset();
 }));
 // node_modules/@aws-sdk/core/dist-es/submodules/httpAuthSchemes/aws_sdk/AwsSdkSigV4Signer.js
-var import_dist_cjs$9, throwSigningPropertyError, hasEventStreamOutput, validateSigningProperties, AwsSdkSigV4Signer, AWSSDKSigV4Signer;
+var import_dist_cjs$12, throwSigningPropertyError, hasEventStreamOutput, validateSigningProperties, AwsSdkSigV4Signer, AWSSDKSigV4Signer;
 var init_AwsSdkSigV4Signer = __esmMin((() => {
 	init_protocols$1();
-	import_dist_cjs$9 = require_dist_cjs$16();
+	import_dist_cjs$12 = require_dist_cjs$23();
 	init_utils();
 	throwSigningPropertyError = (name, property) => {
 		if (!property) throw new Error(`Property \`${name}\` is not resolved for AWS SDK SigV4Auth`);
 		return property;
 	};
 	hasEventStreamOutput = (signingProperties) => {
-		return (signingProperties.context?.[import_dist_cjs$9.SMITHY_CONTEXT_KEY]?.eventStream)?.output === true;
+		return (signingProperties.context?.[import_dist_cjs$12.SMITHY_CONTEXT_KEY]?.eventStream)?.output === true;
 	};
 	validateSigningProperties = async (signingProperties) => {
 		const context = throwSigningPropertyError("context", signingProperties.context);
@@ -17775,11 +19277,11 @@ function bindCallerConfig(config, credentialsProvider) {
 	fn.configBound = true;
 	return fn;
 }
-var import_dist_cjs$8, bindResolveAwsSdkSigV4Config;
+var import_dist_cjs$11, bindResolveAwsSdkSigV4Config;
 var init_resolveAwsSdkSigV4Config = __esmMin((() => {
 	init_client();
 	init_dist_es();
-	import_dist_cjs$8 = require_dist_cjs$15();
+	import_dist_cjs$11 = require_dist_cjs$22();
 	bindResolveAwsSdkSigV4Config = (defaultDisableClockSkewCorrection) => (config) => {
 		let inputCredentials = config.credentials;
 		let isUserSupplied = !!config.credentials;
@@ -17829,7 +19331,7 @@ var init_resolveAwsSdkSigV4Config = __esmMin((() => {
 				sha256,
 				uriEscapePath: signingEscapePath
 			};
-			return new (config.signerConstructor || import_dist_cjs$8.SignatureV4)(params);
+			return new (config.signerConstructor || import_dist_cjs$11.SignatureV4)(params);
 		});
 		else signer = async (authScheme) => {
 			authScheme = Object.assign({}, {
@@ -17850,7 +19352,7 @@ var init_resolveAwsSdkSigV4Config = __esmMin((() => {
 				sha256,
 				uriEscapePath: signingEscapePath
 			};
-			return new (config.signerConstructor || import_dist_cjs$8.SignatureV4)(params);
+			return new (config.signerConstructor || import_dist_cjs$11.SignatureV4)(params);
 		};
 		return Object.assign(config, {
 			systemClockOffset,
@@ -17909,7 +19411,7 @@ var init_httpAuthSchemes = __esmMin((() => {
 	resolveAWSSDKSigV4Config = resolveAwsSdkSigV4Config;
 }));
 // node_modules/@aws-sdk/credential-provider-env/dist-cjs/index.js
-var require_dist_cjs$12 = /* @__PURE__ */ __commonJSMin(((exports) => {
+var require_dist_cjs$19 = /* @__PURE__ */ __commonJSMin(((exports) => {
 	const { setCredentialFeature } = (init_client(), __toCommonJS(client_exports));
 	const { CredentialsProviderError } = (init_config$1(), __toCommonJS(config_exports));
 	const ENV_KEY = "AWS_ACCESS_KEY_ID";
@@ -17949,10 +19451,10 @@ var require_dist_cjs$12 = /* @__PURE__ */ __commonJSMin(((exports) => {
 	exports.fromEnv = fromEnv;
 }));
 // node_modules/@smithy/credential-provider-imds/dist-cjs/index.js
-var require_dist_cjs$11 = /* @__PURE__ */ __commonJSMin(((exports) => {
+var require_dist_cjs$18 = /* @__PURE__ */ __commonJSMin(((exports) => {
 	const { ProviderError, CredentialsProviderError, loadConfig } = (init_config$1(), __toCommonJS(config_exports));
 	const node_http = __require("node:http");
-	const { parseUrl } = (init_protocols$1(), __toCommonJS(protocols_exports));
+	const { parseUrl } = (init_protocols$1(), __toCommonJS(protocols_exports$1));
 	const isImdsCredentials = (arg) => Boolean(arg) && typeof arg === "object" && typeof arg.AccessKeyId === "string" && typeof arg.SecretAccessKey === "string" && typeof arg.Token === "string" && typeof arg.Expiration === "string";
 	const fromImdsCredentials = (creds) => ({
 		accessKeyId: creds.AccessKeyId,
@@ -18263,11 +19765,11 @@ var require_dist_cjs$11 = /* @__PURE__ */ __commonJSMin(((exports) => {
 	exports.providerConfigFromInit = providerConfigFromInit;
 }));
 // node_modules/@smithy/node-http-handler/dist-cjs/index.js
-var require_dist_cjs$10 = /* @__PURE__ */ __commonJSMin(((exports) => {
+var require_dist_cjs$17 = /* @__PURE__ */ __commonJSMin(((exports) => {
 	const { hasOwn } = (init_serde(), __toCommonJS(serde_exports));
 	const { streamCollector } = (init_serde(), __toCommonJS(serde_exports));
 	exports.streamCollector = streamCollector;
-	const { buildQueryString, HttpResponse } = (init_protocols$1(), __toCommonJS(protocols_exports));
+	const { buildQueryString, HttpResponse } = (init_protocols$1(), __toCommonJS(protocols_exports$1));
 	const node_https = __require("node:https");
 	const { Readable } = __require("node:stream");
 	const http2 = __require("node:http2");
@@ -19002,12 +20504,12 @@ or increase socketAcquisitionWarningTimeout=(millis) in the NodeHttpHandler conf
 	exports.NodeHttpHandler = NodeHttpHandler;
 }));
 // node_modules/@aws-sdk/credential-provider-http/dist-cjs/index.js
-var require_dist_cjs$9 = /* @__PURE__ */ __commonJSMin(((exports) => {
+var require_dist_cjs$16 = /* @__PURE__ */ __commonJSMin(((exports) => {
 	const { setCredentialFeature } = (init_client(), __toCommonJS(client_exports));
 	const { CredentialsProviderError } = (init_config$1(), __toCommonJS(config_exports));
-	const { NodeHttpHandler } = require_dist_cjs$10();
+	const { NodeHttpHandler } = require_dist_cjs$17();
 	const fs = __require("node:fs/promises");
-	const { HttpRequest } = (init_protocols$1(), __toCommonJS(protocols_exports));
+	const { HttpRequest } = (init_protocols$1(), __toCommonJS(protocols_exports$1));
 	const { sdkStreamMixin, parseRfc3339DateTime } = (init_serde(), __toCommonJS(serde_exports));
 	const ECS_CONTAINER_HOST = "169.254.170.2";
 	const EKS_CONTAINER_HOST_IPv4 = "169.254.170.23";
@@ -19894,7 +21396,7 @@ var init_runtimeConfig_shared$3 = __esmMin((() => {
 	};
 }));
 // node_modules/@aws-sdk/nested-clients/dist-es/submodules/sso-oidc/runtimeConfig.js
-var import_dist_cjs$7, getRuntimeConfig$6;
+var import_dist_cjs$10, getRuntimeConfig$6;
 var init_runtimeConfig$3 = __esmMin((() => {
 	init_client();
 	init_httpAuthSchemes();
@@ -19902,7 +21404,7 @@ var init_runtimeConfig$3 = __esmMin((() => {
 	init_config$1();
 	init_retry();
 	init_serde();
-	import_dist_cjs$7 = require_dist_cjs$10();
+	import_dist_cjs$10 = require_dist_cjs$17();
 	init_runtimeConfig_shared$3();
 	getRuntimeConfig$6 = (config) => {
 		emitWarningIfUnsupportedVersion(process.version);
@@ -19931,12 +21433,12 @@ var init_runtimeConfig$3 = __esmMin((() => {
 				...NODE_REGION_CONFIG_FILE_OPTIONS,
 				...loaderConfig
 			}),
-			requestHandler: import_dist_cjs$7.NodeHttpHandler.create(config?.requestHandler ?? defaultConfigProvider),
+			requestHandler: import_dist_cjs$10.NodeHttpHandler.create(config?.requestHandler ?? defaultConfigProvider),
 			retryMode: config?.retryMode ?? loadConfig({
 				...NODE_RETRY_MODE_CONFIG_OPTIONS,
 				default: async () => (await defaultConfigProvider()).retryMode || DEFAULT_RETRY_MODE
 			}, config),
-			streamCollector: config?.streamCollector ?? import_dist_cjs$7.streamCollector,
+			streamCollector: config?.streamCollector ?? import_dist_cjs$10.streamCollector,
 			useDualstackEndpoint: config?.useDualstackEndpoint ?? loadConfig(NODE_USE_DUALSTACK_ENDPOINT_CONFIG_OPTIONS, loaderConfig),
 			useFipsEndpoint: config?.useFipsEndpoint ?? loadConfig(NODE_USE_FIPS_ENDPOINT_CONFIG_OPTIONS, loaderConfig),
 			userAgentAppId: config?.userAgentAppId ?? loadConfig(NODE_APP_ID_CONFIG_OPTIONS, loaderConfig)
@@ -20131,7 +21633,7 @@ var init_sso_oidc = __esmMin((() => {
 	init_SSOOIDCServiceException();
 }));
 // node_modules/@aws-sdk/token-providers/dist-cjs/index.js
-var require_dist_cjs$8 = /* @__PURE__ */ __commonJSMin(((exports) => {
+var require_dist_cjs$15 = /* @__PURE__ */ __commonJSMin(((exports) => {
 	const { setTokenFeature } = (init_client(), __toCommonJS(client_exports));
 	const { getBearerTokenEnvKey } = (init_httpAuthSchemes(), __toCommonJS(httpAuthSchemes_exports));
 	const { TokenProviderError, getSSOTokenFilepath, parseKnownFiles, getProfileName, loadSsoSessionData, getSSOTokenFromFile, memoize, chain } = (init_config$1(), __toCommonJS(config_exports));
@@ -20751,7 +22253,7 @@ var init_runtimeConfig_shared$2 = __esmMin((() => {
 	};
 }));
 // node_modules/@aws-sdk/nested-clients/dist-es/submodules/sso/runtimeConfig.js
-var import_dist_cjs$6, getRuntimeConfig$4;
+var import_dist_cjs$9, getRuntimeConfig$4;
 var init_runtimeConfig$2 = __esmMin((() => {
 	init_client();
 	init_httpAuthSchemes();
@@ -20759,7 +22261,7 @@ var init_runtimeConfig$2 = __esmMin((() => {
 	init_config$1();
 	init_retry();
 	init_serde();
-	import_dist_cjs$6 = require_dist_cjs$10();
+	import_dist_cjs$9 = require_dist_cjs$17();
 	init_runtimeConfig_shared$2();
 	getRuntimeConfig$4 = (config) => {
 		emitWarningIfUnsupportedVersion(process.version);
@@ -20788,12 +22290,12 @@ var init_runtimeConfig$2 = __esmMin((() => {
 				...NODE_REGION_CONFIG_FILE_OPTIONS,
 				...loaderConfig
 			}),
-			requestHandler: import_dist_cjs$6.NodeHttpHandler.create(config?.requestHandler ?? defaultConfigProvider),
+			requestHandler: import_dist_cjs$9.NodeHttpHandler.create(config?.requestHandler ?? defaultConfigProvider),
 			retryMode: config?.retryMode ?? loadConfig({
 				...NODE_RETRY_MODE_CONFIG_OPTIONS,
 				default: async () => (await defaultConfigProvider()).retryMode || DEFAULT_RETRY_MODE
 			}, config),
-			streamCollector: config?.streamCollector ?? import_dist_cjs$6.streamCollector,
+			streamCollector: config?.streamCollector ?? import_dist_cjs$9.streamCollector,
 			useDualstackEndpoint: config?.useDualstackEndpoint ?? loadConfig(NODE_USE_DUALSTACK_ENDPOINT_CONFIG_OPTIONS, loaderConfig),
 			useFipsEndpoint: config?.useFipsEndpoint ?? loadConfig(NODE_USE_FIPS_ENDPOINT_CONFIG_OPTIONS, loaderConfig),
 			userAgentAppId: config?.userAgentAppId ?? loadConfig(NODE_APP_ID_CONFIG_OPTIONS, loaderConfig)
@@ -20967,10 +22469,10 @@ var require_loadSso_BGYXHf8s = /* @__PURE__ */ __commonJSMin(((exports) => {
 	exports.SSOClient = SSOClient;
 }));
 // node_modules/@aws-sdk/credential-provider-sso/dist-cjs/index.js
-var require_dist_cjs$7 = /* @__PURE__ */ __commonJSMin(((exports) => {
+var require_dist_cjs$14 = /* @__PURE__ */ __commonJSMin(((exports) => {
 	const { CredentialsProviderError, getSSOTokenFromFile, getProfileName, parseKnownFiles, loadSsoSessionData } = (init_config$1(), __toCommonJS(config_exports));
 	const { setCredentialFeature } = (init_client(), __toCommonJS(client_exports));
-	const { fromSso } = require_dist_cjs$8();
+	const { fromSso } = require_dist_cjs$15();
 	const isSsoProfile = (arg) => arg && (typeof arg.sso_start_url === "string" || typeof arg.sso_account_id === "string" || typeof arg.sso_session === "string" || typeof arg.sso_region === "string" || typeof arg.sso_role_name === "string");
 	const SHOULD_FAIL_CREDENTIAL_CHAIN = false;
 	const resolveSSOCredentials = async ({ ssoStartUrl, ssoSession, ssoAccountId, ssoRegion, ssoRoleName, ssoClient, clientConfig, parentClientConfig, callerClientConfig, profile, filepath, configFilepath, ignoreCache, logger }) => {
@@ -21358,10 +22860,10 @@ function createAwsAuthSigv4aHttpAuthOption(authParameters) {
 function createSmithyApiNoAuthHttpAuthOption$1(authParameters) {
 	return { schemeId: "smithy.api#noAuth" };
 }
-var import_dist_cjs$5, createEndpointRuleSetHttpAuthSchemeParametersProvider, _defaultSTSHttpAuthSchemeParametersProvider, defaultSTSHttpAuthSchemeParametersProvider, createEndpointRuleSetHttpAuthSchemeProvider, _defaultSTSHttpAuthSchemeProvider, defaultSTSHttpAuthSchemeProvider, resolveHttpAuthSchemeConfig$1;
+var import_dist_cjs$8, createEndpointRuleSetHttpAuthSchemeParametersProvider, _defaultSTSHttpAuthSchemeParametersProvider, defaultSTSHttpAuthSchemeParametersProvider, createEndpointRuleSetHttpAuthSchemeProvider, _defaultSTSHttpAuthSchemeProvider, defaultSTSHttpAuthSchemeProvider, resolveHttpAuthSchemeConfig$1;
 var init_httpAuthSchemeProvider$1 = __esmMin((() => {
 	init_httpAuthSchemes();
-	import_dist_cjs$5 = require_dist_cjs$14();
+	import_dist_cjs$8 = require_dist_cjs$21();
 	init_client$1();
 	init_endpoints();
 	init_endpointResolver$1();
@@ -21398,7 +22900,7 @@ var init_httpAuthSchemeProvider$1 = __esmMin((() => {
 						const name = s.name.toLowerCase();
 						return name !== "sigv4a" && name.startsWith("sigv4");
 					});
-					if (import_dist_cjs$5.SignatureV4MultiRegion.sigv4aDependency() === "none" && sigv4Present) continue;
+					if (import_dist_cjs$8.SignatureV4MultiRegion.sigv4aDependency() === "none" && sigv4Present) continue;
 				} else if (name.startsWith("sigv4")) schemeId = "aws.auth#sigv4";
 				else throw new Error(`Unknown HttpAuthScheme found in '@smithy.rules#endpointRuleSet': '${name}'`);
 				const createOption = createHttpAuthOptionFunctions[schemeId];
@@ -22086,11 +23588,11 @@ var init_schemas_0$1 = __esmMin((() => {
 	];
 }));
 // node_modules/@aws-sdk/nested-clients/dist-es/submodules/sts/runtimeConfig.shared.js
-var import_dist_cjs$4, getRuntimeConfig$3;
+var import_dist_cjs$7, getRuntimeConfig$3;
 var init_runtimeConfig_shared$1 = __esmMin((() => {
 	init_httpAuthSchemes();
 	init_protocols();
-	import_dist_cjs$4 = require_dist_cjs$14();
+	import_dist_cjs$7 = require_dist_cjs$21();
 	init_dist_es();
 	init_checksum();
 	init_client$1();
@@ -22136,7 +23638,7 @@ var init_runtimeConfig_shared$1 = __esmMin((() => {
 			},
 			serviceId: config?.serviceId ?? "STS",
 			sha256: config?.sha256 ?? Sha256Node,
-			signerConstructor: config?.signerConstructor ?? import_dist_cjs$4.SignatureV4MultiRegion,
+			signerConstructor: config?.signerConstructor ?? import_dist_cjs$7.SignatureV4MultiRegion,
 			urlParser: config?.urlParser ?? parseUrl,
 			utf8Decoder: config?.utf8Decoder ?? fromUtf8$1,
 			utf8Encoder: config?.utf8Encoder ?? toUtf8$1
@@ -22144,7 +23646,7 @@ var init_runtimeConfig_shared$1 = __esmMin((() => {
 	};
 }));
 // node_modules/@aws-sdk/nested-clients/dist-es/submodules/sts/runtimeConfig.js
-var import_dist_cjs$3, getRuntimeConfig$2;
+var import_dist_cjs$6, getRuntimeConfig$2;
 var init_runtimeConfig$1 = __esmMin((() => {
 	init_client();
 	init_httpAuthSchemes();
@@ -22153,7 +23655,7 @@ var init_runtimeConfig$1 = __esmMin((() => {
 	init_config$1();
 	init_retry();
 	init_serde();
-	import_dist_cjs$3 = require_dist_cjs$10();
+	import_dist_cjs$6 = require_dist_cjs$17();
 	init_runtimeConfig_shared$1();
 	getRuntimeConfig$2 = (config) => {
 		emitWarningIfUnsupportedVersion(process.version);
@@ -22199,13 +23701,13 @@ var init_runtimeConfig$1 = __esmMin((() => {
 				...NODE_REGION_CONFIG_FILE_OPTIONS,
 				...loaderConfig
 			}),
-			requestHandler: import_dist_cjs$3.NodeHttpHandler.create(config?.requestHandler ?? defaultConfigProvider),
+			requestHandler: import_dist_cjs$6.NodeHttpHandler.create(config?.requestHandler ?? defaultConfigProvider),
 			retryMode: config?.retryMode ?? loadConfig({
 				...NODE_RETRY_MODE_CONFIG_OPTIONS,
 				default: async () => (await defaultConfigProvider()).retryMode || DEFAULT_RETRY_MODE
 			}, config),
 			sigv4aSigningRegionSet: config?.sigv4aSigningRegionSet ?? loadConfig(NODE_SIGV4A_CONFIG_OPTIONS, loaderConfig),
-			streamCollector: config?.streamCollector ?? import_dist_cjs$3.streamCollector,
+			streamCollector: config?.streamCollector ?? import_dist_cjs$6.streamCollector,
 			useDualstackEndpoint: config?.useDualstackEndpoint ?? loadConfig(NODE_USE_DUALSTACK_ENDPOINT_CONFIG_OPTIONS, loaderConfig),
 			useFipsEndpoint: config?.useFipsEndpoint ?? loadConfig(NODE_USE_FIPS_ENDPOINT_CONFIG_OPTIONS, loaderConfig),
 			userAgentAppId: config?.userAgentAppId ?? loadConfig(NODE_APP_ID_CONFIG_OPTIONS, loaderConfig)
@@ -23228,7 +24730,7 @@ var init_runtimeConfig_shared = __esmMin((() => {
 	};
 }));
 // node_modules/@aws-sdk/nested-clients/dist-es/submodules/signin/runtimeConfig.js
-var import_dist_cjs$2, getRuntimeConfig;
+var import_dist_cjs$5, getRuntimeConfig;
 var init_runtimeConfig = __esmMin((() => {
 	init_client();
 	init_httpAuthSchemes();
@@ -23236,7 +24738,7 @@ var init_runtimeConfig = __esmMin((() => {
 	init_config$1();
 	init_retry();
 	init_serde();
-	import_dist_cjs$2 = require_dist_cjs$10();
+	import_dist_cjs$5 = require_dist_cjs$17();
 	init_runtimeConfig_shared();
 	getRuntimeConfig = (config) => {
 		emitWarningIfUnsupportedVersion(process.version);
@@ -23265,12 +24767,12 @@ var init_runtimeConfig = __esmMin((() => {
 				...NODE_REGION_CONFIG_FILE_OPTIONS,
 				...loaderConfig
 			}),
-			requestHandler: import_dist_cjs$2.NodeHttpHandler.create(config?.requestHandler ?? defaultConfigProvider),
+			requestHandler: import_dist_cjs$5.NodeHttpHandler.create(config?.requestHandler ?? defaultConfigProvider),
 			retryMode: config?.retryMode ?? loadConfig({
 				...NODE_RETRY_MODE_CONFIG_OPTIONS,
 				default: async () => (await defaultConfigProvider()).retryMode || DEFAULT_RETRY_MODE
 			}, config),
-			streamCollector: config?.streamCollector ?? import_dist_cjs$2.streamCollector,
+			streamCollector: config?.streamCollector ?? import_dist_cjs$5.streamCollector,
 			useDualstackEndpoint: config?.useDualstackEndpoint ?? loadConfig(NODE_USE_DUALSTACK_ENDPOINT_CONFIG_OPTIONS, loaderConfig),
 			useFipsEndpoint: config?.useFipsEndpoint ?? loadConfig(NODE_USE_FIPS_ENDPOINT_CONFIG_OPTIONS, loaderConfig),
 			userAgentAppId: config?.userAgentAppId ?? loadConfig(NODE_APP_ID_CONFIG_OPTIONS, loaderConfig)
@@ -23488,10 +24990,10 @@ var init_signin = __esmMin((() => {
 	init_SigninServiceException();
 }));
 // node_modules/@aws-sdk/credential-provider-login/dist-cjs/index.js
-var require_dist_cjs$6 = /* @__PURE__ */ __commonJSMin(((exports) => {
+var require_dist_cjs$13 = /* @__PURE__ */ __commonJSMin(((exports) => {
 	const { setCredentialFeature } = (init_client(), __toCommonJS(client_exports));
 	const { CredentialsProviderError, parseKnownFiles, getProfileName } = (init_config$1(), __toCommonJS(config_exports));
-	const { HttpRequest } = (init_protocols$1(), __toCommonJS(protocols_exports));
+	const { HttpRequest } = (init_protocols$1(), __toCommonJS(protocols_exports$1));
 	const { createHash, createPrivateKey, createPublicKey, sign } = __require("node:crypto");
 	const { promises } = __require("node:fs");
 	const { homedir } = __require("node:os");
@@ -23749,7 +25251,7 @@ var require_dist_cjs$6 = /* @__PURE__ */ __commonJSMin(((exports) => {
 	exports.fromLoginCredentials = fromLoginCredentials;
 }));
 // node_modules/@aws-sdk/credential-provider-process/dist-cjs/index.js
-var require_dist_cjs$5 = /* @__PURE__ */ __commonJSMin(((exports) => {
+var require_dist_cjs$12 = /* @__PURE__ */ __commonJSMin(((exports) => {
 	const { externalDataInterceptor, CredentialsProviderError, parseKnownFiles, getProfileName } = (init_config$1(), __toCommonJS(config_exports));
 	const { exec } = __require("node:child_process");
 	const { promisify } = __require("node:util");
@@ -23803,7 +25305,7 @@ var require_dist_cjs$5 = /* @__PURE__ */ __commonJSMin(((exports) => {
 	exports.fromProcess = fromProcess;
 }));
 // node_modules/@aws-sdk/credential-provider-web-identity/dist-cjs/index.js
-var require_dist_cjs$4 = /* @__PURE__ */ __commonJSMin(((exports) => {
+var require_dist_cjs$11 = /* @__PURE__ */ __commonJSMin(((exports) => {
 	const { setCredentialFeature } = (init_client(), __toCommonJS(client_exports));
 	const { CredentialsProviderError, externalDataInterceptor } = (init_config$1(), __toCommonJS(config_exports));
 	const { readFileSync } = __require("node:fs");
@@ -23854,25 +25356,25 @@ var require_dist_cjs$4 = /* @__PURE__ */ __commonJSMin(((exports) => {
 	exports.fromWebToken = fromWebToken;
 }));
 // node_modules/@aws-sdk/credential-provider-ini/dist-cjs/index.js
-var require_dist_cjs$3 = /* @__PURE__ */ __commonJSMin(((exports) => {
+var require_dist_cjs$10 = /* @__PURE__ */ __commonJSMin(((exports) => {
 	const { CredentialsProviderError, chain, getProfileName, parseKnownFiles } = (init_config$1(), __toCommonJS(config_exports));
 	const { setCredentialFeature } = (init_client(), __toCommonJS(client_exports));
 	const resolveCredentialSource = (credentialSource, profileName, logger) => {
 		const sourceProvidersMap = {
 			EcsContainer: async (options) => {
-				const { fromHttp } = require_dist_cjs$9();
-				const { fromContainerMetadata } = require_dist_cjs$11();
+				const { fromHttp } = require_dist_cjs$16();
+				const { fromContainerMetadata } = require_dist_cjs$18();
 				logger?.debug("@aws-sdk/credential-provider-ini - credential_source is EcsContainer");
 				return async () => chain(fromHttp(options ?? {}), fromContainerMetadata(options))().then(setNamedProvider);
 			},
 			Ec2InstanceMetadata: async (options) => {
 				logger?.debug("@aws-sdk/credential-provider-ini - credential_source is Ec2InstanceMetadata");
-				const { fromInstanceMetadata } = require_dist_cjs$11();
+				const { fromInstanceMetadata } = require_dist_cjs$18();
 				return async () => fromInstanceMetadata(options)().then(setNamedProvider);
 			},
 			Environment: async (options) => {
 				logger?.debug("@aws-sdk/credential-provider-ini - credential_source is Environment");
-				const { fromEnv } = require_dist_cjs$12();
+				const { fromEnv } = require_dist_cjs$19();
 				return async () => fromEnv(options)().then(setNamedProvider);
 			}
 		};
@@ -23949,7 +25451,7 @@ var require_dist_cjs$3 = /* @__PURE__ */ __commonJSMin(((exports) => {
 		return Boolean(data && data.login_session);
 	};
 	const resolveLoginCredentials = async (profileName, options, callerClientConfig) => {
-		const { fromLoginCredentials } = require_dist_cjs$6();
+		const { fromLoginCredentials } = require_dist_cjs$13();
 		const credentials = await fromLoginCredentials({
 			...options,
 			profile: profileName
@@ -23958,7 +25460,7 @@ var require_dist_cjs$3 = /* @__PURE__ */ __commonJSMin(((exports) => {
 	};
 	const isProcessProfile = (arg) => Boolean(arg) && typeof arg === "object" && typeof arg.credential_process === "string";
 	const resolveProcessCredentials = async (options, profile) => {
-		const { fromProcess } = require_dist_cjs$5();
+		const { fromProcess } = require_dist_cjs$12();
 		const credentials = await fromProcess({
 			...options,
 			profile
@@ -23966,7 +25468,7 @@ var require_dist_cjs$3 = /* @__PURE__ */ __commonJSMin(((exports) => {
 		return setCredentialFeature(credentials, "CREDENTIALS_PROFILE_PROCESS", "v");
 	};
 	const resolveSsoCredentials = async (profile, profileData, options = {}, callerClientConfig) => {
-		const { fromSSO } = require_dist_cjs$7();
+		const { fromSSO } = require_dist_cjs$14();
 		return fromSSO({
 			profile,
 			logger: options.logger,
@@ -23992,7 +25494,7 @@ var require_dist_cjs$3 = /* @__PURE__ */ __commonJSMin(((exports) => {
 	};
 	const isWebIdentityProfile = (arg) => Boolean(arg) && typeof arg === "object" && typeof arg.web_identity_token_file === "string" && typeof arg.role_arn === "string" && ["undefined", "string"].indexOf(typeof arg.role_session_name) > -1;
 	const resolveWebIdentityCredentials = async (profile, options, callerClientConfig) => {
-		const { fromTokenFile } = require_dist_cjs$4();
+		const { fromTokenFile } = require_dist_cjs$11();
 		const credentials = await fromTokenFile({
 			webIdentityTokenFile: profile.web_identity_token_file,
 			roleArn: profile.role_arn,
@@ -24025,15 +25527,15 @@ var require_dist_cjs$3 = /* @__PURE__ */ __commonJSMin(((exports) => {
 	exports.fromIni = fromIni;
 }));
 // node_modules/@aws-sdk/credential-provider-node/dist-cjs/index.js
-var require_dist_cjs$2 = /* @__PURE__ */ __commonJSMin(((exports) => {
-	const { ENV_KEY, ENV_SECRET, fromEnv } = require_dist_cjs$12();
+var require_dist_cjs$9 = /* @__PURE__ */ __commonJSMin(((exports) => {
+	const { ENV_KEY, ENV_SECRET, fromEnv } = require_dist_cjs$19();
 	const { chain, CredentialsProviderError, ENV_PROFILE } = (init_config$1(), __toCommonJS(config_exports));
 	const ENV_IMDS_DISABLED = "AWS_EC2_METADATA_DISABLED";
 	const remoteProvider = async (init) => {
-		const { ENV_CMDS_FULL_URI, ENV_CMDS_RELATIVE_URI, fromContainerMetadata, fromInstanceMetadata } = require_dist_cjs$11();
+		const { ENV_CMDS_FULL_URI, ENV_CMDS_RELATIVE_URI, fromContainerMetadata, fromInstanceMetadata } = require_dist_cjs$18();
 		if (process.env[ENV_CMDS_RELATIVE_URI] || process.env[ENV_CMDS_FULL_URI]) {
 			init.logger?.debug("@aws-sdk/credential-provider-node - remoteProvider::fromHttp/fromContainerMetadata");
-			const { fromHttp } = require_dist_cjs$9();
+			const { fromHttp } = require_dist_cjs$16();
 			return chain(fromHttp(init), fromContainerMetadata(init));
 		}
 		if (process.env[ENV_IMDS_DISABLED] && process.env[ENV_IMDS_DISABLED] !== "false") return async () => {
@@ -24123,22 +25625,22 @@ var require_dist_cjs$2 = /* @__PURE__ */ __commonJSMin(((exports) => {
 			init.logger?.debug("@aws-sdk/credential-provider-node - defaultProvider::fromSSO");
 			const { ssoStartUrl, ssoAccountId, ssoRegion, ssoRoleName, ssoSession } = init;
 			if (!ssoStartUrl && !ssoAccountId && !ssoRegion && !ssoRoleName && !ssoSession) throw new CredentialsProviderError("Skipping SSO provider in default chain (inputs do not include SSO fields).", { logger: init.logger });
-			const { fromSSO } = require_dist_cjs$7();
+			const { fromSSO } = require_dist_cjs$14();
 			return fromSSO(init)(awsIdentityProperties);
 		},
 		async (awsIdentityProperties) => {
 			init.logger?.debug("@aws-sdk/credential-provider-node - defaultProvider::fromIni");
-			const { fromIni } = require_dist_cjs$3();
+			const { fromIni } = require_dist_cjs$10();
 			return fromIni(init)(awsIdentityProperties);
 		},
 		async (awsIdentityProperties) => {
 			init.logger?.debug("@aws-sdk/credential-provider-node - defaultProvider::fromProcess");
-			const { fromProcess } = require_dist_cjs$5();
+			const { fromProcess } = require_dist_cjs$12();
 			return fromProcess(init)(awsIdentityProperties);
 		},
 		async (awsIdentityProperties) => {
 			init.logger?.debug("@aws-sdk/credential-provider-node - defaultProvider::fromTokenFile");
-			const { fromTokenFile } = require_dist_cjs$4();
+			const { fromTokenFile } = require_dist_cjs$11();
 			return fromTokenFile(init)(awsIdentityProperties);
 		},
 		async () => {
@@ -24989,7 +26491,7 @@ var init_sha = __esmMin((() => {
 	init_checksum();
 }));
 // node_modules/@aws-sdk/client-s3/dist-cjs/index.js
-var require_dist_cjs$1 = /* @__PURE__ */ __commonJSMin(((exports) => {
+var require_dist_cjs$8 = /* @__PURE__ */ __commonJSMin(((exports) => {
 	const { getFlexibleChecksumsPlugin, NODE_RESPONSE_CHECKSUM_VALIDATION_CONFIG_OPTIONS, NODE_REQUEST_CHECKSUM_CALCULATION_CONFIG_OPTIONS, resolveFlexibleChecksumsConfig } = (init_flexible_checksums(), __toCommonJS(flexible_checksums_exports));
 	const { awsEndpointFunctions, emitWarningIfUnsupportedVersion: emitWarningIfUnsupportedVersion$1, createDefaultUserAgentProvider, NODE_APP_ID_CONFIG_OPTIONS, getAwsRegionExtensionConfiguration, resolveAwsRegionExtensionConfiguration, resolveUserAgentConfig, resolveHostHeaderConfig, getUserAgentPlugin, getHostHeaderPlugin, getLoggerPlugin, getRecursionDetectionPlugin } = (init_client(), __toCommonJS(client_exports));
 	const { getThrow200ExceptionsPlugin, getSsecPlugin, getLocationConstraintPlugin, getS3ExpiresMiddlewarePlugin, getCheckContentLengthHeaderPlugin, S3RestXmlProtocol, NODE_USE_ARN_REGION_CONFIG_OPTIONS, NODE_DISABLE_S3_EXPRESS_SESSION_AUTH_OPTIONS, resolveS3Config, getValidateBucketNamePlugin, getAddExpectContinuePlugin, getRegionRedirectMiddlewarePlugin, getS3ExpressPlugin, getS3ExpressHttpSigningPlugin } = (init_s3(), __toCommonJS(s3_exports));
@@ -24999,15 +26501,15 @@ var require_dist_cjs$1 = /* @__PURE__ */ __commonJSMin(((exports) => {
 	const { resolveDefaultsModeConfig, loadConfig, NODE_USE_FIPS_ENDPOINT_CONFIG_OPTIONS, NODE_USE_DUALSTACK_ENDPOINT_CONFIG_OPTIONS, NODE_REGION_CONFIG_OPTIONS, NODE_REGION_CONFIG_FILE_OPTIONS, resolveRegionConfig } = (init_config$1(), __toCommonJS(config_exports));
 	const { BinaryDecisionDiagram, EndpointCache, decideEndpoint, customEndpointFunctions, resolveParams, getEndpointPlugin, resolveEndpointConfig } = (init_endpoints(), __toCommonJS(endpoints_exports));
 	const { eventStreamSerdeProvider, resolveEventStreamSerdeConfig } = (init_event_streams(), __toCommonJS(event_streams_exports));
-	const { parseUrl, getHttpHandlerExtensionConfiguration, resolveHttpHandlerRuntimeConfig, getContentLengthPlugin } = (init_protocols$1(), __toCommonJS(protocols_exports));
+	const { parseUrl, getHttpHandlerExtensionConfiguration, resolveHttpHandlerRuntimeConfig, getContentLengthPlugin } = (init_protocols$1(), __toCommonJS(protocols_exports$1));
 	const { DEFAULT_RETRY_MODE, NODE_RETRY_MODE_CONFIG_OPTIONS, NODE_MAX_ATTEMPT_CONFIG_OPTIONS, resolveRetryConfig, getRetryPlugin } = (init_retry(), __toCommonJS(retry_exports));
 	const { TypeRegistry, getSchemaSerdePlugin } = (init_schema(), __toCommonJS(schema_exports));
 	const { resolveAwsSdkSigV4Config, resolveAwsSdkSigV4AConfig, AwsSdkSigV4Signer, AwsSdkSigV4ASigner, NODE_SIGV4A_CONFIG_OPTIONS, NODE_AUTH_SCHEME_PREFERENCE_OPTIONS } = (init_httpAuthSchemes(), __toCommonJS(httpAuthSchemes_exports));
-	const { SignatureV4MultiRegion } = require_dist_cjs$14();
-	const { defaultProvider } = require_dist_cjs$2();
+	const { SignatureV4MultiRegion } = require_dist_cjs$21();
+	const { defaultProvider } = require_dist_cjs$9();
 	const { Sha256, Md5, readableStreamHasher } = (init_checksum(), __toCommonJS(checksum_exports));
 	const { toUtf8, fromUtf8, sdkStreamMixin, getAwsChunkedEncodingStream, toBase64, fromBase64, calculateBodyLength } = (init_serde(), __toCommonJS(serde_exports));
-	const { streamCollector, NodeHttpHandler } = require_dist_cjs$10();
+	const { streamCollector, NodeHttpHandler } = require_dist_cjs$17();
 	const { Sha1 } = (init_sha(), __toCommonJS(sha_exports));
 	const aw = "ref";
 	const ax = "argv";
@@ -38230,11 +39732,11 @@ var require_dist_cjs$1 = /* @__PURE__ */ __commonJSMin(((exports) => {
 	exports.S3Client = S3Client;
 }));
 // node_modules/@aws-sdk/s3-request-presigner/dist-cjs/index.js
-var require_dist_cjs = /* @__PURE__ */ __commonJSMin(((exports) => {
+var require_dist_cjs$7 = /* @__PURE__ */ __commonJSMin(((exports) => {
 	const { formatUrl } = (init_util(), __toCommonJS(util_exports));
 	const { getEndpointFromInstructions } = (init_endpoints(), __toCommonJS(endpoints_exports));
-	const { HttpRequest } = (init_protocols$1(), __toCommonJS(protocols_exports));
-	const { SignatureV4MultiRegion } = require_dist_cjs$14();
+	const { HttpRequest } = (init_protocols$1(), __toCommonJS(protocols_exports$1));
+	const { SignatureV4MultiRegion } = require_dist_cjs$21();
 	const UNSIGNED_PAYLOAD = "UNSIGNED-PAYLOAD";
 	const SHA256_HEADER = "X-Amz-Content-Sha256";
 	var S3RequestPresigner = class {
@@ -38335,9 +39837,20728 @@ var require_dist_cjs = /* @__PURE__ */ __commonJSMin(((exports) => {
 	};
 	exports.getSignedUrl = getSignedUrl;
 }));
+// node_modules/@aws-sdk/client-cognito-identity-provider/dist-cjs/index.js
+var require_dist_cjs$6 = /* @__PURE__ */ __commonJSMin(((exports) => {
+	const { awsEndpointFunctions, emitWarningIfUnsupportedVersion: emitWarningIfUnsupportedVersion$1, createDefaultUserAgentProvider, getDefaultSocketTimeout, NODE_APP_ID_CONFIG_OPTIONS, getAwsRegionExtensionConfiguration, resolveAwsRegionExtensionConfiguration, resolveUserAgentConfig, resolveHostHeaderConfig, getUserAgentPlugin, getHostHeaderPlugin, getLoggerPlugin, getRecursionDetectionPlugin } = (init_client(), __toCommonJS(client_exports));
+	const { NoAuthSigner, getHttpAuthSchemeEndpointRuleSetPlugin, DefaultIdentityProviderConfig, getHttpSigningPlugin, createPaginator } = (init_dist_es(), __toCommonJS(dist_es_exports));
+	const { normalizeProvider, getSmithyContext, ServiceException, NoOpLogger, emitWarningIfUnsupportedVersion, loadConfigsForDefaultMode, getDefaultExtensionConfiguration, resolveDefaultRuntimeConfig, Client, makeBuilder, createAggregatedClient } = (init_client$1(), __toCommonJS(client_exports$1));
+	const { Command: $Command } = (init_client$1(), __toCommonJS(client_exports$1));
+	const { resolveDefaultsModeConfig, loadConfig, NODE_USE_FIPS_ENDPOINT_CONFIG_OPTIONS, NODE_USE_DUALSTACK_ENDPOINT_CONFIG_OPTIONS, NODE_REGION_CONFIG_OPTIONS, NODE_REGION_CONFIG_FILE_OPTIONS, resolveRegionConfig } = (init_config$1(), __toCommonJS(config_exports));
+	const { BinaryDecisionDiagram, EndpointCache, decideEndpoint, customEndpointFunctions, resolveEndpointConfig, getEndpointPlugin } = (init_endpoints(), __toCommonJS(endpoints_exports));
+	const { parseUrl, getHttpHandlerExtensionConfiguration, resolveHttpHandlerRuntimeConfig, getContentLengthPlugin } = (init_protocols$1(), __toCommonJS(protocols_exports$1));
+	const { DEFAULT_RETRY_MODE, NODE_RETRY_MODE_CONFIG_OPTIONS, NODE_MAX_ATTEMPT_CONFIG_OPTIONS, resolveRetryConfig, getRetryPlugin } = (init_retry(), __toCommonJS(retry_exports));
+	const { TypeRegistry, getSchemaSerdePlugin } = (init_schema(), __toCommonJS(schema_exports));
+	const { resolveAwsSdkSigV4Config, AwsSdkSigV4Signer, NODE_AUTH_SCHEME_PREFERENCE_OPTIONS } = (init_httpAuthSchemes(), __toCommonJS(httpAuthSchemes_exports));
+	const { defaultProvider } = require_dist_cjs$9();
+	const { toUtf8, fromUtf8, toBase64, fromBase64, calculateBodyLength } = (init_serde(), __toCommonJS(serde_exports));
+	const { streamCollector, NodeHttpHandler } = require_dist_cjs$17();
+	const { AwsJson1_1Protocol } = (init_protocols(), __toCommonJS(protocols_exports));
+	const { Sha256 } = (init_checksum(), __toCommonJS(checksum_exports));
+	const defaultCognitoIdentityProviderHttpAuthSchemeParametersProvider = async (config, context, input) => {
+		return {
+			operation: getSmithyContext(context).operation,
+			region: await normalizeProvider(config.region)() || (() => {
+				throw new Error("expected `region` to be configured for `aws.auth#sigv4`");
+			})()
+		};
+	};
+	function createAwsAuthSigv4HttpAuthOption(authParameters) {
+		return {
+			schemeId: "aws.auth#sigv4",
+			signingProperties: {
+				name: "cognito-idp",
+				region: authParameters.region
+			},
+			propertiesExtractor: (config, context) => ({ signingProperties: {
+				config,
+				context
+			} })
+		};
+	}
+	function createSmithyApiNoAuthHttpAuthOption(authParameters) {
+		return { schemeId: "smithy.api#noAuth" };
+	}
+	const defaultCognitoIdentityProviderHttpAuthSchemeProvider = (authParameters) => {
+		const options = [];
+		switch (authParameters.operation) {
+			case "AssociateSoftwareToken":
+				options.push(createSmithyApiNoAuthHttpAuthOption());
+				break;
+			case "ChangePassword":
+				options.push(createSmithyApiNoAuthHttpAuthOption());
+				break;
+			case "CompleteWebAuthnRegistration":
+				options.push(createSmithyApiNoAuthHttpAuthOption());
+				break;
+			case "ConfirmDevice":
+				options.push(createSmithyApiNoAuthHttpAuthOption());
+				break;
+			case "ConfirmForgotPassword":
+				options.push(createSmithyApiNoAuthHttpAuthOption());
+				break;
+			case "ConfirmSignUp":
+				options.push(createSmithyApiNoAuthHttpAuthOption());
+				break;
+			case "DeleteUser":
+				options.push(createSmithyApiNoAuthHttpAuthOption());
+				break;
+			case "DeleteUserAttributes":
+				options.push(createSmithyApiNoAuthHttpAuthOption());
+				break;
+			case "DeleteWebAuthnCredential":
+				options.push(createSmithyApiNoAuthHttpAuthOption());
+				break;
+			case "ForgetDevice":
+				options.push(createSmithyApiNoAuthHttpAuthOption());
+				break;
+			case "ForgotPassword":
+				options.push(createSmithyApiNoAuthHttpAuthOption());
+				break;
+			case "GetDevice":
+				options.push(createSmithyApiNoAuthHttpAuthOption());
+				break;
+			case "GetTokensFromRefreshToken":
+				options.push(createSmithyApiNoAuthHttpAuthOption());
+				break;
+			case "GetUser":
+				options.push(createSmithyApiNoAuthHttpAuthOption());
+				break;
+			case "GetUserAttributeVerificationCode":
+				options.push(createSmithyApiNoAuthHttpAuthOption());
+				break;
+			case "GetUserAuthFactors":
+				options.push(createSmithyApiNoAuthHttpAuthOption());
+				break;
+			case "GlobalSignOut":
+				options.push(createSmithyApiNoAuthHttpAuthOption());
+				break;
+			case "InitiateAuth":
+				options.push(createSmithyApiNoAuthHttpAuthOption());
+				break;
+			case "ListDevices":
+				options.push(createSmithyApiNoAuthHttpAuthOption());
+				break;
+			case "ListUserSessions":
+				options.push(createSmithyApiNoAuthHttpAuthOption());
+				break;
+			case "ListWebAuthnCredentials":
+				options.push(createSmithyApiNoAuthHttpAuthOption());
+				break;
+			case "ResendConfirmationCode":
+				options.push(createSmithyApiNoAuthHttpAuthOption());
+				break;
+			case "RespondToAuthChallenge":
+				options.push(createSmithyApiNoAuthHttpAuthOption());
+				break;
+			case "RevokeToken":
+				options.push(createSmithyApiNoAuthHttpAuthOption());
+				break;
+			case "RevokeUserSession":
+				options.push(createSmithyApiNoAuthHttpAuthOption());
+				break;
+			case "SetUserMFAPreference":
+				options.push(createSmithyApiNoAuthHttpAuthOption());
+				break;
+			case "SetUserSettings":
+				options.push(createSmithyApiNoAuthHttpAuthOption());
+				break;
+			case "SignUp":
+				options.push(createSmithyApiNoAuthHttpAuthOption());
+				break;
+			case "StartWebAuthnRegistration":
+				options.push(createSmithyApiNoAuthHttpAuthOption());
+				break;
+			case "UpdateAuthEventFeedback":
+				options.push(createSmithyApiNoAuthHttpAuthOption());
+				break;
+			case "UpdateDeviceStatus":
+				options.push(createSmithyApiNoAuthHttpAuthOption());
+				break;
+			case "UpdateUserAttributes":
+				options.push(createSmithyApiNoAuthHttpAuthOption());
+				break;
+			case "VerifySoftwareToken":
+				options.push(createSmithyApiNoAuthHttpAuthOption());
+				break;
+			case "VerifyUserAttribute":
+				options.push(createSmithyApiNoAuthHttpAuthOption());
+				break;
+			default: options.push(createAwsAuthSigv4HttpAuthOption(authParameters));
+		}
+		return options;
+	};
+	const resolveHttpAuthSchemeConfig = (config) => {
+		const config_0 = resolveAwsSdkSigV4Config(config);
+		return Object.assign(config_0, { authSchemePreference: normalizeProvider(config.authSchemePreference ?? []) });
+	};
+	const resolveClientEndpointParameters = (options) => {
+		return Object.assign(options, {
+			useDualstackEndpoint: options.useDualstackEndpoint ?? false,
+			useFipsEndpoint: options.useFipsEndpoint ?? false,
+			defaultSigningName: "cognito-idp"
+		});
+	};
+	const commonParams = {
+		UseFIPS: {
+			type: "builtInParams",
+			name: "useFipsEndpoint"
+		},
+		Endpoint: {
+			type: "builtInParams",
+			name: "endpoint"
+		},
+		Region: {
+			type: "builtInParams",
+			name: "region"
+		},
+		UseDualStack: {
+			type: "builtInParams",
+			name: "useDualstackEndpoint"
+		}
+	};
+	var packageInfo = { version: "3.1183.0" };
+	const m = "ref";
+	const a = -1;
+	const b = true;
+	const c = "isSet";
+	const d = "PartitionResult";
+	const e = "booleanEquals";
+	const f = "getAttr";
+	const g = "stringEquals";
+	const h = { [m]: "Endpoint" };
+	const i = { [m]: d };
+	const j = { [m]: "Region" };
+	const k = {};
+	const l = [j];
+	const _data = {
+		conditions: [
+			[c, [h]],
+			[c, l],
+			[
+				"aws.partition",
+				l,
+				d
+			],
+			[e, [{ [m]: "UseFIPS" }, b]],
+			[e, [{
+				fn: f,
+				argv: [i, "supportsFIPS"]
+			}, b]],
+			[e, [{ [m]: "UseDualStack" }, b]],
+			[e, [{
+				fn: f,
+				argv: [i, "supportsDualStack"]
+			}, b]],
+			[g, [{
+				fn: f,
+				argv: [i, "name"]
+			}, "aws"]],
+			[g, [j, "us-east-1"]],
+			[g, [j, "us-east-2"]],
+			[g, [j, "us-west-1"]],
+			[g, [j, "us-west-2"]]
+		],
+		results: [
+			[a],
+			[a, "Invalid Configuration: FIPS and custom endpoint are not supported"],
+			[a, "Invalid Configuration: Dualstack and custom endpoint are not supported"],
+			[h, k],
+			["https://cognito-idp-fips.us-east-1.amazonaws.com", k],
+			["https://cognito-idp-fips.us-east-2.amazonaws.com", k],
+			["https://cognito-idp-fips.us-west-1.amazonaws.com", k],
+			["https://cognito-idp-fips.us-west-2.amazonaws.com", k],
+			["https://cognito-idp-fips.{Region}.{PartitionResult#dualStackDnsSuffix}", k],
+			[a, "FIPS and DualStack are enabled, but this partition does not support one or both"],
+			["https://cognito-idp-fips.{Region}.{PartitionResult#dnsSuffix}", k],
+			[a, "FIPS is enabled but this partition does not support FIPS"],
+			["https://cognito-idp.{Region}.amazonaws.com", k],
+			["https://cognito-idp.{Region}.{PartitionResult#dualStackDnsSuffix}", k],
+			[a, "DualStack is enabled but this partition does not support DualStack"],
+			["https://cognito-idp.{Region}.{PartitionResult#dnsSuffix}", k],
+			[a, "Invalid Configuration: Missing Region"]
+		]
+	};
+	const root = 2;
+	const nodes = new Int32Array([
+		-1,
+		1,
+		-1,
+		0,
+		17,
+		3,
+		1,
+		4,
+		0x5f5e110,
+		2,
+		5,
+		0x5f5e110,
+		3,
+		9,
+		6,
+		5,
+		7,
+		0x5f5e10f,
+		6,
+		8,
+		0x5f5e10e,
+		7,
+		0x5f5e10c,
+		0x5f5e10d,
+		4,
+		11,
+		10,
+		5,
+		0x5f5e109,
+		0x5f5e10b,
+		5,
+		12,
+		0x5f5e10a,
+		6,
+		13,
+		0x5f5e109,
+		8,
+		0x5f5e104,
+		14,
+		9,
+		0x5f5e105,
+		15,
+		10,
+		0x5f5e106,
+		16,
+		11,
+		0x5f5e107,
+		0x5f5e108,
+		3,
+		0x5f5e101,
+		18,
+		5,
+		0x5f5e102,
+		0x5f5e103
+	]);
+	const bdd = BinaryDecisionDiagram.from(nodes, root, _data.conditions, _data.results);
+	const cache = new EndpointCache({
+		size: 50,
+		params: [
+			"Endpoint",
+			"Region",
+			"UseDualStack",
+			"UseFIPS"
+		]
+	});
+	const defaultEndpointResolver = (endpointParams, context = {}) => {
+		return cache.get(endpointParams, () => decideEndpoint(bdd, {
+			endpointParams,
+			logger: context.logger
+		}));
+	};
+	customEndpointFunctions.aws = awsEndpointFunctions;
+	var CognitoIdentityProviderServiceException = class CognitoIdentityProviderServiceException extends ServiceException {
+		static shapeId = "smithy.ts.sdk.synthetic.com.amazonaws.cognitoidentityprovider#CognitoIdentityProviderServiceException";
+		constructor(options) {
+			super(options);
+			Object.setPrototypeOf(this, CognitoIdentityProviderServiceException.prototype);
+		}
+	};
+	var AccessDeniedException = class AccessDeniedException extends CognitoIdentityProviderServiceException {
+		static shapeId = "com.amazonaws.cognitoidentityprovider#AccessDeniedException";
+		name = "AccessDeniedException";
+		$fault = "client";
+		constructor(opts) {
+			super({
+				name: "AccessDeniedException",
+				$fault: "client",
+				...opts
+			});
+			Object.setPrototypeOf(this, AccessDeniedException.prototype);
+		}
+	};
+	var InternalErrorException = class InternalErrorException extends CognitoIdentityProviderServiceException {
+		static shapeId = "com.amazonaws.cognitoidentityprovider#InternalErrorException";
+		name = "InternalErrorException";
+		$fault = "server";
+		constructor(opts) {
+			super({
+				name: "InternalErrorException",
+				$fault: "server",
+				...opts
+			});
+			Object.setPrototypeOf(this, InternalErrorException.prototype);
+		}
+	};
+	var InvalidParameterException = class InvalidParameterException extends CognitoIdentityProviderServiceException {
+		static shapeId = "com.amazonaws.cognitoidentityprovider#InvalidParameterException";
+		name = "InvalidParameterException";
+		$fault = "client";
+		reasonCode;
+		constructor(opts) {
+			super({
+				name: "InvalidParameterException",
+				$fault: "client",
+				...opts
+			});
+			Object.setPrototypeOf(this, InvalidParameterException.prototype);
+			this.reasonCode = opts.reasonCode;
+		}
+	};
+	var NotAuthorizedException = class NotAuthorizedException extends CognitoIdentityProviderServiceException {
+		static shapeId = "com.amazonaws.cognitoidentityprovider#NotAuthorizedException";
+		name = "NotAuthorizedException";
+		$fault = "client";
+		constructor(opts) {
+			super({
+				name: "NotAuthorizedException",
+				$fault: "client",
+				...opts
+			});
+			Object.setPrototypeOf(this, NotAuthorizedException.prototype);
+		}
+	};
+	var OperationNotEnabledException = class OperationNotEnabledException extends CognitoIdentityProviderServiceException {
+		static shapeId = "com.amazonaws.cognitoidentityprovider#OperationNotEnabledException";
+		name = "OperationNotEnabledException";
+		$fault = "client";
+		constructor(opts) {
+			super({
+				name: "OperationNotEnabledException",
+				$fault: "client",
+				...opts
+			});
+			Object.setPrototypeOf(this, OperationNotEnabledException.prototype);
+		}
+	};
+	var ResourceNotFoundException = class ResourceNotFoundException extends CognitoIdentityProviderServiceException {
+		static shapeId = "com.amazonaws.cognitoidentityprovider#ResourceNotFoundException";
+		name = "ResourceNotFoundException";
+		$fault = "client";
+		constructor(opts) {
+			super({
+				name: "ResourceNotFoundException",
+				$fault: "client",
+				...opts
+			});
+			Object.setPrototypeOf(this, ResourceNotFoundException.prototype);
+		}
+	};
+	var TooManyRequestsException = class TooManyRequestsException extends CognitoIdentityProviderServiceException {
+		static shapeId = "com.amazonaws.cognitoidentityprovider#TooManyRequestsException";
+		name = "TooManyRequestsException";
+		$fault = "client";
+		constructor(opts) {
+			super({
+				name: "TooManyRequestsException",
+				$fault: "client",
+				...opts
+			});
+			Object.setPrototypeOf(this, TooManyRequestsException.prototype);
+		}
+	};
+	var UserImportInProgressException = class UserImportInProgressException extends CognitoIdentityProviderServiceException {
+		static shapeId = "com.amazonaws.cognitoidentityprovider#UserImportInProgressException";
+		name = "UserImportInProgressException";
+		$fault = "client";
+		constructor(opts) {
+			super({
+				name: "UserImportInProgressException",
+				$fault: "client",
+				...opts
+			});
+			Object.setPrototypeOf(this, UserImportInProgressException.prototype);
+		}
+	};
+	var InternalServerException = class InternalServerException extends CognitoIdentityProviderServiceException {
+		static shapeId = "com.amazonaws.cognitoidentityprovider#InternalServerException";
+		name = "InternalServerException";
+		$fault = "server";
+		constructor(opts) {
+			super({
+				name: "InternalServerException",
+				$fault: "server",
+				...opts
+			});
+			Object.setPrototypeOf(this, InternalServerException.prototype);
+		}
+	};
+	var LimitExceededException = class LimitExceededException extends CognitoIdentityProviderServiceException {
+		static shapeId = "com.amazonaws.cognitoidentityprovider#LimitExceededException";
+		name = "LimitExceededException";
+		$fault = "client";
+		constructor(opts) {
+			super({
+				name: "LimitExceededException",
+				$fault: "client",
+				...opts
+			});
+			Object.setPrototypeOf(this, LimitExceededException.prototype);
+		}
+	};
+	var UserNotFoundException = class UserNotFoundException extends CognitoIdentityProviderServiceException {
+		static shapeId = "com.amazonaws.cognitoidentityprovider#UserNotFoundException";
+		name = "UserNotFoundException";
+		$fault = "client";
+		constructor(opts) {
+			super({
+				name: "UserNotFoundException",
+				$fault: "client",
+				...opts
+			});
+			Object.setPrototypeOf(this, UserNotFoundException.prototype);
+		}
+	};
+	var InvalidLambdaResponseException = class InvalidLambdaResponseException extends CognitoIdentityProviderServiceException {
+		static shapeId = "com.amazonaws.cognitoidentityprovider#InvalidLambdaResponseException";
+		name = "InvalidLambdaResponseException";
+		$fault = "client";
+		constructor(opts) {
+			super({
+				name: "InvalidLambdaResponseException",
+				$fault: "client",
+				...opts
+			});
+			Object.setPrototypeOf(this, InvalidLambdaResponseException.prototype);
+		}
+	};
+	var TooManyFailedAttemptsException = class TooManyFailedAttemptsException extends CognitoIdentityProviderServiceException {
+		static shapeId = "com.amazonaws.cognitoidentityprovider#TooManyFailedAttemptsException";
+		name = "TooManyFailedAttemptsException";
+		$fault = "client";
+		constructor(opts) {
+			super({
+				name: "TooManyFailedAttemptsException",
+				$fault: "client",
+				...opts
+			});
+			Object.setPrototypeOf(this, TooManyFailedAttemptsException.prototype);
+		}
+	};
+	var UnexpectedLambdaException = class UnexpectedLambdaException extends CognitoIdentityProviderServiceException {
+		static shapeId = "com.amazonaws.cognitoidentityprovider#UnexpectedLambdaException";
+		name = "UnexpectedLambdaException";
+		$fault = "client";
+		constructor(opts) {
+			super({
+				name: "UnexpectedLambdaException",
+				$fault: "client",
+				...opts
+			});
+			Object.setPrototypeOf(this, UnexpectedLambdaException.prototype);
+		}
+	};
+	var UserLambdaValidationException = class UserLambdaValidationException extends CognitoIdentityProviderServiceException {
+		static shapeId = "com.amazonaws.cognitoidentityprovider#UserLambdaValidationException";
+		name = "UserLambdaValidationException";
+		$fault = "client";
+		constructor(opts) {
+			super({
+				name: "UserLambdaValidationException",
+				$fault: "client",
+				...opts
+			});
+			Object.setPrototypeOf(this, UserLambdaValidationException.prototype);
+		}
+	};
+	var CodeDeliveryFailureException = class CodeDeliveryFailureException extends CognitoIdentityProviderServiceException {
+		static shapeId = "com.amazonaws.cognitoidentityprovider#CodeDeliveryFailureException";
+		name = "CodeDeliveryFailureException";
+		$fault = "client";
+		constructor(opts) {
+			super({
+				name: "CodeDeliveryFailureException",
+				$fault: "client",
+				...opts
+			});
+			Object.setPrototypeOf(this, CodeDeliveryFailureException.prototype);
+		}
+	};
+	var InvalidPasswordException = class InvalidPasswordException extends CognitoIdentityProviderServiceException {
+		static shapeId = "com.amazonaws.cognitoidentityprovider#InvalidPasswordException";
+		name = "InvalidPasswordException";
+		$fault = "client";
+		constructor(opts) {
+			super({
+				name: "InvalidPasswordException",
+				$fault: "client",
+				...opts
+			});
+			Object.setPrototypeOf(this, InvalidPasswordException.prototype);
+		}
+	};
+	var InvalidSmsRoleAccessPolicyException = class InvalidSmsRoleAccessPolicyException extends CognitoIdentityProviderServiceException {
+		static shapeId = "com.amazonaws.cognitoidentityprovider#InvalidSmsRoleAccessPolicyException";
+		name = "InvalidSmsRoleAccessPolicyException";
+		$fault = "client";
+		constructor(opts) {
+			super({
+				name: "InvalidSmsRoleAccessPolicyException",
+				$fault: "client",
+				...opts
+			});
+			Object.setPrototypeOf(this, InvalidSmsRoleAccessPolicyException.prototype);
+		}
+	};
+	var InvalidSmsRoleTrustRelationshipException = class InvalidSmsRoleTrustRelationshipException extends CognitoIdentityProviderServiceException {
+		static shapeId = "com.amazonaws.cognitoidentityprovider#InvalidSmsRoleTrustRelationshipException";
+		name = "InvalidSmsRoleTrustRelationshipException";
+		$fault = "client";
+		constructor(opts) {
+			super({
+				name: "InvalidSmsRoleTrustRelationshipException",
+				$fault: "client",
+				...opts
+			});
+			Object.setPrototypeOf(this, InvalidSmsRoleTrustRelationshipException.prototype);
+		}
+	};
+	var PreconditionNotMetException = class PreconditionNotMetException extends CognitoIdentityProviderServiceException {
+		static shapeId = "com.amazonaws.cognitoidentityprovider#PreconditionNotMetException";
+		name = "PreconditionNotMetException";
+		$fault = "client";
+		constructor(opts) {
+			super({
+				name: "PreconditionNotMetException",
+				$fault: "client",
+				...opts
+			});
+			Object.setPrototypeOf(this, PreconditionNotMetException.prototype);
+		}
+	};
+	var UnsupportedUserStateException = class UnsupportedUserStateException extends CognitoIdentityProviderServiceException {
+		static shapeId = "com.amazonaws.cognitoidentityprovider#UnsupportedUserStateException";
+		name = "UnsupportedUserStateException";
+		$fault = "client";
+		constructor(opts) {
+			super({
+				name: "UnsupportedUserStateException",
+				$fault: "client",
+				...opts
+			});
+			Object.setPrototypeOf(this, UnsupportedUserStateException.prototype);
+		}
+	};
+	var UsernameExistsException = class UsernameExistsException extends CognitoIdentityProviderServiceException {
+		static shapeId = "com.amazonaws.cognitoidentityprovider#UsernameExistsException";
+		name = "UsernameExistsException";
+		$fault = "client";
+		constructor(opts) {
+			super({
+				name: "UsernameExistsException",
+				$fault: "client",
+				...opts
+			});
+			Object.setPrototypeOf(this, UsernameExistsException.prototype);
+		}
+	};
+	var UserNotConfirmedException = class UserNotConfirmedException extends CognitoIdentityProviderServiceException {
+		static shapeId = "com.amazonaws.cognitoidentityprovider#UserNotConfirmedException";
+		name = "UserNotConfirmedException";
+		$fault = "client";
+		constructor(opts) {
+			super({
+				name: "UserNotConfirmedException",
+				$fault: "client",
+				...opts
+			});
+			Object.setPrototypeOf(this, UserNotConfirmedException.prototype);
+		}
+	};
+	var AliasExistsException = class AliasExistsException extends CognitoIdentityProviderServiceException {
+		static shapeId = "com.amazonaws.cognitoidentityprovider#AliasExistsException";
+		name = "AliasExistsException";
+		$fault = "client";
+		constructor(opts) {
+			super({
+				name: "AliasExistsException",
+				$fault: "client",
+				...opts
+			});
+			Object.setPrototypeOf(this, AliasExistsException.prototype);
+		}
+	};
+	var InvalidUserPoolConfigurationException = class InvalidUserPoolConfigurationException extends CognitoIdentityProviderServiceException {
+		static shapeId = "com.amazonaws.cognitoidentityprovider#InvalidUserPoolConfigurationException";
+		name = "InvalidUserPoolConfigurationException";
+		$fault = "client";
+		constructor(opts) {
+			super({
+				name: "InvalidUserPoolConfigurationException",
+				$fault: "client",
+				...opts
+			});
+			Object.setPrototypeOf(this, InvalidUserPoolConfigurationException.prototype);
+		}
+	};
+	var FeatureUnavailableInTierException = class FeatureUnavailableInTierException extends CognitoIdentityProviderServiceException {
+		static shapeId = "com.amazonaws.cognitoidentityprovider#FeatureUnavailableInTierException";
+		name = "FeatureUnavailableInTierException";
+		$fault = "client";
+		constructor(opts) {
+			super({
+				name: "FeatureUnavailableInTierException",
+				$fault: "client",
+				...opts
+			});
+			Object.setPrototypeOf(this, FeatureUnavailableInTierException.prototype);
+		}
+	};
+	var InvalidEmailRoleAccessPolicyException = class InvalidEmailRoleAccessPolicyException extends CognitoIdentityProviderServiceException {
+		static shapeId = "com.amazonaws.cognitoidentityprovider#InvalidEmailRoleAccessPolicyException";
+		name = "InvalidEmailRoleAccessPolicyException";
+		$fault = "client";
+		constructor(opts) {
+			super({
+				name: "InvalidEmailRoleAccessPolicyException",
+				$fault: "client",
+				...opts
+			});
+			Object.setPrototypeOf(this, InvalidEmailRoleAccessPolicyException.prototype);
+		}
+	};
+	var MFAMethodNotFoundException = class MFAMethodNotFoundException extends CognitoIdentityProviderServiceException {
+		static shapeId = "com.amazonaws.cognitoidentityprovider#MFAMethodNotFoundException";
+		name = "MFAMethodNotFoundException";
+		$fault = "client";
+		constructor(opts) {
+			super({
+				name: "MFAMethodNotFoundException",
+				$fault: "client",
+				...opts
+			});
+			Object.setPrototypeOf(this, MFAMethodNotFoundException.prototype);
+		}
+	};
+	var PasswordResetRequiredException = class PasswordResetRequiredException extends CognitoIdentityProviderServiceException {
+		static shapeId = "com.amazonaws.cognitoidentityprovider#PasswordResetRequiredException";
+		name = "PasswordResetRequiredException";
+		$fault = "client";
+		constructor(opts) {
+			super({
+				name: "PasswordResetRequiredException",
+				$fault: "client",
+				...opts
+			});
+			Object.setPrototypeOf(this, PasswordResetRequiredException.prototype);
+		}
+	};
+	var UnsupportedOperationException = class UnsupportedOperationException extends CognitoIdentityProviderServiceException {
+		static shapeId = "com.amazonaws.cognitoidentityprovider#UnsupportedOperationException";
+		name = "UnsupportedOperationException";
+		$fault = "client";
+		constructor(opts) {
+			super({
+				name: "UnsupportedOperationException",
+				$fault: "client",
+				...opts
+			});
+			Object.setPrototypeOf(this, UnsupportedOperationException.prototype);
+		}
+	};
+	var UserPoolAddOnNotEnabledException = class UserPoolAddOnNotEnabledException extends CognitoIdentityProviderServiceException {
+		static shapeId = "com.amazonaws.cognitoidentityprovider#UserPoolAddOnNotEnabledException";
+		name = "UserPoolAddOnNotEnabledException";
+		$fault = "client";
+		constructor(opts) {
+			super({
+				name: "UserPoolAddOnNotEnabledException",
+				$fault: "client",
+				...opts
+			});
+			Object.setPrototypeOf(this, UserPoolAddOnNotEnabledException.prototype);
+		}
+	};
+	var CodeMismatchException = class CodeMismatchException extends CognitoIdentityProviderServiceException {
+		static shapeId = "com.amazonaws.cognitoidentityprovider#CodeMismatchException";
+		name = "CodeMismatchException";
+		$fault = "client";
+		constructor(opts) {
+			super({
+				name: "CodeMismatchException",
+				$fault: "client",
+				...opts
+			});
+			Object.setPrototypeOf(this, CodeMismatchException.prototype);
+		}
+	};
+	var ExpiredCodeException = class ExpiredCodeException extends CognitoIdentityProviderServiceException {
+		static shapeId = "com.amazonaws.cognitoidentityprovider#ExpiredCodeException";
+		name = "ExpiredCodeException";
+		$fault = "client";
+		constructor(opts) {
+			super({
+				name: "ExpiredCodeException",
+				$fault: "client",
+				...opts
+			});
+			Object.setPrototypeOf(this, ExpiredCodeException.prototype);
+		}
+	};
+	var PasswordHistoryPolicyViolationException = class PasswordHistoryPolicyViolationException extends CognitoIdentityProviderServiceException {
+		static shapeId = "com.amazonaws.cognitoidentityprovider#PasswordHistoryPolicyViolationException";
+		name = "PasswordHistoryPolicyViolationException";
+		$fault = "client";
+		constructor(opts) {
+			super({
+				name: "PasswordHistoryPolicyViolationException",
+				$fault: "client",
+				...opts
+			});
+			Object.setPrototypeOf(this, PasswordHistoryPolicyViolationException.prototype);
+		}
+	};
+	var SoftwareTokenMFANotFoundException = class SoftwareTokenMFANotFoundException extends CognitoIdentityProviderServiceException {
+		static shapeId = "com.amazonaws.cognitoidentityprovider#SoftwareTokenMFANotFoundException";
+		name = "SoftwareTokenMFANotFoundException";
+		$fault = "client";
+		constructor(opts) {
+			super({
+				name: "SoftwareTokenMFANotFoundException",
+				$fault: "client",
+				...opts
+			});
+			Object.setPrototypeOf(this, SoftwareTokenMFANotFoundException.prototype);
+		}
+	};
+	var ConcurrentModificationException = class ConcurrentModificationException extends CognitoIdentityProviderServiceException {
+		static shapeId = "com.amazonaws.cognitoidentityprovider#ConcurrentModificationException";
+		name = "ConcurrentModificationException";
+		$fault = "client";
+		constructor(opts) {
+			super({
+				name: "ConcurrentModificationException",
+				$fault: "client",
+				...opts
+			});
+			Object.setPrototypeOf(this, ConcurrentModificationException.prototype);
+		}
+	};
+	var ForbiddenException = class ForbiddenException extends CognitoIdentityProviderServiceException {
+		static shapeId = "com.amazonaws.cognitoidentityprovider#ForbiddenException";
+		name = "ForbiddenException";
+		$fault = "client";
+		constructor(opts) {
+			super({
+				name: "ForbiddenException",
+				$fault: "client",
+				...opts
+			});
+			Object.setPrototypeOf(this, ForbiddenException.prototype);
+		}
+	};
+	var WebAuthnChallengeNotFoundException = class WebAuthnChallengeNotFoundException extends CognitoIdentityProviderServiceException {
+		static shapeId = "com.amazonaws.cognitoidentityprovider#WebAuthnChallengeNotFoundException";
+		name = "WebAuthnChallengeNotFoundException";
+		$fault = "client";
+		constructor(opts) {
+			super({
+				name: "WebAuthnChallengeNotFoundException",
+				$fault: "client",
+				...opts
+			});
+			Object.setPrototypeOf(this, WebAuthnChallengeNotFoundException.prototype);
+		}
+	};
+	var WebAuthnClientMismatchException = class WebAuthnClientMismatchException extends CognitoIdentityProviderServiceException {
+		static shapeId = "com.amazonaws.cognitoidentityprovider#WebAuthnClientMismatchException";
+		name = "WebAuthnClientMismatchException";
+		$fault = "client";
+		constructor(opts) {
+			super({
+				name: "WebAuthnClientMismatchException",
+				$fault: "client",
+				...opts
+			});
+			Object.setPrototypeOf(this, WebAuthnClientMismatchException.prototype);
+		}
+	};
+	var WebAuthnCredentialNotSupportedException = class WebAuthnCredentialNotSupportedException extends CognitoIdentityProviderServiceException {
+		static shapeId = "com.amazonaws.cognitoidentityprovider#WebAuthnCredentialNotSupportedException";
+		name = "WebAuthnCredentialNotSupportedException";
+		$fault = "client";
+		constructor(opts) {
+			super({
+				name: "WebAuthnCredentialNotSupportedException",
+				$fault: "client",
+				...opts
+			});
+			Object.setPrototypeOf(this, WebAuthnCredentialNotSupportedException.prototype);
+		}
+	};
+	var WebAuthnNotEnabledException = class WebAuthnNotEnabledException extends CognitoIdentityProviderServiceException {
+		static shapeId = "com.amazonaws.cognitoidentityprovider#WebAuthnNotEnabledException";
+		name = "WebAuthnNotEnabledException";
+		$fault = "client";
+		constructor(opts) {
+			super({
+				name: "WebAuthnNotEnabledException",
+				$fault: "client",
+				...opts
+			});
+			Object.setPrototypeOf(this, WebAuthnNotEnabledException.prototype);
+		}
+	};
+	var WebAuthnOriginNotAllowedException = class WebAuthnOriginNotAllowedException extends CognitoIdentityProviderServiceException {
+		static shapeId = "com.amazonaws.cognitoidentityprovider#WebAuthnOriginNotAllowedException";
+		name = "WebAuthnOriginNotAllowedException";
+		$fault = "client";
+		constructor(opts) {
+			super({
+				name: "WebAuthnOriginNotAllowedException",
+				$fault: "client",
+				...opts
+			});
+			Object.setPrototypeOf(this, WebAuthnOriginNotAllowedException.prototype);
+		}
+	};
+	var WebAuthnRelyingPartyMismatchException = class WebAuthnRelyingPartyMismatchException extends CognitoIdentityProviderServiceException {
+		static shapeId = "com.amazonaws.cognitoidentityprovider#WebAuthnRelyingPartyMismatchException";
+		name = "WebAuthnRelyingPartyMismatchException";
+		$fault = "client";
+		constructor(opts) {
+			super({
+				name: "WebAuthnRelyingPartyMismatchException",
+				$fault: "client",
+				...opts
+			});
+			Object.setPrototypeOf(this, WebAuthnRelyingPartyMismatchException.prototype);
+		}
+	};
+	var DeviceKeyExistsException = class DeviceKeyExistsException extends CognitoIdentityProviderServiceException {
+		static shapeId = "com.amazonaws.cognitoidentityprovider#DeviceKeyExistsException";
+		name = "DeviceKeyExistsException";
+		$fault = "client";
+		constructor(opts) {
+			super({
+				name: "DeviceKeyExistsException",
+				$fault: "client",
+				...opts
+			});
+			Object.setPrototypeOf(this, DeviceKeyExistsException.prototype);
+		}
+	};
+	var GroupExistsException = class GroupExistsException extends CognitoIdentityProviderServiceException {
+		static shapeId = "com.amazonaws.cognitoidentityprovider#GroupExistsException";
+		name = "GroupExistsException";
+		$fault = "client";
+		constructor(opts) {
+			super({
+				name: "GroupExistsException",
+				$fault: "client",
+				...opts
+			});
+			Object.setPrototypeOf(this, GroupExistsException.prototype);
+		}
+	};
+	var DuplicateProviderException = class DuplicateProviderException extends CognitoIdentityProviderServiceException {
+		static shapeId = "com.amazonaws.cognitoidentityprovider#DuplicateProviderException";
+		name = "DuplicateProviderException";
+		$fault = "client";
+		constructor(opts) {
+			super({
+				name: "DuplicateProviderException",
+				$fault: "client",
+				...opts
+			});
+			Object.setPrototypeOf(this, DuplicateProviderException.prototype);
+		}
+	};
+	var ManagedLoginBrandingExistsException = class ManagedLoginBrandingExistsException extends CognitoIdentityProviderServiceException {
+		static shapeId = "com.amazonaws.cognitoidentityprovider#ManagedLoginBrandingExistsException";
+		name = "ManagedLoginBrandingExistsException";
+		$fault = "client";
+		constructor(opts) {
+			super({
+				name: "ManagedLoginBrandingExistsException",
+				$fault: "client",
+				...opts
+			});
+			Object.setPrototypeOf(this, ManagedLoginBrandingExistsException.prototype);
+		}
+	};
+	var TermsExistsException = class TermsExistsException extends CognitoIdentityProviderServiceException {
+		static shapeId = "com.amazonaws.cognitoidentityprovider#TermsExistsException";
+		name = "TermsExistsException";
+		$fault = "client";
+		constructor(opts) {
+			super({
+				name: "TermsExistsException",
+				$fault: "client",
+				...opts
+			});
+			Object.setPrototypeOf(this, TermsExistsException.prototype);
+		}
+	};
+	var TierChangeNotAllowedException = class TierChangeNotAllowedException extends CognitoIdentityProviderServiceException {
+		static shapeId = "com.amazonaws.cognitoidentityprovider#TierChangeNotAllowedException";
+		name = "TierChangeNotAllowedException";
+		$fault = "client";
+		constructor(opts) {
+			super({
+				name: "TierChangeNotAllowedException",
+				$fault: "client",
+				...opts
+			});
+			Object.setPrototypeOf(this, TierChangeNotAllowedException.prototype);
+		}
+	};
+	var UserPoolTaggingException = class UserPoolTaggingException extends CognitoIdentityProviderServiceException {
+		static shapeId = "com.amazonaws.cognitoidentityprovider#UserPoolTaggingException";
+		name = "UserPoolTaggingException";
+		$fault = "client";
+		constructor(opts) {
+			super({
+				name: "UserPoolTaggingException",
+				$fault: "client",
+				...opts
+			});
+			Object.setPrototypeOf(this, UserPoolTaggingException.prototype);
+		}
+	};
+	var InvalidOAuthFlowException = class InvalidOAuthFlowException extends CognitoIdentityProviderServiceException {
+		static shapeId = "com.amazonaws.cognitoidentityprovider#InvalidOAuthFlowException";
+		name = "InvalidOAuthFlowException";
+		$fault = "client";
+		constructor(opts) {
+			super({
+				name: "InvalidOAuthFlowException",
+				$fault: "client",
+				...opts
+			});
+			Object.setPrototypeOf(this, InvalidOAuthFlowException.prototype);
+		}
+	};
+	var ScopeDoesNotExistException = class ScopeDoesNotExistException extends CognitoIdentityProviderServiceException {
+		static shapeId = "com.amazonaws.cognitoidentityprovider#ScopeDoesNotExistException";
+		name = "ScopeDoesNotExistException";
+		$fault = "client";
+		constructor(opts) {
+			super({
+				name: "ScopeDoesNotExistException",
+				$fault: "client",
+				...opts
+			});
+			Object.setPrototypeOf(this, ScopeDoesNotExistException.prototype);
+		}
+	};
+	var UnsupportedIdentityProviderException = class UnsupportedIdentityProviderException extends CognitoIdentityProviderServiceException {
+		static shapeId = "com.amazonaws.cognitoidentityprovider#UnsupportedIdentityProviderException";
+		name = "UnsupportedIdentityProviderException";
+		$fault = "client";
+		constructor(opts) {
+			super({
+				name: "UnsupportedIdentityProviderException",
+				$fault: "client",
+				...opts
+			});
+			Object.setPrototypeOf(this, UnsupportedIdentityProviderException.prototype);
+		}
+	};
+	var RefreshTokenReuseException = class RefreshTokenReuseException extends CognitoIdentityProviderServiceException {
+		static shapeId = "com.amazonaws.cognitoidentityprovider#RefreshTokenReuseException";
+		name = "RefreshTokenReuseException";
+		$fault = "client";
+		constructor(opts) {
+			super({
+				name: "RefreshTokenReuseException",
+				$fault: "client",
+				...opts
+			});
+			Object.setPrototypeOf(this, RefreshTokenReuseException.prototype);
+		}
+	};
+	var UnauthorizedException = class UnauthorizedException extends CognitoIdentityProviderServiceException {
+		static shapeId = "com.amazonaws.cognitoidentityprovider#UnauthorizedException";
+		name = "UnauthorizedException";
+		$fault = "client";
+		constructor(opts) {
+			super({
+				name: "UnauthorizedException",
+				$fault: "client",
+				...opts
+			});
+			Object.setPrototypeOf(this, UnauthorizedException.prototype);
+		}
+	};
+	var UnsupportedTokenTypeException = class UnsupportedTokenTypeException extends CognitoIdentityProviderServiceException {
+		static shapeId = "com.amazonaws.cognitoidentityprovider#UnsupportedTokenTypeException";
+		name = "UnsupportedTokenTypeException";
+		$fault = "client";
+		constructor(opts) {
+			super({
+				name: "UnsupportedTokenTypeException",
+				$fault: "client",
+				...opts
+			});
+			Object.setPrototypeOf(this, UnsupportedTokenTypeException.prototype);
+		}
+	};
+	var WebAuthnConfigurationMissingException = class WebAuthnConfigurationMissingException extends CognitoIdentityProviderServiceException {
+		static shapeId = "com.amazonaws.cognitoidentityprovider#WebAuthnConfigurationMissingException";
+		name = "WebAuthnConfigurationMissingException";
+		$fault = "client";
+		constructor(opts) {
+			super({
+				name: "WebAuthnConfigurationMissingException",
+				$fault: "client",
+				...opts
+			});
+			Object.setPrototypeOf(this, WebAuthnConfigurationMissingException.prototype);
+		}
+	};
+	var CachedCIMDURLDoesNotExistException = class CachedCIMDURLDoesNotExistException extends CognitoIdentityProviderServiceException {
+		static shapeId = "com.amazonaws.cognitoidentityprovider#CachedCIMDURLDoesNotExistException";
+		name = "CachedCIMDURLDoesNotExistException";
+		$fault = "client";
+		constructor(opts) {
+			super({
+				name: "CachedCIMDURLDoesNotExistException",
+				$fault: "client",
+				...opts
+			});
+			Object.setPrototypeOf(this, CachedCIMDURLDoesNotExistException.prototype);
+		}
+	};
+	var ServiceQuotaExceededException = class ServiceQuotaExceededException extends CognitoIdentityProviderServiceException {
+		static shapeId = "com.amazonaws.cognitoidentityprovider#ServiceQuotaExceededException";
+		name = "ServiceQuotaExceededException";
+		$fault = "client";
+		constructor(opts) {
+			super({
+				name: "ServiceQuotaExceededException",
+				$fault: "client",
+				...opts
+			});
+			Object.setPrototypeOf(this, ServiceQuotaExceededException.prototype);
+		}
+	};
+	var EnableSoftwareTokenMFAException = class EnableSoftwareTokenMFAException extends CognitoIdentityProviderServiceException {
+		static shapeId = "com.amazonaws.cognitoidentityprovider#EnableSoftwareTokenMFAException";
+		name = "EnableSoftwareTokenMFAException";
+		$fault = "client";
+		constructor(opts) {
+			super({
+				name: "EnableSoftwareTokenMFAException",
+				$fault: "client",
+				...opts
+			});
+			Object.setPrototypeOf(this, EnableSoftwareTokenMFAException.prototype);
+		}
+	};
+	const _A = "Actions";
+	const _AA = "ApplicationArn";
+	const _AACUO = "AllowAdminCreateUserOnly";
+	const _AAUTG = "AdminAddUserToGroup";
+	const _AAUTGR = "AdminAddUserToGroupRequest";
+	const _AAl = "AliasAttributes";
+	const _AAu = "AuthenticatorAttachment";
+	const _AC = "AvailableChallenges";
+	const _ACA = "AddCustomAttributes";
+	const _ACAR = "AddCustomAttributesRequest";
+	const _ACARd = "AddCustomAttributesResponse";
+	const _ACSU = "AdminConfirmSignUp";
+	const _ACSUR = "AdminConfirmSignUpRequest";
+	const _ACSURd = "AdminConfirmSignUpResponse";
+	const _ACT = "AnalyticsConfigurationType";
+	const _ACTc = "AcrConfigurationType";
+	const _ACU = "AdminCreateUser";
+	const _ACUC = "AdminCreateUserConfig";
+	const _ACUCT = "AdminCreateUserConfigType";
+	const _ACUR = "AdminCreateUserRequest";
+	const _ACURd = "AdminCreateUserResponse";
+	const _ACc = "AcrConfiguration";
+	const _ACn = "AnalyticsConfiguration";
+	const _ADE = "AccessDeniedException";
+	const _ADPFU = "AdminDisableProviderForUser";
+	const _ADPFUR = "AdminDisableProviderForUserRequest";
+	const _ADPFURd = "AdminDisableProviderForUserResponse";
+	const _ADST = "AdminDeleteSoftwareToken";
+	const _ADSTR = "AdminDeleteSoftwareTokenRequest";
+	const _ADSTRd = "AdminDeleteSoftwareTokenResponse";
+	const _ADT = "AttributeDataType";
+	const _ADU = "AdminDeleteUser";
+	const _ADUA = "AdminDeleteUserAttributes";
+	const _ADUAR = "AdminDeleteUserAttributesRequest";
+	const _ADUARd = "AdminDeleteUserAttributesResponse";
+	const _ADUR = "AdminDeleteUserRequest";
+	const _ADURd = "AdminDisableUserRequest";
+	const _ADURdm = "AdminDisableUserResponse";
+	const _ADUd = "AdminDisableUser";
+	const _AE = "AuthEvents";
+	const _AEE = "AliasExistsException";
+	const _AEI = "AnalyticsEndpointId";
+	const _AET = "AuthEventType";
+	const _AETu = "AuthEventsType";
+	const _AEU = "AdminEnableUser";
+	const _AEUR = "AdminEnableUserRequest";
+	const _AEURd = "AdminEnableUserResponse";
+	const _AF = "AuthFlow";
+	const _AFAF = "AllowedFirstAuthFactors";
+	const _AFD = "AdminForgetDevice";
+	const _AFDR = "AdminForgetDeviceRequest";
+	const _AGD = "AdminGetDevice";
+	const _AGDR = "AdminGetDeviceRequest";
+	const _AGDRd = "AdminGetDeviceResponse";
+	const _AGT = "AuthenticatedGrantTypes";
+	const _AGU = "AdminGetUser";
+	const _AGUAF = "AdminGetUserAuthFactors";
+	const _AGUAFR = "AdminGetUserAuthFactorsRequest";
+	const _AGUAFRd = "AdminGetUserAuthFactorsResponse";
+	const _AGUR = "AdminGetUserRequest";
+	const _AGURd = "AdminGetUserResponse";
+	const _AI = "ApplicationId";
+	const _AIA = "AdminInitiateAuth";
+	const _AIAR = "AdminInitiateAuthRequest";
+	const _AIARd = "AdminInitiateAuthResponse";
+	const _ALCT = "AcrLevelConfigType";
+	const _ALD = "AdminListDevices";
+	const _ALDR = "AdminListDevicesRequest";
+	const _ALDRd = "AdminListDevicesResponse";
+	const _ALGFU = "AdminListGroupsForUser";
+	const _ALGFUR = "AdminListGroupsForUserRequest";
+	const _ALGFURd = "AdminListGroupsForUserResponse";
+	const _ALPFU = "AdminLinkProviderForUser";
+	const _ALPFUR = "AdminLinkProviderForUserRequest";
+	const _ALPFURd = "AdminLinkProviderForUserResponse";
+	const _ALT = "AssetListType";
+	const _ALTt = "AttributeListType";
+	const _ALUAE = "AdminListUserAuthEvents";
+	const _ALUAER = "AdminListUserAuthEventsRequest";
+	const _ALUAERd = "AdminListUserAuthEventsResponse";
+	const _ALUS = "AdminListUserSessions";
+	const _ALUSR = "AdminListUserSessionsRequest";
+	const _ALUSRd = "AdminListUserSessionsResponse";
+	const _AM = "AnalyticsMetadata";
+	const _AMT = "AnalyticsMetadataType";
+	const _AMc = "AcrMapping";
+	const _AMt = "AttributeMapping";
+	const _AN = "AttributeName";
+	const _AOAF = "AllowedOAuthFlows";
+	const _AOAFUPC = "AllowedOAuthFlowsUserPoolClient";
+	const _AOAS = "AllowedOAuthScopes";
+	const _AP = "AuthParameters";
+	const _APT = "AuthParametersType";
+	const _AR = "AuthenticationResult";
+	const _ARS = "AccountRecoverySetting";
+	const _ARST = "AccountRecoverySettingType";
+	const _ART = "AuthenticationResultType";
+	const _ARTAC = "AdminRespondToAuthChallenge";
+	const _ARTACR = "AdminRespondToAuthChallengeRequest";
+	const _ARTACRd = "AdminRespondToAuthChallengeResponse";
+	const _ARUFG = "AdminRemoveUserFromGroup";
+	const _ARUFGR = "AdminRemoveUserFromGroupRequest";
+	const _ARUP = "AdminResetUserPassword";
+	const _ARUPR = "AdminResetUserPasswordRequest";
+	const _ARUPRd = "AdminResetUserPasswordResponse";
+	const _ARUS = "AdminRevokeUserSession";
+	const _ARUSR = "AdminRevokeUserSessionRequest";
+	const _ARUSRd = "AdminRevokeUserSessionResponse";
+	const _ARVBU = "AttributesRequireVerificationBeforeUpdate";
+	const _AS = "AllowedScopes";
+	const _ASAF = "AdvancedSecurityAdditionalFlows";
+	const _ASAFT = "AdvancedSecurityAdditionalFlowsType";
+	const _ASM = "AdvancedSecurityMode";
+	const _AST = "AssociateSoftwareToken";
+	const _ASTR = "AssociateSoftwareTokenRequest";
+	const _ASTRs = "AssociateSoftwareTokenResponse";
+	const _ASUMFAP = "AdminSetUserMFAPreference";
+	const _ASUMFAPR = "AdminSetUserMFAPreferenceRequest";
+	const _ASUMFAPRd = "AdminSetUserMFAPreferenceResponse";
+	const _ASUP = "AdminSetUserPassword";
+	const _ASUPR = "AdminSetUserPasswordRequest";
+	const _ASUPRd = "AdminSetUserPasswordResponse";
+	const _ASUS = "AdminSetUserSettings";
+	const _ASUSR = "AdminSetUserSettingsRequest";
+	const _ASUSRd = "AdminSetUserSettingsResponse";
+	const _ASV = "AuthSessionValidity";
+	const _AT = "AssetType";
+	const _ATAT = "AccountTakeoverActionsType";
+	const _ATATc = "AccountTakeoverActionType";
+	const _ATG = "AttributesToGet";
+	const _ATPN = "ActorTokenProviderName";
+	const _ATRC = "AccountTakeoverRiskConfiguration";
+	const _ATRCT = "AccountTakeoverRiskConfigurationType";
+	const _ATT = "ActorTokenType";
+	const _ATV = "AccessTokenValidity";
+	const _ATc = "AccessToken";
+	const _ATct = "ActorToken";
+	const _ATt = "AttributeType";
+	const _ATu = "AuthenticatorTransports";
+	const _AUAEF = "AdminUpdateAuthEventFeedback";
+	const _AUAEFR = "AdminUpdateAuthEventFeedbackRequest";
+	const _AUAEFRd = "AdminUpdateAuthEventFeedbackResponse";
+	const _AUDS = "AdminUpdateDeviceStatus";
+	const _AUDSR = "AdminUpdateDeviceStatusRequest";
+	const _AUDSRd = "AdminUpdateDeviceStatusResponse";
+	const _AUGSO = "AdminUserGlobalSignOut";
+	const _AUGSOR = "AdminUserGlobalSignOutRequest";
+	const _AUGSORd = "AdminUserGlobalSignOutResponse";
+	const _AUPCS = "AddUserPoolClientSecret";
+	const _AUPCSR = "AddUserPoolClientSecretRequest";
+	const _AUPCSRd = "AddUserPoolClientSecretResponse";
+	const _AUUA = "AdminUpdateUserAttributes";
+	const _AUUAR = "AdminUpdateUserAttributesRequest";
+	const _AUUARd = "AdminUpdateUserAttributesResponse";
+	const _AV = "AcrValue";
+	const _AVA = "AutoVerifiedAttributes";
+	const _AVT = "AttributeValueType";
+	const _AWSAI = "AWSAccountId";
+	const _Ac = "Action";
+	const _Ar = "Arn";
+	const _As = "Assets";
+	const _At = "Attributes";
+	const _Au = "Audiences";
+	const _B = "Bytes";
+	const _BA = "BucketArn";
+	const _BE = "BlockEmail";
+	const _BIPRL = "BlockedIPRangeList";
+	const _C = "Category";
+	const _CA = "CustomAttributes";
+	const _CAC = "CreateAuthChallenge";
+	const _CALT = "CustomAttributesListType";
+	const _CAM = "CustomAuthMode";
+	const _CAR = "ClientAuthenticationResult";
+	const _CART = "ClientAuthenticationResultType";
+	const _CAa = "CallerArn";
+	const _CAe = "CertificateArn";
+	const _CAr = "CreatedAt";
+	const _CC = "ConfirmationCode";
+	const _CCAT = "CompromisedCredentialsActionsType";
+	const _CCD = "CompromisedCredentialsDetected";
+	const _CCIMDP = "CreateCIMDPolicy";
+	const _CCIMDPR = "CreateCIMDPolicyRequest";
+	const _CCIMDPRr = "CreateCIMDPolicyResponse";
+	const _CCIMDURLDNEE = "CachedCIMDURLDoesNotExistException";
+	const _CCO = "CredentialCreationOptions";
+	const _CCRC = "CompromisedCredentialsRiskConfiguration";
+	const _CCRCT = "CompromisedCredentialsRiskConfigurationType";
+	const _CCr = "CreateCount";
+	const _CD = "ContextData";
+	const _CDC = "CustomDomainConfig";
+	const _CDCT = "CustomDomainConfigType";
+	const _CDD = "CodeDeliveryDetails";
+	const _CDDL = "CodeDeliveryDetailsList";
+	const _CDDLT = "CodeDeliveryDetailsListType";
+	const _CDDT = "CodeDeliveryDetailsType";
+	const _CDFE = "CodeDeliveryFailureException";
+	const _CDR = "ConfirmDeviceRequest";
+	const _CDRo = "ConfirmDeviceResponse";
+	const _CDT = "ContextDataType";
+	const _CDa = "CacheDuration";
+	const _CDac = "CachedDate";
+	const _CDo = "CompletionDate";
+	const _CDon = "ConfirmDevice";
+	const _CDr = "CreationDate";
+	const _CDre = "CreateDate";
+	const _CDu = "CustomDomain";
+	const _CELVCT = "CustomEmailLambdaVersionConfigType";
+	const _CES = "CustomEmailSender";
+	const _CFD = "CloudFrontDomain";
+	const _CFDl = "CloudFrontDistribution";
+	const _CFP = "ConfirmForgotPassword";
+	const _CFPR = "ConfirmForgotPasswordRequest";
+	const _CFPRo = "ConfirmForgotPasswordResponse";
+	const _CG = "CreateGroup";
+	const _CGR = "CreateGroupRequest";
+	const _CGRr = "CreateGroupResponse";
+	const _CI = "ClientId";
+	const _CIMDP = "CIMDPolicy";
+	const _CIMDPI = "CIMDPolicyId";
+	const _CIMDPSLT = "CIMDPolicySummaryListType";
+	const _CIMDPST = "CIMDPolicySummaryType";
+	const _CIMDPT = "CIMDPolicyType";
+	const _CIMDPo = "CIMDPolicies";
+	const _CIP = "CreateIdentityProvider";
+	const _CIPR = "CreateIdentityProviderRequest";
+	const _CIPRr = "CreateIdentityProviderResponse";
+	const _CIT = "ClientIdType";
+	const _CIr = "CredentialId";
+	const _CM = "ClientMetadata";
+	const _CME = "CodeMismatchException";
+	const _CMEo = "ConcurrentModificationException";
+	const _CMLB = "CreateManagedLoginBranding";
+	const _CMLBR = "CreateManagedLoginBrandingRequest";
+	const _CMLBRr = "CreateManagedLoginBrandingResponse";
+	const _CMURL = "ClientMetadataURLs";
+	const _CMURLLT = "ClientMetadataURLListType";
+	const _CMURLT = "ClientMetadataURLType";
+	const _CMo = "ColorMode";
+	const _CMom = "CompletionMessage";
+	const _CMu = "CustomMessage";
+	const _CN = "ChallengeName";
+	const _CNl = "ClientName";
+	const _CP = "ChallengeParameters";
+	const _CPITR = "CancelPointInTimeRecovery";
+	const _CPITRR = "CancelPointInTimeRecoveryRequest";
+	const _CPITRRa = "CancelPointInTimeRecoveryResponse";
+	const _CPR = "ChangePasswordRequest";
+	const _CPRh = "ChangePasswordResponse";
+	const _CPh = "ChangePassword";
+	const _CR = "ChallengeResponses";
+	const _CRLT = "ChallengeResponseListType";
+	const _CROND = "ChallengeRequiredOnNewDevice";
+	const _CRS = "CreateResourceServer";
+	const _CRSR = "CreateResourceServerRequest";
+	const _CRSRr = "CreateResourceServerResponse";
+	const _CRT = "ChallengeResponseType";
+	const _CRTh = "ChallengeResponsesType";
+	const _CRh = "ChallengeResponse";
+	const _CS = "ClientSecret";
+	const _CSA = "ClientSecretArn";
+	const _CSCD = "ClientSecretCreateDate";
+	const _CSD = "ClientSecretDescriptor";
+	const _CSDLT = "ClientSecretDescriptorListType";
+	const _CSDT = "ClientSecretDescriptorType";
+	const _CSI = "ClientSecretId";
+	const _CSMSLVCT = "CustomSMSLambdaVersionConfigType";
+	const _CSMSS = "CustomSMSSender";
+	const _CSN = "ConfigurationSetName";
+	const _CSS = "CSS";
+	const _CSSOSCT = "ClientSSOSessionConfigType";
+	const _CSSV = "CSSVersion";
+	const _CST = "ClientSecretType";
+	const _CSU = "ConfirmSignUp";
+	const _CSUR = "ConfirmSignUpRequest";
+	const _CSURo = "ConfirmSignUpResponse";
+	const _CSV = "ClientSecretValue";
+	const _CSVH = "CSVHeader";
+	const _CSa = "CaseSensitive";
+	const _CSl = "ClientSecrets";
+	const _CSo = "ConfigurationSet";
+	const _CT = "ClientType";
+	const _CTR = "CreateTermsRequest";
+	const _CTRr = "CreateTermsResponse";
+	const _CTr = "CreateTerms";
+	const _CUAF = "ConfiguredUserAuthFactors";
+	const _CUIJ = "CreateUserImportJob";
+	const _CUIJR = "CreateUserImportJobRequest";
+	const _CUIJRr = "CreateUserImportJobResponse";
+	const _CUP = "CreateUserPool";
+	const _CUPC = "CreateUserPoolClient";
+	const _CUPCR = "CreateUserPoolClientRequest";
+	const _CUPCRr = "CreateUserPoolClientResponse";
+	const _CUPD = "CreateUserPoolDomain";
+	const _CUPDR = "CreateUserPoolDomainRequest";
+	const _CUPDRr = "CreateUserPoolDomainResponse";
+	const _CUPR = "CreateUserPoolRequest";
+	const _CUPRR = "CreateUserPoolReplicaRequest";
+	const _CUPRRr = "CreateUserPoolReplicaResponse";
+	const _CUPRr = "CreateUserPoolResponse";
+	const _CUPRre = "CreateUserPoolReplica";
+	const _CURL = "CallbackURLs";
+	const _CWAR = "CompleteWebAuthnRegistration";
+	const _CWARR = "CompleteWebAuthnRegistrationRequest";
+	const _CWARRo = "CompleteWebAuthnRegistrationResponse";
+	const _CWLC = "CloudWatchLogsConfiguration";
+	const _CWLCT = "CloudWatchLogsConfigurationType";
+	const _CWLRA = "CloudWatchLogsRoleArn";
+	const _Ce = "Certificate";
+	const _Ci = "City";
+	const _Co = "Country";
+	const _Cod = "Code";
+	const _Cr = "Credential";
+	const _Cre = "Credentials";
+	const _D = "Device";
+	const _DA = "DeviceAttributes";
+	const _DAC = "DefineAuthChallenge";
+	const _DC = "DeviceConfiguration";
+	const _DCD = "DeviceCreateDate";
+	const _DCIMDP = "DeleteCIMDPolicy";
+	const _DCIMDPR = "DeleteCIMDPolicyRequest";
+	const _DCIMDPRe = "DeleteCIMDPolicyResponse";
+	const _DCIMDPRes = "DescribeCIMDPolicyRequest";
+	const _DCIMDPResc = "DescribeCIMDPolicyResponse";
+	const _DCIMDPe = "DescribeCIMDPolicy";
+	const _DCT = "DcrConfigurationType";
+	const _DCTe = "DeviceConfigurationType";
+	const _DCc = "DcrConfiguration";
+	const _DCe = "DeleteCount";
+	const _DD = "DomainDescription";
+	const _DDM = "DesiredDeliveryMediums";
+	const _DDT = "DomainDescriptionType";
+	const _DEO = "DefaultEmailOption";
+	const _DG = "DeleteGroup";
+	const _DGK = "DeviceGroupKey";
+	const _DGR = "DeleteGroupRequest";
+	const _DIP = "DeleteIdentityProvider";
+	const _DIPR = "DeleteIdentityProviderRequest";
+	const _DIPRe = "DescribeIdentityProviderRequest";
+	const _DIPRes = "DescribeIdentityProviderResponse";
+	const _DIPe = "DescribeIdentityProvider";
+	const _DK = "DeviceKey";
+	const _DKEE = "DeviceKeyExistsException";
+	const _DLAD = "DeviceLastAuthenticatedDate";
+	const _DLMD = "DeviceLastModifiedDate";
+	const _DLT = "DeviceListType";
+	const _DM = "DeliveryMedium";
+	const _DMLB = "DeleteManagedLoginBranding";
+	const _DMLBBC = "DescribeManagedLoginBrandingByClient";
+	const _DMLBBCR = "DescribeManagedLoginBrandingByClientRequest";
+	const _DMLBBCRe = "DescribeManagedLoginBrandingByClientResponse";
+	const _DMLBR = "DeleteManagedLoginBrandingRequest";
+	const _DMLBRe = "DescribeManagedLoginBrandingRequest";
+	const _DMLBRes = "DescribeManagedLoginBrandingResponse";
+	const _DMLBe = "DescribeManagedLoginBranding";
+	const _DN = "DeviceName";
+	const _DOA = "DeveloperOnlyAttribute";
+	const _DOROUP = "DeviceOnlyRememberedOnUserPrompt";
+	const _DP = "DeletionProtection";
+	const _DPE = "DuplicateProviderException";
+	const _DPITR = "DescribePointInTimeRecovery";
+	const _DPITRR = "DescribePointInTimeRecoveryRequest";
+	const _DPITRRe = "DescribePointInTimeRecoveryResponse";
+	const _DRC = "DescribeRiskConfiguration";
+	const _DRCR = "DescribeRiskConfigurationRequest";
+	const _DRCRe = "DescribeRiskConfigurationResponse";
+	const _DRS = "DeviceRememberedStatus";
+	const _DRSR = "DeleteResourceServerRequest";
+	const _DRSRe = "DescribeResourceServerRequest";
+	const _DRSRes = "DescribeResourceServerResponse";
+	const _DRSe = "DeleteResourceServer";
+	const _DRSes = "DescribeResourceServer";
+	const _DRURI = "DefaultRedirectURI";
+	const _DSVC = "DeviceSecretVerifierConfig";
+	const _DSVCT = "DeviceSecretVerifierConfigType";
+	const _DT = "DeviceType";
+	const _DTBC = "DescribeTermsByClient";
+	const _DTBCR = "DescribeTermsByClientRequest";
+	const _DTBCRe = "DescribeTermsByClientResponse";
+	const _DTR = "DeleteTermsRequest";
+	const _DTRe = "DescribeTermsRequest";
+	const _DTRes = "DescribeTermsResponse";
+	const _DTe = "DeleteTerms";
+	const _DTes = "DescribeTerms";
+	const _DU = "DestinationUser";
+	const _DUA = "DeleteUserAttributes";
+	const _DUAR = "DeleteUserAttributesRequest";
+	const _DUARe = "DeleteUserAttributesResponse";
+	const _DUIJ = "DescribeUserImportJob";
+	const _DUIJR = "DescribeUserImportJobRequest";
+	const _DUIJRe = "DescribeUserImportJobResponse";
+	const _DUP = "DeleteUserPool";
+	const _DUPC = "DeleteUserPoolClient";
+	const _DUPCR = "DeleteUserPoolClientRequest";
+	const _DUPCRe = "DescribeUserPoolClientRequest";
+	const _DUPCRes = "DescribeUserPoolClientResponse";
+	const _DUPCS = "DeleteUserPoolClientSecret";
+	const _DUPCSR = "DeleteUserPoolClientSecretRequest";
+	const _DUPCSRe = "DeleteUserPoolClientSecretResponse";
+	const _DUPCe = "DescribeUserPoolClient";
+	const _DUPD = "DeleteUserPoolDomain";
+	const _DUPDR = "DeleteUserPoolDomainRequest";
+	const _DUPDRe = "DeleteUserPoolDomainResponse";
+	const _DUPDRes = "DescribeUserPoolDomainRequest";
+	const _DUPDResc = "DescribeUserPoolDomainResponse";
+	const _DUPDe = "DescribeUserPoolDomain";
+	const _DUPR = "DeleteUserPoolRequest";
+	const _DUPRR = "DeleteUserPoolReplicaRequest";
+	const _DUPRRe = "DeleteUserPoolReplicaResponse";
+	const _DUPRe = "DescribeUserPoolRequest";
+	const _DUPRel = "DeleteUserPoolReplica";
+	const _DUPRes = "DescribeUserPoolResponse";
+	const _DUPe = "DescribeUserPool";
+	const _DUR = "DeleteUserRequest";
+	const _DUe = "DeleteUser";
+	const _DWAC = "DeleteWebAuthnCredential";
+	const _DWACR = "DeleteWebAuthnCredentialRequest";
+	const _DWACRe = "DeleteWebAuthnCredentialResponse";
+	const _De = "Devices";
+	const _Des = "Destination";
+	const _Desc = "Description";
+	const _Do = "Domain";
+	const _E = "Enabled";
+	const _EA = "EventAction";
+	const _EAF = "ExplicitAuthFlows";
+	const _EC = "EmailConfiguration";
+	const _ECD = "EventContextData";
+	const _ECDT = "EventContextDataType";
+	const _ECE = "ExpiredCodeException";
+	const _ECF = "EmailConfigurationFailure";
+	const _ECT = "EmailConfigurationType";
+	const _ED = "ExpirationDate";
+	const _EDn = "EncodedData";
+	const _EF = "EventFeedback";
+	const _EFT = "EventFeedbackType";
+	const _EFv = "EventFilter";
+	const _EI = "EventId";
+	const _EIx = "ExternalId";
+	const _EIxp = "ExpiresIn";
+	const _EM = "EmailMessage";
+	const _EMBL = "EmailMessageByLink";
+	const _EMC = "EmailMfaConfiguration";
+	const _EMCT = "EmailMfaConfigType";
+	const _EMS = "EmailMfaSettings";
+	const _EMST = "EmailMfaSettingsType";
+	const _ENOU = "EstimatedNumberOfUsers";
+	const _EPAUCD = "EnablePropagateAdditionalUserContextData";
+	const _ER = "EventResponse";
+	const _ERT = "EventRiskType";
+	const _ERv = "EventRisk";
+	const _ES = "EnableStatus";
+	const _ESA = "EmailSendingAccount";
+	const _ESBL = "EmailSubjectByLink";
+	const _ESCT = "EumsSmsConfigurationType";
+	const _ESTMFAE = "EnableSoftwareTokenMFAException";
+	const _ESm = "EmailSubject";
+	const _ESu = "EumsSms";
+	const _ESv = "EventSource";
+	const _ET = "EventType";
+	const _ETR = "EnableTokenRevocation";
+	const _EVM = "EmailVerificationMessage";
+	const _EVS = "EmailVerificationSubject";
+	const _En = "Enforcement";
+	const _Ent = "Entity";
+	const _Ex = "Extension";
+	const _F = "From";
+	const _FAC = "ForceAliasCreation";
+	const _FC = "FirehoseConfiguration";
+	const _FCN = "FriendlyCredentialName";
+	const _FCT = "FirehoseConfigurationType";
+	const _FCa = "FactorConfiguration";
+	const _FD = "FeedbackDate";
+	const _FDN = "FriendlyDeviceName";
+	const _FDR = "ForgetDeviceRequest";
+	const _FDo = "ForgetDevice";
+	const _FE = "ForbiddenException";
+	const _FLV = "FreeLimitValue";
+	const _FP = "ForgotPassword";
+	const _FPR = "ForgotPasswordRequest";
+	const _FPRo = "ForgotPasswordResponse";
+	const _FT = "FailoverType";
+	const _FTe = "FeedbackToken";
+	const _FU = "FailedUsers";
+	const _FUITE = "FeatureUnavailableInTierException";
+	const _FV = "FeedbackValue";
+	const _Fa = "Failover";
+	const _Fe = "Feature";
+	const _Fi = "Filter";
+	const _G = "Groups";
+	const _GCSVH = "GetCSVHeader";
+	const _GCSVHR = "GetCSVHeaderRequest";
+	const _GCSVHRe = "GetCSVHeaderResponse";
+	const _GCT = "GetClientToken";
+	const _GCTR = "GetClientTokenRequest";
+	const _GCTRe = "GetClientTokenResponse";
+	const _GD = "GetDevice";
+	const _GDR = "GetDeviceRequest";
+	const _GDRe = "GetDeviceResponse";
+	const _GDT = "GetDerivedToken";
+	const _GDTR = "GetDerivedTokenRequest";
+	const _GDTRe = "GetDerivedTokenResponse";
+	const _GDTTMT = "GetDerivedTokenTokenModelType";
+	const _GEE = "GroupExistsException";
+	const _GG = "GetGroup";
+	const _GGR = "GetGroupRequest";
+	const _GGRe = "GetGroupResponse";
+	const _GIPBI = "GetIdentityProviderByIdentifier";
+	const _GIPBIR = "GetIdentityProviderByIdentifierRequest";
+	const _GIPBIRe = "GetIdentityProviderByIdentifierResponse";
+	const _GLDC = "GetLogDeliveryConfiguration";
+	const _GLDCR = "GetLogDeliveryConfigurationRequest";
+	const _GLDCRe = "GetLogDeliveryConfigurationResponse";
+	const _GLT = "GroupListType";
+	const _GN = "GroupName";
+	const _GPL = "GetProvisionedLimit";
+	const _GPLR = "GetProvisionedLimitRequest";
+	const _GPLRe = "GetProvisionedLimitResponse";
+	const _GS = "GenerateSecret";
+	const _GSC = "GetSigningCertificate";
+	const _GSCR = "GetSigningCertificateRequest";
+	const _GSCRe = "GetSigningCertificateResponse";
+	const _GSO = "GlobalSignOut";
+	const _GSOR = "GlobalSignOutRequest";
+	const _GSORl = "GlobalSignOutResponse";
+	const _GT = "GroupType";
+	const _GTFRT = "GetTokensFromRefreshToken";
+	const _GTFRTR = "GetTokensFromRefreshTokenRequest";
+	const _GTFRTRe = "GetTokensFromRefreshTokenResponse";
+	const _GU = "GetUser";
+	const _GUAF = "GetUserAuthFactors";
+	const _GUAFR = "GetUserAuthFactorsRequest";
+	const _GUAFRe = "GetUserAuthFactorsResponse";
+	const _GUAVC = "GetUserAttributeVerificationCode";
+	const _GUAVCR = "GetUserAttributeVerificationCodeRequest";
+	const _GUAVCRe = "GetUserAttributeVerificationCodeResponse";
+	const _GUIC = "GetUICustomization";
+	const _GUICR = "GetUICustomizationRequest";
+	const _GUICRe = "GetUICustomizationResponse";
+	const _GUPCSC = "GetUserPoolClientSessionConfiguration";
+	const _GUPCSCR = "GetUserPoolClientSessionConfigurationRequest";
+	const _GUPCSCRe = "GetUserPoolClientSessionConfigurationResponse";
+	const _GUPMC = "GetUserPoolMfaConfig";
+	const _GUPMCR = "GetUserPoolMfaConfigRequest";
+	const _GUPMCRe = "GetUserPoolMfaConfigResponse";
+	const _GUPSC = "GetUserPoolSessionConfiguration";
+	const _GUPSCR = "GetUserPoolSessionConfigurationRequest";
+	const _GUPSCRe = "GetUserPoolSessionConfigurationResponse";
+	const _GUR = "GetUserRequest";
+	const _GURe = "GetUserResponse";
+	const _Gr = "Group";
+	const _HA = "HighAction";
+	const _HB = "HtmlBody";
+	const _HH = "HttpHeaders";
+	const _HHL = "HttpHeaderList";
+	const _HHt = "HttpHeader";
+	const _I = "Identifier";
+	const _IA = "IpAddress";
+	const _IAR = "InitiateAuthRequest";
+	const _IARn = "InitiateAuthResponse";
+	const _IAn = "InitiateAuth";
+	const _IC = "IssuerConfiguration";
+	const _ICS = "IsCurrentSession";
+	const _ICT = "IssuerConfigurationType";
+	const _IEE = "InternalErrorException";
+	const _IEI = "InEntityId";
+	const _IERAPE = "InvalidEmailRoleAccessPolicyException";
+	const _IF = "InboundFederation";
+	const _IFLT = "InboundFederationLambdaType";
+	const _IFm = "ImageFile";
+	const _II = "IdpIdentifiers";
+	const _IId = "IdpIdentifier";
+	const _ILRE = "InvalidLambdaResponseException";
+	const _IMT = "InviteMessageTemplate";
+	const _IOAFE = "InvalidOAuthFlowException";
+	const _IP = "IdentityProvider";
+	const _IPE = "InvalidParameterException";
+	const _IPEn = "InvalidPasswordException";
+	const _IPITR = "InitiatePointInTimeRecovery";
+	const _IPITRR = "InitiatePointInTimeRecoveryRequest";
+	const _IPITRRn = "InitiatePointInTimeRecoveryResponse";
+	const _IPT = "IdentityProviderType";
+	const _ISE = "InternalServerException";
+	const _ISRAPE = "InvalidSmsRoleAccessPolicyException";
+	const _ISRTRE = "InvalidSmsRoleTrustRelationshipException";
+	const _IT = "IdToken";
+	const _ITI = "InTemplateId";
+	const _ITT = "IssuedTokenType";
+	const _ITV = "IdTokenValidity";
+	const _ITs = "IssuedToken";
+	const _IU = "ImageUrl";
+	const _IUPCE = "InvalidUserPoolConfigurationException";
+	const _IUm = "ImportedUsers";
+	const _Id = "Id";
+	const _JI = "JobId";
+	const _JN = "JobName";
+	const _KC = "KeyConfiguration";
+	const _KCT = "KeyConfigurationType";
+	const _KKA = "KmsKeyArn";
+	const _KMSKID = "KMSKeyID";
+	const _KT = "KeyType";
+	const _L = "Limit";
+	const _LA = "LowAction";
+	const _LAD = "LastActiveDate";
+	const _LAa = "LambdaArn";
+	const _LC = "LambdaConfig";
+	const _LCIMDP = "ListCIMDPolicies";
+	const _LCIMDPR = "ListCIMDPoliciesRequest";
+	const _LCIMDPRi = "ListCIMDPoliciesResponse";
+	const _LCLT = "LogConfigurationListType";
+	const _LCMURL = "ListClientMetadataURLs";
+	const _LCMURLR = "ListClientMetadataURLsRequest";
+	const _LCMURLRi = "ListClientMetadataURLsResponse";
+	const _LCT = "LambdaConfigType";
+	const _LCTo = "LogConfigurationType";
+	const _LCi = "LimitClass";
+	const _LCo = "LogConfigurations";
+	const _LD = "LimitDefinition";
+	const _LDC = "LogDeliveryConfiguration";
+	const _LDCT = "LogDeliveryConfigurationType";
+	const _LDR = "ListDevicesRequest";
+	const _LDRi = "ListDevicesResponse";
+	const _LDT = "LimitDefinitionType";
+	const _LDi = "ListDevices";
+	const _LEE = "LimitExceededException";
+	const _LG = "ListGroups";
+	const _LGA = "LogGroupArn";
+	const _LGR = "ListGroupsRequest";
+	const _LGRi = "ListGroupsResponse";
+	const _LIP = "ListIdentityProviders";
+	const _LIPA = "LastIPAddress";
+	const _LIPR = "ListIdentityProvidersRequest";
+	const _LIPRi = "ListIdentityProvidersResponse";
+	const _LL = "LogLevel";
+	const _LLa = "LastLocation";
+	const _LMD = "LastModifiedDate";
+	const _LPITR = "ListPointInTimeRecoveries";
+	const _LPITRR = "ListPointInTimeRecoveriesRequest";
+	const _LPITRRi = "ListPointInTimeRecoveriesResponse";
+	const _LRS = "ListResourceServers";
+	const _LRSR = "ListResourceServersRequest";
+	const _LRSRi = "ListResourceServersResponse";
+	const _LT = "LimitType";
+	const _LTFR = "ListTagsForResource";
+	const _LTFRR = "ListTagsForResourceRequest";
+	const _LTFRRi = "ListTagsForResourceResponse";
+	const _LTR = "ListTermsRequest";
+	const _LTRi = "ListTermsResponse";
+	const _LTi = "ListTerms";
+	const _LU = "ListUsers";
+	const _LUIG = "ListUsersInGroup";
+	const _LUIGR = "ListUsersInGroupRequest";
+	const _LUIGRi = "ListUsersInGroupResponse";
+	const _LUIJ = "ListUserImportJobs";
+	const _LUIJR = "ListUserImportJobsRequest";
+	const _LUIJRi = "ListUserImportJobsResponse";
+	const _LUP = "ListUserPools";
+	const _LUPC = "ListUserPoolClients";
+	const _LUPCR = "ListUserPoolClientsRequest";
+	const _LUPCRi = "ListUserPoolClientsResponse";
+	const _LUPCS = "ListUserPoolClientSecrets";
+	const _LUPCSR = "ListUserPoolClientSecretsRequest";
+	const _LUPCSRi = "ListUserPoolClientSecretsResponse";
+	const _LUPR = "ListUserPoolsRequest";
+	const _LUPRR = "ListUserPoolReplicasRequest";
+	const _LUPRRi = "ListUserPoolReplicasResponse";
+	const _LUPRi = "ListUserPoolsResponse";
+	const _LUPRis = "ListUserPoolReplicas";
+	const _LUR = "ListUsersRequest";
+	const _LURL = "LogoutURLs";
+	const _LURi = "ListUsersResponse";
+	const _LUS = "ListUserSessions";
+	const _LUSR = "ListUserSessionsRequest";
+	const _LUSRi = "ListUserSessionsResponse";
+	const _LV = "LambdaVersion";
+	const _LWAC = "ListWebAuthnCredentials";
+	const _LWACR = "ListWebAuthnCredentialsRequest";
+	const _LWACRi = "ListWebAuthnCredentialsResponse";
+	const _Li = "Links";
+	const _M = "Message";
+	const _MA = "MediumAction";
+	const _MAe = "MessageAction";
+	const _MB = "ManagedBy";
+	const _MC = "MfaConfiguration";
+	const _ME = "MfaEmail";
+	const _MFAMNFE = "MFAMethodNotFoundException";
+	const _MFAO = "MFAOptions";
+	const _MFAOLT = "MFAOptionListType";
+	const _MFAOT = "MFAOptionType";
+	const _ML = "MinimumLength";
+	const _MLB = "ManagedLoginBranding";
+	const _MLBEE = "ManagedLoginBrandingExistsException";
+	const _MLBI = "ManagedLoginBrandingId";
+	const _MLBT = "ManagedLoginBrandingType";
+	const _MLV = "ManagedLoginVersion";
+	const _MLa = "MaxLength";
+	const _MLi = "MinLength";
+	const _MPU = "MaxPerUser";
+	const _MR = "MaxResults";
+	const _MTT = "MessageTemplateType";
+	const _MV = "MinValue";
+	const _MVM = "MaxValidityMinutes";
+	const _MVa = "MaxValue";
+	const _Mu = "Mutable";
+	const _N = "Notify";
+	const _NAC = "NumberAttributeConstraints";
+	const _NACT = "NumberAttributeConstraintsType";
+	const _NAE = "NotAuthorizedException";
+	const _NAEo = "NoActionEmail";
+	const _NC = "NotifyConfiguration";
+	const _NCT = "NotifyConfigurationType";
+	const _NDM = "NewDeviceMetadata";
+	const _NDMT = "NewDeviceMetadataType";
+	const _NET = "NotifyEmailType";
+	const _NT = "NextToken";
+	const _Na = "Name";
+	const _ODE = "OpenDcrEnabled";
+	const _ODGT = "OpenDcrGrantTypes";
+	const _OI = "OriginationIdentity";
+	const _ONEE = "OperationNotEnabledException";
+	const _OSI = "OriginSessionId";
+	const _P = "Password";
+	const _PA = "PreAuthentication";
+	const _PAN = "ProviderAttributeName";
+	const _PAV = "ProviderAttributeValue";
+	const _PAo = "PostAuthentication";
+	const _PC = "PostConfirmation";
+	const _PD = "ProviderDetails";
+	const _PDr = "ProviderDescription";
+	const _PHA = "PasswordHashingAlgorithm";
+	const _PHPVE = "PasswordHistoryPolicyViolationException";
+	const _PHS = "PasswordHistorySize";
+	const _PLT = "ProvidersListType";
+	const _PLV = "ProvisionedLimitValue";
+	const _PM = "PreferredMfa";
+	const _PMS = "PreferredMfaSetting";
+	const _PN = "PolicyName";
+	const _PNME = "PreconditionNotMetException";
+	const _PNo = "PoolName";
+	const _PNr = "ProviderName";
+	const _PP = "ProposedPassword";
+	const _PPT = "PasswordPolicyType";
+	const _PPa = "PasswordPolicy";
+	const _PPr = "PreviousPassword";
+	const _PRHCI = "PrimaryRoute53HealthCheckId";
+	const _PRRE = "PasswordResetRequiredException";
+	const _PSIAWSSM = "PublishSecretsInAWSSecretsManager";
+	const _PSU = "PreSignUp";
+	const _PSUr = "PreSignedUrl";
+	const _PT = "PasswordType";
+	const _PTG = "PreTokenGeneration";
+	const _PTGC = "PreTokenGenerationConfig";
+	const _PTGVCT = "PreTokenGenerationVersionConfigType";
+	const _PTa = "PaginationToken";
+	const _PTr = "ProviderType";
+	const _PUEE = "PreventUserExistenceErrors";
+	const _PUIT = "ProviderUserIdentifierType";
+	const _PV = "PasswordVerifier";
+	const _Pe = "Permanent";
+	const _Po = "Policies";
+	const _Pr = "Precedence";
+	const _Pri = "Priority";
+	const _Pro = "Provider";
+	const _Prov = "Providers";
+	const _R = "Restoration";
+	const _RA = "RoleArn";
+	const _RAS = "RevokeAssociatedSessions";
+	const _RAe = "ReadAttributes";
+	const _RAes = "ResourceArn";
+	const _RC = "RiskConfiguration";
+	const _RCC = "ResendConfirmationCode";
+	const _RCCR = "ResendConfirmationCodeRequest";
+	const _RCCRe = "ResendConfirmationCodeResponse";
+	const _RCT = "RiskConfigurationType";
+	const _RD = "RiskDecision";
+	const _RDT = "RestorationDescriptionType";
+	const _REC = "RiskExceptionConfiguration";
+	const _RECT = "RiskExceptionConfigurationType";
+	const _RGPS = "RetryGracePeriodSeconds";
+	const _RI = "ResourceId";
+	const _RIe = "RestoreId";
+	const _RL = "RiskLevel";
+	const _RLT = "RestorationListType";
+	const _RLV = "RequestedLimitValue";
+	const _RLe = "RequireLowercase";
+	const _RM = "RecoveryMechanisms";
+	const _RMR = "ReturnMergedResources";
+	const _RMT = "RecoveryMechanismsType";
+	const _RN = "RegionName";
+	const _RNFE = "ResourceNotFoundException";
+	const _RNe = "RequireNumbers";
+	const _ROT = "RecoveryOptionType";
+	const _RP = "RestorePreview";
+	const _RPI = "RelyingPartyId";
+	const _RPLT = "RestorePreviewListType";
+	const _RPT = "RestorePreviewType";
+	const _RR = "ReplicaRegions";
+	const _RS = "ResourceServer";
+	const _RSLT = "ResourceServersListType";
+	const _RSSLT = "ResourceServerScopeListType";
+	const _RSST = "ResourceServerScopeType";
+	const _RST = "ResourceServerType";
+	const _RSe = "ResourceServers";
+	const _RSeq = "RequireSymbols";
+	const _RSes = "RestoreStatus";
+	const _RT = "RefreshToken";
+	const _RTAC = "RespondToAuthChallenge";
+	const _RTACR = "RespondToAuthChallengeRequest";
+	const _RTACRe = "RespondToAuthChallengeResponse";
+	const _RTEA = "ReplyToEmailAddress";
+	const _RTR = "RefreshTokenRotation";
+	const _RTRE = "RefreshTokenReuseException";
+	const _RTRT = "RefreshTokenRotationType";
+	const _RTRe = "RevokeTokenRequest";
+	const _RTRev = "RevokeTokenResponse";
+	const _RTT = "RequestedTokenType";
+	const _RTV = "RefreshTokenValidity";
+	const _RTe = "RestoreTimestamp";
+	const _RTep = "ReplyTo";
+	const _RTes = "RestorationType";
+	const _RTev = "RevokeToken";
+	const _RTo = "RoutingType";
+	const _RU = "RequireUppercase";
+	const _RUS = "RevokeUserSession";
+	const _RUSR = "RevokeUserSessionRequest";
+	const _RUSRe = "RevokeUserSessionResponse";
+	const _Re = "Region";
+	const _Req = "Required";
+	const _Res = "Resources";
+	const _Rest = "Restorations";
+	const _Ro = "Routing";
+	const _Rol = "Role";
+	const _S = "Session";
+	const _SA = "SourceArn";
+	const _SAC = "StringAttributeConstraints";
+	const _SACT = "StringAttributeConstraintsType";
+	const _SALT = "SchemaAttributesListType";
+	const _SAM = "SmsAuthenticationMessage";
+	const _SAT = "SchemaAttributeType";
+	const _SAc = "SchemaAttributes";
+	const _SAt = "StreamArn";
+	const _SB = "S3Bucket";
+	const _SC = "SecretCode";
+	const _SCA = "SnsCallerArn";
+	const _SCF = "SmsConfigurationFailure";
+	const _SCT = "SecretCodeType";
+	const _SCTm = "SmsConfigurationType";
+	const _SCTo = "S3ConfigurationType";
+	const _SCm = "SmsConfiguration";
+	const _SCo = "S3Configuration";
+	const _SD = "ScopeDescription";
+	const _SDNEE = "ScopeDoesNotExistException";
+	const _SDT = "SessionDescriptionType";
+	const _SDt = "StartDate";
+	const _SH = "SecretHash";
+	const _SHT = "SecretHashType";
+	const _SI = "SessionId";
+	const _SIAT = "SessionIpAddressType";
+	const _SIP = "SupportedIdentityProviders";
+	const _SIPRL = "SkippedIPRangeList";
+	const _SIPT = "SignInPolicyType";
+	const _SIPi = "SignInPolicy";
+	const _SLDC = "SetLogDeliveryConfiguration";
+	const _SLDCR = "SetLogDeliveryConfigurationRequest";
+	const _SLDCRe = "SetLogDeliveryConfigurationResponse";
+	const _SLT = "SessionLocationType";
+	const _SLTe = "SessionsListType";
+	const _SM = "SmsMessage";
+	const _SMC = "SmsMfaConfiguration";
+	const _SMCT = "SmsMfaConfigType";
+	const _SMSM = "SMSMessage";
+	const _SMSMS = "SMSMfaSettings";
+	const _SMSMST = "SMSMfaSettingsType";
+	const _SN = "ServerName";
+	const _SNc = "ScopeName";
+	const _SP = "ServerPath";
+	const _SPITR = "StartPointInTimeRecovery";
+	const _SPITRR = "StartPointInTimeRecoveryRequest";
+	const _SPITRRt = "StartPointInTimeRecoveryResponse";
+	const _SPe = "SecurityPolicy";
+	const _SQEE = "ServiceQuotaExceededException";
+	const _SR = "SecondaryRegion";
+	const _SRC = "SetRiskConfiguration";
+	const _SRCR = "SetRiskConfigurationRequest";
+	const _SRCRe = "SetRiskConfigurationResponse";
+	const _SRn = "SnsRegion";
+	const _SSOS = "SSOSession";
+	const _ST = "SessionType";
+	const _STMC = "SoftwareTokenMfaConfiguration";
+	const _STMCT = "SoftwareTokenMfaConfigType";
+	const _STMFANFE = "SoftwareTokenMFANotFoundException";
+	const _STMFAUCT = "SoftwareTokenMFAUserCodeType";
+	const _STMS = "SoftwareTokenMfaSettings";
+	const _STMST = "SoftwareTokenMfaSettingsType";
+	const _STPN = "SubjectTokenProviderName";
+	const _STT = "SubjectTokenType";
+	const _STu = "SubjectToken";
+	const _SU = "SourceUser";
+	const _SUIC = "SetUICustomization";
+	const _SUICR = "SetUICustomizationRequest";
+	const _SUICRe = "SetUICustomizationResponse";
+	const _SUIJ = "StartUserImportJob";
+	const _SUIJR = "StartUserImportJobRequest";
+	const _SUIJRt = "StartUserImportJobResponse";
+	const _SUIJRto = "StopUserImportJobRequest";
+	const _SUIJRtop = "StopUserImportJobResponse";
+	const _SUIJt = "StopUserImportJob";
+	const _SUMFAP = "SetUserMFAPreference";
+	const _SUMFAPR = "SetUserMFAPreferenceRequest";
+	const _SUMFAPRe = "SetUserMFAPreferenceResponse";
+	const _SUPCSC = "SetUserPoolClientSessionConfiguration";
+	const _SUPCSCR = "SetUserPoolClientSessionConfigurationRequest";
+	const _SUPCSCRe = "SetUserPoolClientSessionConfigurationResponse";
+	const _SUPMC = "SetUserPoolMfaConfig";
+	const _SUPMCR = "SetUserPoolMfaConfigRequest";
+	const _SUPMCRe = "SetUserPoolMfaConfigResponse";
+	const _SUPSC = "SetUserPoolSessionConfiguration";
+	const _SUPSCR = "SetUserPoolSessionConfigurationRequest";
+	const _SUPSCRe = "SetUserPoolSessionConfigurationResponse";
+	const _SUR = "SignUpRequest";
+	const _SURi = "SignUpResponse";
+	const _SUS = "SetUserSettings";
+	const _SUSR = "SetUserSettingsRequest";
+	const _SUSRe = "SetUserSettingsResponse";
+	const _SUi = "SignUp";
+	const _SUk = "SkippedUsers";
+	const _SVM = "SmsVerificationMessage";
+	const _SWAR = "StartWebAuthnRegistration";
+	const _SWARR = "StartWebAuthnRegistrationRequest";
+	const _SWARRt = "StartWebAuthnRegistrationResponse";
+	const _Sa = "Salt";
+	const _Sc = "Scopes";
+	const _Sch = "Schema";
+	const _Se = "Sessions";
+	const _Sec = "Secret";
+	const _Set = "Settings";
+	const _St = "Status";
+	const _Su = "Subject";
+	const _T = "Terms";
+	const _TB = "TextBody";
+	const _TCNAE = "TierChangeNotAllowedException";
+	const _TDLT = "TermsDescriptionListType";
+	const _TDT = "TermsDescriptionType";
+	const _TEE = "TermsExistsException";
+	const _TI = "TermsId";
+	const _TK = "TagKeys";
+	const _TMFAE = "TooManyFailedAttemptsException";
+	const _TMRE = "TooManyRequestsException";
+	const _TMT = "TokenModelType";
+	const _TN = "TermsName";
+	const _TP = "TemporaryPassword";
+	const _TPVD = "TemporaryPasswordValidityDays";
+	const _TR = "TagResource";
+	const _TRR = "TagResourceRequest";
+	const _TRRa = "TagResourceResponse";
+	const _TS = "TermsSource";
+	const _TSo = "TokenSession";
+	const _TT = "TokenType";
+	const _TTe = "TermsType";
+	const _TTr = "TriggerTimestamp";
+	const _TVU = "TokenValidityUnits";
+	const _TVUT = "TokenValidityUnitsType";
+	const _Ta = "Tags";
+	const _Ti = "Timezone";
+	const _To = "Token";
+	const _Ty = "Type";
+	const _U = "Username";
+	const _UA = "UserAttributes";
+	const _UAEF = "UpdateAuthEventFeedback";
+	const _UAEFR = "UpdateAuthEventFeedbackRequest";
+	const _UAEFRp = "UpdateAuthEventFeedbackResponse";
+	const _UAN = "UserAttributeNames";
+	const _UAUS = "UserAttributeUpdateSettings";
+	const _UAUST = "UserAttributeUpdateSettingsType";
+	const _UAVD = "UnusedAccountValidityDays";
+	const _UAs = "UsernameAttributes";
+	const _UC = "UsernameConfiguration";
+	const _UCD = "UserCreateDate";
+	const _UCDT = "UserContextDataType";
+	const _UCDs = "UserContextData";
+	const _UCIMDP = "UpdateCIMDPolicy";
+	const _UCIMDPR = "UpdateCIMDPolicyRequest";
+	const _UCIMDPRp = "UpdateCIMDPolicyResponse";
+	const _UCMURLS = "UpdateClientMetadataURLState";
+	const _UCMURLSR = "UpdateClientMetadataURLStateRequest";
+	const _UCMURLSRp = "UpdateClientMetadataURLStateResponse";
+	const _UCN = "UserConfirmationNecessary";
+	const _UCPV = "UseCognitoProvidedValues";
+	const _UCT = "UsernameConfigurationType";
+	const _UCp = "UpdateCount";
+	const _UCs = "UserConfirmed";
+	const _UCse = "UserCode";
+	const _UDS = "UserDataShared";
+	const _UDSR = "UpdateDeviceStatusRequest";
+	const _UDSRp = "UpdateDeviceStatusResponse";
+	const _UDSp = "UpdateDeviceStatus";
+	const _UE = "UnauthorizedException";
+	const _UEE = "UsernameExistsException";
+	const _UG = "UpdateGroup";
+	const _UGR = "UpdateGroupRequest";
+	const _UGRp = "UpdateGroupResponse";
+	const _UIC = "UICustomization";
+	const _UICT = "UICustomizationType";
+	const _UIIPE = "UserImportInProgressException";
+	const _UIJ = "UserImportJob";
+	const _UIJLT = "UserImportJobsListType";
+	const _UIJT = "UserImportJobType";
+	const _UIJs = "UserImportJobs";
+	const _UIP = "UpdateIdentityProvider";
+	const _UIPE = "UnsupportedIdentityProviderException";
+	const _UIPR = "UpdateIdentityProviderRequest";
+	const _UIPRp = "UpdateIdentityProviderResponse";
+	const _ULE = "UnexpectedLambdaException";
+	const _ULMD = "UserLastModifiedDate";
+	const _ULT = "UsersListType";
+	const _ULVE = "UserLambdaValidationException";
+	const _UM = "UserMigration";
+	const _UMFASL = "UserMFASettingList";
+	const _UMLB = "UpdateManagedLoginBranding";
+	const _UMLBR = "UpdateManagedLoginBrandingRequest";
+	const _UMLBRp = "UpdateManagedLoginBrandingResponse";
+	const _UNCE = "UserNotConfirmedException";
+	const _UNFE = "UserNotFoundException";
+	const _UOE = "UnsupportedOperationException";
+	const _UP = "UserPool";
+	const _UPA = "UserPoolArn";
+	const _UPAO = "UserPoolAddOns";
+	const _UPAONEE = "UserPoolAddOnNotEnabledException";
+	const _UPAOT = "UserPoolAddOnsType";
+	const _UPC = "UserPoolClient";
+	const _UPCD = "UserPoolClientDescription";
+	const _UPCLT = "UserPoolClientListType";
+	const _UPCT = "UserPoolClientType";
+	const _UPCs = "UserPoolClients";
+	const _UPDT = "UserPoolDescriptionType";
+	const _UPI = "UserPoolId";
+	const _UPL = "UpdateProvisionedLimit";
+	const _UPLR = "UpdateProvisionedLimitRequest";
+	const _UPLRp = "UpdateProvisionedLimitResponse";
+	const _UPLT = "UserPoolListType";
+	const _UPPT = "UserPoolPolicyType";
+	const _UPR = "UserPoolReplica";
+	const _UPRLT = "UserPoolReplicaListType";
+	const _UPRT = "UserPoolReplicaType";
+	const _UPRs = "UserPoolReplicas";
+	const _UPT = "UserPoolTags";
+	const _UPTE = "UserPoolTaggingException";
+	const _UPTSCT = "UserPoolTokenSessionConfigType";
+	const _UPTs = "UserPoolTier";
+	const _UPTse = "UserPoolType";
+	const _UPs = "UserPools";
+	const _UR = "UntagResource";
+	const _URL = "URL";
+	const _URLP = "URLPatterns";
+	const _URR = "UntagResourceRequest";
+	const _URRn = "UntagResourceResponse";
+	const _URS = "UpdateResourceServer";
+	const _URSR = "UpdateResourceServerRequest";
+	const _URSRp = "UpdateResourceServerResponse";
+	const _US = "UserStatus";
+	const _UST = "UserSessionTracking";
+	const _USs = "UserSub";
+	const _UT = "UsernameType";
+	const _UTR = "UpdateTermsRequest";
+	const _UTRp = "UpdateTermsResponse";
+	const _UTTE = "UnsupportedTokenTypeException";
+	const _UTp = "UpdateTerms";
+	const _UTs = "UserType";
+	const _UUA = "UpdateUserAttributes";
+	const _UUAR = "UpdateUserAttributesRequest";
+	const _UUARp = "UpdateUserAttributesResponse";
+	const _UUP = "UpdateUserPool";
+	const _UUPC = "UpdateUserPoolClient";
+	const _UUPCR = "UpdateUserPoolClientRequest";
+	const _UUPCRp = "UpdateUserPoolClientResponse";
+	const _UUPD = "UpdateUserPoolDomain";
+	const _UUPDR = "UpdateUserPoolDomainRequest";
+	const _UUPDRp = "UpdateUserPoolDomainResponse";
+	const _UUPR = "UpdateUserPoolRequest";
+	const _UUPRR = "UpdateUserPoolReplicaRequest";
+	const _UUPRRp = "UpdateUserPoolReplicaResponse";
+	const _UUPRp = "UpdateUserPoolResponse";
+	const _UUPRpd = "UpdateUserPoolReplica";
+	const _UUSE = "UnsupportedUserStateException";
+	const _UV = "UserVerification";
+	const _Us = "User";
+	const _Use = "Users";
+	const _V = "Value";
+	const _VACR = "VerifyAuthChallengeResponse";
+	const _VD = "ValidationData";
+	const _VMT = "VerificationMessageTemplate";
+	const _VMTT = "VerificationMessageTemplateType";
+	const _VST = "VerifySoftwareToken";
+	const _VSTR = "VerifySoftwareTokenRequest";
+	const _VSTRe = "VerifySoftwareTokenResponse";
+	const _VUA = "VerifyUserAttribute";
+	const _VUAR = "VerifyUserAttributeRequest";
+	const _VUARe = "VerifyUserAttributeResponse";
+	const _Ve = "Version";
+	const _WA = "WriteAttributes";
+	const _WAC = "WebAuthnConfiguration";
+	const _WACD = "WebAuthnCredentialDescription";
+	const _WACDLT = "WebAuthnCredentialDescriptionListType";
+	const _WACME = "WebAuthnClientMismatchException";
+	const _WACMEe = "WebAuthnConfigurationMissingException";
+	const _WACNFE = "WebAuthnChallengeNotFoundException";
+	const _WACNSE = "WebAuthnCredentialNotSupportedException";
+	const _WACT = "WebAuthnConfigurationType";
+	const _WAMS = "WebAuthnMfaSettings";
+	const _WAMST = "WebAuthnMfaSettingsType";
+	const _WANEE = "WebAuthnNotEnabledException";
+	const _WAONAE = "WebAuthnOriginNotAllowedException";
+	const _WARPME = "WebAuthnRelyingPartyMismatchException";
+	const _c = "client";
+	const _e = "error";
+	const _hE = "httpError";
+	const _hN = "headerName";
+	const _hV = "headerValue";
+	const _m = "message";
+	const _rC = "reasonCode";
+	const _s = "smithy.ts.sdk.synthetic.com.amazonaws.cognitoidentityprovider";
+	const _se = "server";
+	const n0 = "com.amazonaws.cognitoidentityprovider";
+	const _s_registry = new TypeRegistry(_s);
+	var CognitoIdentityProviderServiceException$ = [
+		-3,
+		_s,
+		"CognitoIdentityProviderServiceException",
+		0,
+		[],
+		[]
+	];
+	_s_registry.registerError(CognitoIdentityProviderServiceException$, CognitoIdentityProviderServiceException);
+	const n0_registry = new TypeRegistry(n0);
+	var AccessDeniedException$ = [
+		-3,
+		n0,
+		_ADE,
+		{
+			[_e]: _c,
+			[_hE]: 403
+		},
+		[_m],
+		[0]
+	];
+	n0_registry.registerError(AccessDeniedException$, AccessDeniedException);
+	var AliasExistsException$ = [
+		-3,
+		n0,
+		_AEE,
+		{
+			[_e]: _c,
+			[_hE]: 400
+		},
+		[_m],
+		[0]
+	];
+	n0_registry.registerError(AliasExistsException$, AliasExistsException);
+	var CachedCIMDURLDoesNotExistException$ = [
+		-3,
+		n0,
+		_CCIMDURLDNEE,
+		{
+			[_e]: _c,
+			[_hE]: 404
+		},
+		[_m],
+		[0]
+	];
+	n0_registry.registerError(CachedCIMDURLDoesNotExistException$, CachedCIMDURLDoesNotExistException);
+	var CodeDeliveryFailureException$ = [
+		-3,
+		n0,
+		_CDFE,
+		{
+			[_e]: _c,
+			[_hE]: 400
+		},
+		[_m],
+		[0]
+	];
+	n0_registry.registerError(CodeDeliveryFailureException$, CodeDeliveryFailureException);
+	var CodeMismatchException$ = [
+		-3,
+		n0,
+		_CME,
+		{
+			[_e]: _c,
+			[_hE]: 400
+		},
+		[_m],
+		[0]
+	];
+	n0_registry.registerError(CodeMismatchException$, CodeMismatchException);
+	var ConcurrentModificationException$ = [
+		-3,
+		n0,
+		_CMEo,
+		{
+			[_e]: _c,
+			[_hE]: 400
+		},
+		[_m],
+		[0]
+	];
+	n0_registry.registerError(ConcurrentModificationException$, ConcurrentModificationException);
+	var DeviceKeyExistsException$ = [
+		-3,
+		n0,
+		_DKEE,
+		{
+			[_e]: _c,
+			[_hE]: 400
+		},
+		[_m],
+		[0]
+	];
+	n0_registry.registerError(DeviceKeyExistsException$, DeviceKeyExistsException);
+	var DuplicateProviderException$ = [
+		-3,
+		n0,
+		_DPE,
+		{
+			[_e]: _c,
+			[_hE]: 400
+		},
+		[_m],
+		[0]
+	];
+	n0_registry.registerError(DuplicateProviderException$, DuplicateProviderException);
+	var EnableSoftwareTokenMFAException$ = [
+		-3,
+		n0,
+		_ESTMFAE,
+		{
+			[_e]: _c,
+			[_hE]: 400
+		},
+		[_m],
+		[0]
+	];
+	n0_registry.registerError(EnableSoftwareTokenMFAException$, EnableSoftwareTokenMFAException);
+	var ExpiredCodeException$ = [
+		-3,
+		n0,
+		_ECE,
+		{
+			[_e]: _c,
+			[_hE]: 400
+		},
+		[_m],
+		[0]
+	];
+	n0_registry.registerError(ExpiredCodeException$, ExpiredCodeException);
+	var FeatureUnavailableInTierException$ = [
+		-3,
+		n0,
+		_FUITE,
+		{
+			[_e]: _c,
+			[_hE]: 403
+		},
+		[_m],
+		[0]
+	];
+	n0_registry.registerError(FeatureUnavailableInTierException$, FeatureUnavailableInTierException);
+	var ForbiddenException$ = [
+		-3,
+		n0,
+		_FE,
+		{
+			[_e]: _c,
+			[_hE]: 403
+		},
+		[_m],
+		[0]
+	];
+	n0_registry.registerError(ForbiddenException$, ForbiddenException);
+	var GroupExistsException$ = [
+		-3,
+		n0,
+		_GEE,
+		{
+			[_e]: _c,
+			[_hE]: 400
+		},
+		[_m],
+		[0]
+	];
+	n0_registry.registerError(GroupExistsException$, GroupExistsException);
+	var InternalErrorException$ = [
+		-3,
+		n0,
+		_IEE,
+		{ [_e]: _se },
+		[_m],
+		[0]
+	];
+	n0_registry.registerError(InternalErrorException$, InternalErrorException);
+	var InternalServerException$ = [
+		-3,
+		n0,
+		_ISE,
+		{ [_e]: _se },
+		[_m],
+		[0]
+	];
+	n0_registry.registerError(InternalServerException$, InternalServerException);
+	var InvalidEmailRoleAccessPolicyException$ = [
+		-3,
+		n0,
+		_IERAPE,
+		{
+			[_e]: _c,
+			[_hE]: 400
+		},
+		[_m],
+		[0]
+	];
+	n0_registry.registerError(InvalidEmailRoleAccessPolicyException$, InvalidEmailRoleAccessPolicyException);
+	var InvalidLambdaResponseException$ = [
+		-3,
+		n0,
+		_ILRE,
+		{
+			[_e]: _c,
+			[_hE]: 400
+		},
+		[_m],
+		[0]
+	];
+	n0_registry.registerError(InvalidLambdaResponseException$, InvalidLambdaResponseException);
+	var InvalidOAuthFlowException$ = [
+		-3,
+		n0,
+		_IOAFE,
+		{
+			[_e]: _c,
+			[_hE]: 400
+		},
+		[_m],
+		[0]
+	];
+	n0_registry.registerError(InvalidOAuthFlowException$, InvalidOAuthFlowException);
+	var InvalidParameterException$ = [
+		-3,
+		n0,
+		_IPE,
+		{
+			[_e]: _c,
+			[_hE]: 400
+		},
+		[_m, _rC],
+		[0, 0]
+	];
+	n0_registry.registerError(InvalidParameterException$, InvalidParameterException);
+	var InvalidPasswordException$ = [
+		-3,
+		n0,
+		_IPEn,
+		{
+			[_e]: _c,
+			[_hE]: 400
+		},
+		[_m],
+		[0]
+	];
+	n0_registry.registerError(InvalidPasswordException$, InvalidPasswordException);
+	var InvalidSmsRoleAccessPolicyException$ = [
+		-3,
+		n0,
+		_ISRAPE,
+		{
+			[_e]: _c,
+			[_hE]: 400
+		},
+		[_m],
+		[0]
+	];
+	n0_registry.registerError(InvalidSmsRoleAccessPolicyException$, InvalidSmsRoleAccessPolicyException);
+	var InvalidSmsRoleTrustRelationshipException$ = [
+		-3,
+		n0,
+		_ISRTRE,
+		{
+			[_e]: _c,
+			[_hE]: 400
+		},
+		[_m],
+		[0]
+	];
+	n0_registry.registerError(InvalidSmsRoleTrustRelationshipException$, InvalidSmsRoleTrustRelationshipException);
+	var InvalidUserPoolConfigurationException$ = [
+		-3,
+		n0,
+		_IUPCE,
+		{
+			[_e]: _c,
+			[_hE]: 400
+		},
+		[_m],
+		[0]
+	];
+	n0_registry.registerError(InvalidUserPoolConfigurationException$, InvalidUserPoolConfigurationException);
+	var LimitExceededException$ = [
+		-3,
+		n0,
+		_LEE,
+		{
+			[_e]: _c,
+			[_hE]: 400
+		},
+		[_m],
+		[0]
+	];
+	n0_registry.registerError(LimitExceededException$, LimitExceededException);
+	var ManagedLoginBrandingExistsException$ = [
+		-3,
+		n0,
+		_MLBEE,
+		{
+			[_e]: _c,
+			[_hE]: 400
+		},
+		[_m],
+		[0]
+	];
+	n0_registry.registerError(ManagedLoginBrandingExistsException$, ManagedLoginBrandingExistsException);
+	var MFAMethodNotFoundException$ = [
+		-3,
+		n0,
+		_MFAMNFE,
+		{
+			[_e]: _c,
+			[_hE]: 400
+		},
+		[_m],
+		[0]
+	];
+	n0_registry.registerError(MFAMethodNotFoundException$, MFAMethodNotFoundException);
+	var NotAuthorizedException$ = [
+		-3,
+		n0,
+		_NAE,
+		{
+			[_e]: _c,
+			[_hE]: 403
+		},
+		[_m],
+		[0]
+	];
+	n0_registry.registerError(NotAuthorizedException$, NotAuthorizedException);
+	var OperationNotEnabledException$ = [
+		-3,
+		n0,
+		_ONEE,
+		{
+			[_e]: _c,
+			[_hE]: 400
+		},
+		[_m],
+		[0]
+	];
+	n0_registry.registerError(OperationNotEnabledException$, OperationNotEnabledException);
+	var PasswordHistoryPolicyViolationException$ = [
+		-3,
+		n0,
+		_PHPVE,
+		{
+			[_e]: _c,
+			[_hE]: 400
+		},
+		[_m],
+		[0]
+	];
+	n0_registry.registerError(PasswordHistoryPolicyViolationException$, PasswordHistoryPolicyViolationException);
+	var PasswordResetRequiredException$ = [
+		-3,
+		n0,
+		_PRRE,
+		{
+			[_e]: _c,
+			[_hE]: 400
+		},
+		[_m],
+		[0]
+	];
+	n0_registry.registerError(PasswordResetRequiredException$, PasswordResetRequiredException);
+	var PreconditionNotMetException$ = [
+		-3,
+		n0,
+		_PNME,
+		{
+			[_e]: _c,
+			[_hE]: 400
+		},
+		[_m],
+		[0]
+	];
+	n0_registry.registerError(PreconditionNotMetException$, PreconditionNotMetException);
+	var RefreshTokenReuseException$ = [
+		-3,
+		n0,
+		_RTRE,
+		{
+			[_e]: _c,
+			[_hE]: 400
+		},
+		[_m],
+		[0]
+	];
+	n0_registry.registerError(RefreshTokenReuseException$, RefreshTokenReuseException);
+	var ResourceNotFoundException$ = [
+		-3,
+		n0,
+		_RNFE,
+		{
+			[_e]: _c,
+			[_hE]: 404
+		},
+		[_m],
+		[0]
+	];
+	n0_registry.registerError(ResourceNotFoundException$, ResourceNotFoundException);
+	var ScopeDoesNotExistException$ = [
+		-3,
+		n0,
+		_SDNEE,
+		{
+			[_e]: _c,
+			[_hE]: 400
+		},
+		[_m],
+		[0]
+	];
+	n0_registry.registerError(ScopeDoesNotExistException$, ScopeDoesNotExistException);
+	var ServiceQuotaExceededException$ = [
+		-3,
+		n0,
+		_SQEE,
+		{
+			[_e]: _c,
+			[_hE]: 400
+		},
+		[_m],
+		[0]
+	];
+	n0_registry.registerError(ServiceQuotaExceededException$, ServiceQuotaExceededException);
+	var SoftwareTokenMFANotFoundException$ = [
+		-3,
+		n0,
+		_STMFANFE,
+		{
+			[_e]: _c,
+			[_hE]: 400
+		},
+		[_m],
+		[0]
+	];
+	n0_registry.registerError(SoftwareTokenMFANotFoundException$, SoftwareTokenMFANotFoundException);
+	var TermsExistsException$ = [
+		-3,
+		n0,
+		_TEE,
+		{
+			[_e]: _c,
+			[_hE]: 400
+		},
+		[_m],
+		[0]
+	];
+	n0_registry.registerError(TermsExistsException$, TermsExistsException);
+	var TierChangeNotAllowedException$ = [
+		-3,
+		n0,
+		_TCNAE,
+		{
+			[_e]: _c,
+			[_hE]: 403
+		},
+		[_m],
+		[0]
+	];
+	n0_registry.registerError(TierChangeNotAllowedException$, TierChangeNotAllowedException);
+	var TooManyFailedAttemptsException$ = [
+		-3,
+		n0,
+		_TMFAE,
+		{
+			[_e]: _c,
+			[_hE]: 400
+		},
+		[_m],
+		[0]
+	];
+	n0_registry.registerError(TooManyFailedAttemptsException$, TooManyFailedAttemptsException);
+	var TooManyRequestsException$ = [
+		-3,
+		n0,
+		_TMRE,
+		{
+			[_e]: _c,
+			[_hE]: 429
+		},
+		[_m],
+		[0]
+	];
+	n0_registry.registerError(TooManyRequestsException$, TooManyRequestsException);
+	var UnauthorizedException$ = [
+		-3,
+		n0,
+		_UE,
+		{
+			[_e]: _c,
+			[_hE]: 401
+		},
+		[_m],
+		[0]
+	];
+	n0_registry.registerError(UnauthorizedException$, UnauthorizedException);
+	var UnexpectedLambdaException$ = [
+		-3,
+		n0,
+		_ULE,
+		{
+			[_e]: _c,
+			[_hE]: 400
+		},
+		[_m],
+		[0]
+	];
+	n0_registry.registerError(UnexpectedLambdaException$, UnexpectedLambdaException);
+	var UnsupportedIdentityProviderException$ = [
+		-3,
+		n0,
+		_UIPE,
+		{
+			[_e]: _c,
+			[_hE]: 400
+		},
+		[_m],
+		[0]
+	];
+	n0_registry.registerError(UnsupportedIdentityProviderException$, UnsupportedIdentityProviderException);
+	var UnsupportedOperationException$ = [
+		-3,
+		n0,
+		_UOE,
+		{
+			[_e]: _c,
+			[_hE]: 400
+		},
+		[_m],
+		[0]
+	];
+	n0_registry.registerError(UnsupportedOperationException$, UnsupportedOperationException);
+	var UnsupportedTokenTypeException$ = [
+		-3,
+		n0,
+		_UTTE,
+		{
+			[_e]: _c,
+			[_hE]: 400
+		},
+		[_m],
+		[0]
+	];
+	n0_registry.registerError(UnsupportedTokenTypeException$, UnsupportedTokenTypeException);
+	var UnsupportedUserStateException$ = [
+		-3,
+		n0,
+		_UUSE,
+		{
+			[_e]: _c,
+			[_hE]: 400
+		},
+		[_m],
+		[0]
+	];
+	n0_registry.registerError(UnsupportedUserStateException$, UnsupportedUserStateException);
+	var UserImportInProgressException$ = [
+		-3,
+		n0,
+		_UIIPE,
+		{
+			[_e]: _c,
+			[_hE]: 400
+		},
+		[_m],
+		[0]
+	];
+	n0_registry.registerError(UserImportInProgressException$, UserImportInProgressException);
+	var UserLambdaValidationException$ = [
+		-3,
+		n0,
+		_ULVE,
+		{
+			[_e]: _c,
+			[_hE]: 400
+		},
+		[_m],
+		[0]
+	];
+	n0_registry.registerError(UserLambdaValidationException$, UserLambdaValidationException);
+	var UsernameExistsException$ = [
+		-3,
+		n0,
+		_UEE,
+		{
+			[_e]: _c,
+			[_hE]: 400
+		},
+		[_m],
+		[0]
+	];
+	n0_registry.registerError(UsernameExistsException$, UsernameExistsException);
+	var UserNotConfirmedException$ = [
+		-3,
+		n0,
+		_UNCE,
+		{
+			[_e]: _c,
+			[_hE]: 400
+		},
+		[_m],
+		[0]
+	];
+	n0_registry.registerError(UserNotConfirmedException$, UserNotConfirmedException);
+	var UserNotFoundException$ = [
+		-3,
+		n0,
+		_UNFE,
+		{
+			[_e]: _c,
+			[_hE]: 404
+		},
+		[_m],
+		[0]
+	];
+	n0_registry.registerError(UserNotFoundException$, UserNotFoundException);
+	var UserPoolAddOnNotEnabledException$ = [
+		-3,
+		n0,
+		_UPAONEE,
+		{
+			[_e]: _c,
+			[_hE]: 400
+		},
+		[_m],
+		[0]
+	];
+	n0_registry.registerError(UserPoolAddOnNotEnabledException$, UserPoolAddOnNotEnabledException);
+	var UserPoolTaggingException$ = [
+		-3,
+		n0,
+		_UPTE,
+		{
+			[_e]: _c,
+			[_hE]: 400
+		},
+		[_m],
+		[0]
+	];
+	n0_registry.registerError(UserPoolTaggingException$, UserPoolTaggingException);
+	var WebAuthnChallengeNotFoundException$ = [
+		-3,
+		n0,
+		_WACNFE,
+		{
+			[_e]: _c,
+			[_hE]: 400
+		},
+		[_m],
+		[0]
+	];
+	n0_registry.registerError(WebAuthnChallengeNotFoundException$, WebAuthnChallengeNotFoundException);
+	var WebAuthnClientMismatchException$ = [
+		-3,
+		n0,
+		_WACME,
+		{
+			[_e]: _c,
+			[_hE]: 400
+		},
+		[_m],
+		[0]
+	];
+	n0_registry.registerError(WebAuthnClientMismatchException$, WebAuthnClientMismatchException);
+	var WebAuthnConfigurationMissingException$ = [
+		-3,
+		n0,
+		_WACMEe,
+		{
+			[_e]: _c,
+			[_hE]: 400
+		},
+		[_m],
+		[0]
+	];
+	n0_registry.registerError(WebAuthnConfigurationMissingException$, WebAuthnConfigurationMissingException);
+	var WebAuthnCredentialNotSupportedException$ = [
+		-3,
+		n0,
+		_WACNSE,
+		{
+			[_e]: _c,
+			[_hE]: 400
+		},
+		[_m],
+		[0]
+	];
+	n0_registry.registerError(WebAuthnCredentialNotSupportedException$, WebAuthnCredentialNotSupportedException);
+	var WebAuthnNotEnabledException$ = [
+		-3,
+		n0,
+		_WANEE,
+		{
+			[_e]: _c,
+			[_hE]: 400
+		},
+		[_m],
+		[0]
+	];
+	n0_registry.registerError(WebAuthnNotEnabledException$, WebAuthnNotEnabledException);
+	var WebAuthnOriginNotAllowedException$ = [
+		-3,
+		n0,
+		_WAONAE,
+		{
+			[_e]: _c,
+			[_hE]: 400
+		},
+		[_m],
+		[0]
+	];
+	n0_registry.registerError(WebAuthnOriginNotAllowedException$, WebAuthnOriginNotAllowedException);
+	var WebAuthnRelyingPartyMismatchException$ = [
+		-3,
+		n0,
+		_WARPME,
+		{
+			[_e]: _c,
+			[_hE]: 400
+		},
+		[_m],
+		[0]
+	];
+	n0_registry.registerError(WebAuthnRelyingPartyMismatchException$, WebAuthnRelyingPartyMismatchException);
+	const errorTypeRegistries = [_s_registry, n0_registry];
+	var AttributeValueType = [
+		0,
+		n0,
+		_AVT,
+		8,
+		0
+	];
+	var ClientIdType = [
+		0,
+		n0,
+		_CIT,
+		8,
+		0
+	];
+	var ClientSecretType = [
+		0,
+		n0,
+		_CST,
+		8,
+		0
+	];
+	var GetDerivedTokenTokenModelType = [
+		0,
+		n0,
+		_GDTTMT,
+		8,
+		0
+	];
+	var PasswordType = [
+		0,
+		n0,
+		_PT,
+		8,
+		0
+	];
+	var SecretCodeType = [
+		0,
+		n0,
+		_SCT,
+		8,
+		0
+	];
+	var SecretHashType = [
+		0,
+		n0,
+		_SHT,
+		8,
+		0
+	];
+	var SessionIpAddressType = [
+		0,
+		n0,
+		_SIAT,
+		8,
+		0
+	];
+	var SessionType = [
+		0,
+		n0,
+		_ST,
+		8,
+		0
+	];
+	var SoftwareTokenMFAUserCodeType = [
+		0,
+		n0,
+		_STMFAUCT,
+		8,
+		0
+	];
+	var TokenModelType = [
+		0,
+		n0,
+		_TMT,
+		8,
+		0
+	];
+	var UsernameType = [
+		0,
+		n0,
+		_UT,
+		8,
+		0
+	];
+	var AccountRecoverySettingType$ = [
+		3,
+		n0,
+		_ARST,
+		0,
+		[_RM],
+		[() => RecoveryMechanismsType]
+	];
+	var AccountTakeoverActionsType$ = [
+		3,
+		n0,
+		_ATAT,
+		0,
+		[
+			_LA,
+			_MA,
+			_HA
+		],
+		[
+			() => AccountTakeoverActionType$,
+			() => AccountTakeoverActionType$,
+			() => AccountTakeoverActionType$
+		]
+	];
+	var AccountTakeoverActionType$ = [
+		3,
+		n0,
+		_ATATc,
+		0,
+		[_N, _EA],
+		[2, 0],
+		2
+	];
+	var AccountTakeoverRiskConfigurationType$ = [
+		3,
+		n0,
+		_ATRCT,
+		0,
+		[_A, _NC],
+		[() => AccountTakeoverActionsType$, () => NotifyConfigurationType$],
+		1
+	];
+	var AcrLevelConfigType$ = [
+		3,
+		n0,
+		_ALCT,
+		0,
+		[_AV],
+		[0],
+		1
+	];
+	var AddCustomAttributesRequest$ = [
+		3,
+		n0,
+		_ACAR,
+		0,
+		[_UPI, _CA],
+		[0, () => CustomAttributesListType],
+		2
+	];
+	var AddCustomAttributesResponse$ = [
+		3,
+		n0,
+		_ACARd,
+		0,
+		[],
+		[]
+	];
+	var AddUserPoolClientSecretRequest$ = [
+		3,
+		n0,
+		_AUPCSR,
+		0,
+		[
+			_UPI,
+			_CI,
+			_CS
+		],
+		[
+			0,
+			[() => ClientIdType, 0],
+			[() => ClientSecretType, 0]
+		],
+		2
+	];
+	var AddUserPoolClientSecretResponse$ = [
+		3,
+		n0,
+		_AUPCSRd,
+		0,
+		[_CSD],
+		[[() => ClientSecretDescriptorType$, 0]]
+	];
+	var AdminAddUserToGroupRequest$ = [
+		3,
+		n0,
+		_AAUTGR,
+		0,
+		[
+			_UPI,
+			_U,
+			_GN
+		],
+		[
+			0,
+			[() => UsernameType, 0],
+			0
+		],
+		3
+	];
+	var AdminConfirmSignUpRequest$ = [
+		3,
+		n0,
+		_ACSUR,
+		0,
+		[
+			_UPI,
+			_U,
+			_CM
+		],
+		[
+			0,
+			[() => UsernameType, 0],
+			128
+		],
+		2
+	];
+	var AdminConfirmSignUpResponse$ = [
+		3,
+		n0,
+		_ACSURd,
+		0,
+		[],
+		[]
+	];
+	var AdminCreateUserConfigType$ = [
+		3,
+		n0,
+		_ACUCT,
+		0,
+		[
+			_AACUO,
+			_UAVD,
+			_IMT
+		],
+		[
+			2,
+			1,
+			() => MessageTemplateType$
+		]
+	];
+	var AdminCreateUserRequest$ = [
+		3,
+		n0,
+		_ACUR,
+		0,
+		[
+			_UPI,
+			_U,
+			_UA,
+			_VD,
+			_TP,
+			_FAC,
+			_MAe,
+			_DDM,
+			_CM
+		],
+		[
+			0,
+			[() => UsernameType, 0],
+			[() => AttributeListType, 0],
+			[() => AttributeListType, 0],
+			[() => PasswordType, 0],
+			2,
+			0,
+			64,
+			128
+		],
+		2
+	];
+	var AdminCreateUserResponse$ = [
+		3,
+		n0,
+		_ACURd,
+		0,
+		[_Us],
+		[[() => UserType$, 0]]
+	];
+	var AdminDeleteSoftwareTokenRequest$ = [
+		3,
+		n0,
+		_ADSTR,
+		0,
+		[_UPI, _U],
+		[0, [() => UsernameType, 0]],
+		2
+	];
+	var AdminDeleteSoftwareTokenResponse$ = [
+		3,
+		n0,
+		_ADSTRd,
+		0,
+		[],
+		[]
+	];
+	var AdminDeleteUserAttributesRequest$ = [
+		3,
+		n0,
+		_ADUAR,
+		0,
+		[
+			_UPI,
+			_U,
+			_UAN
+		],
+		[
+			0,
+			[() => UsernameType, 0],
+			64
+		],
+		3
+	];
+	var AdminDeleteUserAttributesResponse$ = [
+		3,
+		n0,
+		_ADUARd,
+		0,
+		[],
+		[]
+	];
+	var AdminDeleteUserRequest$ = [
+		3,
+		n0,
+		_ADUR,
+		0,
+		[_UPI, _U],
+		[0, [() => UsernameType, 0]],
+		2
+	];
+	var AdminDisableProviderForUserRequest$ = [
+		3,
+		n0,
+		_ADPFUR,
+		0,
+		[_UPI, _Us],
+		[0, () => ProviderUserIdentifierType$],
+		2
+	];
+	var AdminDisableProviderForUserResponse$ = [
+		3,
+		n0,
+		_ADPFURd,
+		0,
+		[],
+		[]
+	];
+	var AdminDisableUserRequest$ = [
+		3,
+		n0,
+		_ADURd,
+		0,
+		[_UPI, _U],
+		[0, [() => UsernameType, 0]],
+		2
+	];
+	var AdminDisableUserResponse$ = [
+		3,
+		n0,
+		_ADURdm,
+		0,
+		[],
+		[]
+	];
+	var AdminEnableUserRequest$ = [
+		3,
+		n0,
+		_AEUR,
+		0,
+		[_UPI, _U],
+		[0, [() => UsernameType, 0]],
+		2
+	];
+	var AdminEnableUserResponse$ = [
+		3,
+		n0,
+		_AEURd,
+		0,
+		[],
+		[]
+	];
+	var AdminForgetDeviceRequest$ = [
+		3,
+		n0,
+		_AFDR,
+		0,
+		[
+			_UPI,
+			_U,
+			_DK
+		],
+		[
+			0,
+			[() => UsernameType, 0],
+			0
+		],
+		3
+	];
+	var AdminGetDeviceRequest$ = [
+		3,
+		n0,
+		_AGDR,
+		0,
+		[
+			_DK,
+			_UPI,
+			_U
+		],
+		[
+			0,
+			0,
+			[() => UsernameType, 0]
+		],
+		3
+	];
+	var AdminGetDeviceResponse$ = [
+		3,
+		n0,
+		_AGDRd,
+		0,
+		[_D],
+		[[() => DeviceType$, 0]],
+		1
+	];
+	var AdminGetUserAuthFactorsRequest$ = [
+		3,
+		n0,
+		_AGUAFR,
+		0,
+		[_UPI, _U],
+		[0, [() => UsernameType, 0]],
+		2
+	];
+	var AdminGetUserAuthFactorsResponse$ = [
+		3,
+		n0,
+		_AGUAFRd,
+		0,
+		[
+			_U,
+			_PMS,
+			_UMFASL,
+			_CUAF
+		],
+		[
+			[() => UsernameType, 0],
+			0,
+			64,
+			64
+		],
+		1
+	];
+	var AdminGetUserRequest$ = [
+		3,
+		n0,
+		_AGUR,
+		0,
+		[_UPI, _U],
+		[0, [() => UsernameType, 0]],
+		2
+	];
+	var AdminGetUserResponse$ = [
+		3,
+		n0,
+		_AGURd,
+		0,
+		[
+			_U,
+			_UA,
+			_UCD,
+			_ULMD,
+			_E,
+			_US,
+			_MFAO,
+			_PMS,
+			_UMFASL
+		],
+		[
+			[() => UsernameType, 0],
+			[() => AttributeListType, 0],
+			4,
+			4,
+			2,
+			0,
+			() => MFAOptionListType,
+			0,
+			64
+		],
+		1
+	];
+	var AdminInitiateAuthRequest$ = [
+		3,
+		n0,
+		_AIAR,
+		0,
+		[
+			_UPI,
+			_CI,
+			_AF,
+			_AP,
+			_CM,
+			_AM,
+			_CD,
+			_S
+		],
+		[
+			0,
+			[() => ClientIdType, 0],
+			0,
+			[() => AuthParametersType, 0],
+			128,
+			() => AnalyticsMetadataType$,
+			() => ContextDataType$,
+			[() => SessionType, 0]
+		],
+		3
+	];
+	var AdminInitiateAuthResponse$ = [
+		3,
+		n0,
+		_AIARd,
+		0,
+		[
+			_CN,
+			_S,
+			_CP,
+			_AR,
+			_AC
+		],
+		[
+			0,
+			[() => SessionType, 0],
+			128,
+			[() => AuthenticationResultType$, 0],
+			64
+		]
+	];
+	var AdminLinkProviderForUserRequest$ = [
+		3,
+		n0,
+		_ALPFUR,
+		0,
+		[
+			_UPI,
+			_DU,
+			_SU
+		],
+		[
+			0,
+			() => ProviderUserIdentifierType$,
+			() => ProviderUserIdentifierType$
+		],
+		3
+	];
+	var AdminLinkProviderForUserResponse$ = [
+		3,
+		n0,
+		_ALPFURd,
+		0,
+		[],
+		[]
+	];
+	var AdminListDevicesRequest$ = [
+		3,
+		n0,
+		_ALDR,
+		0,
+		[
+			_UPI,
+			_U,
+			_L,
+			_PTa
+		],
+		[
+			0,
+			[() => UsernameType, 0],
+			1,
+			0
+		],
+		2
+	];
+	var AdminListDevicesResponse$ = [
+		3,
+		n0,
+		_ALDRd,
+		0,
+		[_De, _PTa],
+		[[() => DeviceListType, 0], 0]
+	];
+	var AdminListGroupsForUserRequest$ = [
+		3,
+		n0,
+		_ALGFUR,
+		0,
+		[
+			_U,
+			_UPI,
+			_L,
+			_NT
+		],
+		[
+			[() => UsernameType, 0],
+			0,
+			1,
+			0
+		],
+		2
+	];
+	var AdminListGroupsForUserResponse$ = [
+		3,
+		n0,
+		_ALGFURd,
+		0,
+		[_G, _NT],
+		[() => GroupListType, 0]
+	];
+	var AdminListUserAuthEventsRequest$ = [
+		3,
+		n0,
+		_ALUAER,
+		0,
+		[
+			_UPI,
+			_U,
+			_MR,
+			_NT
+		],
+		[
+			0,
+			[() => UsernameType, 0],
+			1,
+			0
+		],
+		2
+	];
+	var AdminListUserAuthEventsResponse$ = [
+		3,
+		n0,
+		_ALUAERd,
+		0,
+		[_AE, _NT],
+		[() => AuthEventsType, 0]
+	];
+	var AdminListUserSessionsRequest$ = [
+		3,
+		n0,
+		_ALUSR,
+		0,
+		[
+			_UPI,
+			_U,
+			_NT
+		],
+		[
+			0,
+			[() => UsernameType, 0],
+			0
+		],
+		2
+	];
+	var AdminListUserSessionsResponse$ = [
+		3,
+		n0,
+		_ALUSRd,
+		0,
+		[_Se, _NT],
+		[[() => SessionsListType, 0], 0]
+	];
+	var AdminRemoveUserFromGroupRequest$ = [
+		3,
+		n0,
+		_ARUFGR,
+		0,
+		[
+			_UPI,
+			_U,
+			_GN
+		],
+		[
+			0,
+			[() => UsernameType, 0],
+			0
+		],
+		3
+	];
+	var AdminResetUserPasswordRequest$ = [
+		3,
+		n0,
+		_ARUPR,
+		0,
+		[
+			_UPI,
+			_U,
+			_CM
+		],
+		[
+			0,
+			[() => UsernameType, 0],
+			128
+		],
+		2
+	];
+	var AdminResetUserPasswordResponse$ = [
+		3,
+		n0,
+		_ARUPRd,
+		0,
+		[],
+		[]
+	];
+	var AdminRespondToAuthChallengeRequest$ = [
+		3,
+		n0,
+		_ARTACR,
+		0,
+		[
+			_UPI,
+			_CI,
+			_CN,
+			_CR,
+			_S,
+			_AM,
+			_CD,
+			_CM
+		],
+		[
+			0,
+			[() => ClientIdType, 0],
+			0,
+			[() => ChallengeResponsesType, 0],
+			[() => SessionType, 0],
+			() => AnalyticsMetadataType$,
+			() => ContextDataType$,
+			128
+		],
+		3
+	];
+	var AdminRespondToAuthChallengeResponse$ = [
+		3,
+		n0,
+		_ARTACRd,
+		0,
+		[
+			_CN,
+			_S,
+			_CP,
+			_AR,
+			_AC
+		],
+		[
+			0,
+			[() => SessionType, 0],
+			128,
+			[() => AuthenticationResultType$, 0],
+			64
+		]
+	];
+	var AdminRevokeUserSessionRequest$ = [
+		3,
+		n0,
+		_ARUSR,
+		0,
+		[
+			_UPI,
+			_U,
+			_SI,
+			_RAS
+		],
+		[
+			0,
+			[() => UsernameType, 0],
+			0,
+			0
+		],
+		3
+	];
+	var AdminRevokeUserSessionResponse$ = [
+		3,
+		n0,
+		_ARUSRd,
+		0,
+		[],
+		[]
+	];
+	var AdminSetUserMFAPreferenceRequest$ = [
+		3,
+		n0,
+		_ASUMFAPR,
+		0,
+		[
+			_U,
+			_UPI,
+			_SMSMS,
+			_STMS,
+			_EMS,
+			_WAMS
+		],
+		[
+			[() => UsernameType, 0],
+			0,
+			() => SMSMfaSettingsType$,
+			() => SoftwareTokenMfaSettingsType$,
+			() => EmailMfaSettingsType$,
+			() => WebAuthnMfaSettingsType$
+		],
+		2
+	];
+	var AdminSetUserMFAPreferenceResponse$ = [
+		3,
+		n0,
+		_ASUMFAPRd,
+		0,
+		[],
+		[]
+	];
+	var AdminSetUserPasswordRequest$ = [
+		3,
+		n0,
+		_ASUPR,
+		0,
+		[
+			_UPI,
+			_U,
+			_P,
+			_Pe
+		],
+		[
+			0,
+			[() => UsernameType, 0],
+			[() => PasswordType, 0],
+			2
+		],
+		3
+	];
+	var AdminSetUserPasswordResponse$ = [
+		3,
+		n0,
+		_ASUPRd,
+		0,
+		[],
+		[]
+	];
+	var AdminSetUserSettingsRequest$ = [
+		3,
+		n0,
+		_ASUSR,
+		0,
+		[
+			_UPI,
+			_U,
+			_MFAO
+		],
+		[
+			0,
+			[() => UsernameType, 0],
+			() => MFAOptionListType
+		],
+		3
+	];
+	var AdminSetUserSettingsResponse$ = [
+		3,
+		n0,
+		_ASUSRd,
+		0,
+		[],
+		[]
+	];
+	var AdminUpdateAuthEventFeedbackRequest$ = [
+		3,
+		n0,
+		_AUAEFR,
+		0,
+		[
+			_UPI,
+			_U,
+			_EI,
+			_FV
+		],
+		[
+			0,
+			[() => UsernameType, 0],
+			0,
+			0
+		],
+		4
+	];
+	var AdminUpdateAuthEventFeedbackResponse$ = [
+		3,
+		n0,
+		_AUAEFRd,
+		0,
+		[],
+		[]
+	];
+	var AdminUpdateDeviceStatusRequest$ = [
+		3,
+		n0,
+		_AUDSR,
+		0,
+		[
+			_UPI,
+			_U,
+			_DK,
+			_DRS
+		],
+		[
+			0,
+			[() => UsernameType, 0],
+			0,
+			0
+		],
+		3
+	];
+	var AdminUpdateDeviceStatusResponse$ = [
+		3,
+		n0,
+		_AUDSRd,
+		0,
+		[],
+		[]
+	];
+	var AdminUpdateUserAttributesRequest$ = [
+		3,
+		n0,
+		_AUUAR,
+		0,
+		[
+			_UPI,
+			_U,
+			_UA,
+			_CM
+		],
+		[
+			0,
+			[() => UsernameType, 0],
+			[() => AttributeListType, 0],
+			128
+		],
+		3
+	];
+	var AdminUpdateUserAttributesResponse$ = [
+		3,
+		n0,
+		_AUUARd,
+		0,
+		[],
+		[]
+	];
+	var AdminUserGlobalSignOutRequest$ = [
+		3,
+		n0,
+		_AUGSOR,
+		0,
+		[_UPI, _U],
+		[0, [() => UsernameType, 0]],
+		2
+	];
+	var AdminUserGlobalSignOutResponse$ = [
+		3,
+		n0,
+		_AUGSORd,
+		0,
+		[],
+		[]
+	];
+	var AdvancedSecurityAdditionalFlowsType$ = [
+		3,
+		n0,
+		_ASAFT,
+		0,
+		[_CAM],
+		[0]
+	];
+	var AnalyticsConfigurationType$ = [
+		3,
+		n0,
+		_ACT,
+		0,
+		[
+			_AI,
+			_AA,
+			_RA,
+			_EIx,
+			_UDS
+		],
+		[
+			0,
+			0,
+			0,
+			0,
+			2
+		]
+	];
+	var AnalyticsMetadataType$ = [
+		3,
+		n0,
+		_AMT,
+		0,
+		[_AEI],
+		[0]
+	];
+	var AssetType$ = [
+		3,
+		n0,
+		_AT,
+		0,
+		[
+			_C,
+			_CMo,
+			_Ex,
+			_B,
+			_RI
+		],
+		[
+			0,
+			0,
+			0,
+			21,
+			0
+		],
+		3
+	];
+	var AssociateSoftwareTokenRequest$ = [
+		3,
+		n0,
+		_ASTR,
+		0,
+		[_ATc, _S],
+		[[() => TokenModelType, 0], [() => SessionType, 0]]
+	];
+	var AssociateSoftwareTokenResponse$ = [
+		3,
+		n0,
+		_ASTRs,
+		0,
+		[_SC, _S],
+		[[() => SecretCodeType, 0], [() => SessionType, 0]]
+	];
+	var AttributeType$ = [
+		3,
+		n0,
+		_ATt,
+		0,
+		[_Na, _V],
+		[0, [() => AttributeValueType, 0]],
+		1
+	];
+	var AuthenticationResultType$ = [
+		3,
+		n0,
+		_ART,
+		0,
+		[
+			_ATc,
+			_EIxp,
+			_TT,
+			_RT,
+			_IT,
+			_NDM
+		],
+		[
+			[() => TokenModelType, 0],
+			1,
+			0,
+			[() => TokenModelType, 0],
+			[() => TokenModelType, 0],
+			() => NewDeviceMetadataType$
+		]
+	];
+	var AuthEventType$ = [
+		3,
+		n0,
+		_AET,
+		0,
+		[
+			_EI,
+			_ET,
+			_CDr,
+			_ER,
+			_ERv,
+			_CR,
+			_ECD,
+			_EF
+		],
+		[
+			0,
+			0,
+			4,
+			0,
+			() => EventRiskType$,
+			() => ChallengeResponseListType,
+			() => EventContextDataType$,
+			() => EventFeedbackType$
+		]
+	];
+	var CancelPointInTimeRecoveryRequest$ = [
+		3,
+		n0,
+		_CPITRR,
+		0,
+		[_UPI, _RIe],
+		[0, 0],
+		2
+	];
+	var CancelPointInTimeRecoveryResponse$ = [
+		3,
+		n0,
+		_CPITRRa,
+		0,
+		[_R],
+		[() => RestorationType$]
+	];
+	var ChallengeResponseType$ = [
+		3,
+		n0,
+		_CRT,
+		0,
+		[_CN, _CRh],
+		[0, 0]
+	];
+	var ChangePasswordRequest$ = [
+		3,
+		n0,
+		_CPR,
+		0,
+		[
+			_PP,
+			_ATc,
+			_PPr
+		],
+		[
+			[() => PasswordType, 0],
+			[() => TokenModelType, 0],
+			[() => PasswordType, 0]
+		],
+		2
+	];
+	var ChangePasswordResponse$ = [
+		3,
+		n0,
+		_CPRh,
+		0,
+		[],
+		[]
+	];
+	var CIMDPolicySummaryType$ = [
+		3,
+		n0,
+		_CIMDPST,
+		0,
+		[
+			_CIMDPI,
+			_PN,
+			_CI,
+			_CDa,
+			_CDr,
+			_LMD
+		],
+		[
+			0,
+			0,
+			[() => ClientIdType, 0],
+			1,
+			4,
+			4
+		],
+		2
+	];
+	var CIMDPolicyType$ = [
+		3,
+		n0,
+		_CIMDPT,
+		0,
+		[
+			_UPI,
+			_CIMDPI,
+			_PN,
+			_CI,
+			_CDa,
+			_URLP,
+			_CDr,
+			_LMD
+		],
+		[
+			0,
+			0,
+			0,
+			[() => ClientIdType, 0],
+			1,
+			64,
+			4,
+			4
+		],
+		3
+	];
+	var ClientAuthenticationResultType$ = [
+		3,
+		n0,
+		_CART,
+		0,
+		[
+			_ATc,
+			_EIxp,
+			_TT
+		],
+		[
+			[() => TokenModelType, 0],
+			1,
+			0
+		]
+	];
+	var ClientMetadataURLType$ = [
+		3,
+		n0,
+		_CMURLT,
+		0,
+		[
+			_URL,
+			_CDac,
+			_ED
+		],
+		[
+			0,
+			4,
+			4
+		],
+		1
+	];
+	var ClientSecretDescriptorType$ = [
+		3,
+		n0,
+		_CSDT,
+		0,
+		[
+			_CSI,
+			_CSV,
+			_CSCD
+		],
+		[
+			0,
+			[() => ClientSecretType, 0],
+			4
+		]
+	];
+	var ClientSSOSessionConfigType$ = [
+		3,
+		n0,
+		_CSSOSCT,
+		0,
+		[_MVM],
+		[1],
+		1
+	];
+	var CloudWatchLogsConfigurationType$ = [
+		3,
+		n0,
+		_CWLCT,
+		0,
+		[_LGA],
+		[0]
+	];
+	var CodeDeliveryDetailsType$ = [
+		3,
+		n0,
+		_CDDT,
+		0,
+		[
+			_Des,
+			_DM,
+			_AN
+		],
+		[
+			0,
+			0,
+			0
+		]
+	];
+	var CompleteWebAuthnRegistrationRequest$ = [
+		3,
+		n0,
+		_CWARR,
+		0,
+		[_ATc, _Cr],
+		[[() => TokenModelType, 0], 15],
+		2
+	];
+	var CompleteWebAuthnRegistrationResponse$ = [
+		3,
+		n0,
+		_CWARRo,
+		0,
+		[],
+		[]
+	];
+	var CompromisedCredentialsActionsType$ = [
+		3,
+		n0,
+		_CCAT,
+		0,
+		[_EA],
+		[0],
+		1
+	];
+	var CompromisedCredentialsRiskConfigurationType$ = [
+		3,
+		n0,
+		_CCRCT,
+		0,
+		[_A, _EFv],
+		[() => CompromisedCredentialsActionsType$, 64],
+		1
+	];
+	var ConfirmDeviceRequest$ = [
+		3,
+		n0,
+		_CDR,
+		0,
+		[
+			_ATc,
+			_DK,
+			_DSVC,
+			_DN
+		],
+		[
+			[() => TokenModelType, 0],
+			0,
+			() => DeviceSecretVerifierConfigType$,
+			0
+		],
+		2
+	];
+	var ConfirmDeviceResponse$ = [
+		3,
+		n0,
+		_CDRo,
+		0,
+		[_UCN],
+		[2]
+	];
+	var ConfirmForgotPasswordRequest$ = [
+		3,
+		n0,
+		_CFPR,
+		0,
+		[
+			_CI,
+			_U,
+			_CC,
+			_P,
+			_SH,
+			_AM,
+			_UCDs,
+			_CM
+		],
+		[
+			[() => ClientIdType, 0],
+			[() => UsernameType, 0],
+			0,
+			[() => PasswordType, 0],
+			[() => SecretHashType, 0],
+			() => AnalyticsMetadataType$,
+			[() => UserContextDataType$, 0],
+			128
+		],
+		4
+	];
+	var ConfirmForgotPasswordResponse$ = [
+		3,
+		n0,
+		_CFPRo,
+		0,
+		[],
+		[]
+	];
+	var ConfirmSignUpRequest$ = [
+		3,
+		n0,
+		_CSUR,
+		0,
+		[
+			_CI,
+			_U,
+			_CC,
+			_SH,
+			_FAC,
+			_AM,
+			_UCDs,
+			_CM,
+			_S
+		],
+		[
+			[() => ClientIdType, 0],
+			[() => UsernameType, 0],
+			0,
+			[() => SecretHashType, 0],
+			2,
+			() => AnalyticsMetadataType$,
+			[() => UserContextDataType$, 0],
+			128,
+			[() => SessionType, 0]
+		],
+		3
+	];
+	var ConfirmSignUpResponse$ = [
+		3,
+		n0,
+		_CSURo,
+		0,
+		[_S],
+		[[() => SessionType, 0]]
+	];
+	var ContextDataType$ = [
+		3,
+		n0,
+		_CDT,
+		0,
+		[
+			_IA,
+			_SN,
+			_SP,
+			_HH,
+			_EDn
+		],
+		[
+			0,
+			0,
+			0,
+			() => HttpHeaderList,
+			0
+		],
+		4
+	];
+	var CreateCIMDPolicyRequest$ = [
+		3,
+		n0,
+		_CCIMDPR,
+		0,
+		[
+			_UPI,
+			_CI,
+			_PN,
+			_URLP,
+			_CDa
+		],
+		[
+			0,
+			[() => ClientIdType, 0],
+			0,
+			64,
+			1
+		],
+		4
+	];
+	var CreateCIMDPolicyResponse$ = [
+		3,
+		n0,
+		_CCIMDPRr,
+		0,
+		[_CIMDP],
+		[[() => CIMDPolicyType$, 0]],
+		1
+	];
+	var CreateGroupRequest$ = [
+		3,
+		n0,
+		_CGR,
+		0,
+		[
+			_GN,
+			_UPI,
+			_Desc,
+			_RA,
+			_Pr
+		],
+		[
+			0,
+			0,
+			0,
+			0,
+			1
+		],
+		2
+	];
+	var CreateGroupResponse$ = [
+		3,
+		n0,
+		_CGRr,
+		0,
+		[_Gr],
+		[() => GroupType$]
+	];
+	var CreateIdentityProviderRequest$ = [
+		3,
+		n0,
+		_CIPR,
+		0,
+		[
+			_UPI,
+			_PNr,
+			_PTr,
+			_PD,
+			_AMt,
+			_II,
+			_AMc
+		],
+		[
+			0,
+			0,
+			0,
+			128,
+			128,
+			64,
+			128
+		],
+		4
+	];
+	var CreateIdentityProviderResponse$ = [
+		3,
+		n0,
+		_CIPRr,
+		0,
+		[_IP],
+		[() => IdentityProviderType$],
+		1
+	];
+	var CreateManagedLoginBrandingRequest$ = [
+		3,
+		n0,
+		_CMLBR,
+		0,
+		[
+			_UPI,
+			_CI,
+			_UCPV,
+			_Set,
+			_As
+		],
+		[
+			0,
+			[() => ClientIdType, 0],
+			2,
+			15,
+			() => AssetListType
+		],
+		2
+	];
+	var CreateManagedLoginBrandingResponse$ = [
+		3,
+		n0,
+		_CMLBRr,
+		0,
+		[_MLB],
+		[() => ManagedLoginBrandingType$]
+	];
+	var CreateResourceServerRequest$ = [
+		3,
+		n0,
+		_CRSR,
+		0,
+		[
+			_UPI,
+			_I,
+			_Na,
+			_Sc
+		],
+		[
+			0,
+			0,
+			0,
+			() => ResourceServerScopeListType
+		],
+		3
+	];
+	var CreateResourceServerResponse$ = [
+		3,
+		n0,
+		_CRSRr,
+		0,
+		[_RS],
+		[() => ResourceServerType$],
+		1
+	];
+	var CreateTermsRequest$ = [
+		3,
+		n0,
+		_CTR,
+		0,
+		[
+			_UPI,
+			_CI,
+			_TN,
+			_TS,
+			_En,
+			_Li
+		],
+		[
+			0,
+			[() => ClientIdType, 0],
+			0,
+			0,
+			0,
+			128
+		],
+		5
+	];
+	var CreateTermsResponse$ = [
+		3,
+		n0,
+		_CTRr,
+		0,
+		[_T],
+		[[() => TermsType$, 0]]
+	];
+	var CreateUserImportJobRequest$ = [
+		3,
+		n0,
+		_CUIJR,
+		0,
+		[
+			_JN,
+			_UPI,
+			_CWLRA,
+			_PHA
+		],
+		[
+			0,
+			0,
+			0,
+			0
+		],
+		3
+	];
+	var CreateUserImportJobResponse$ = [
+		3,
+		n0,
+		_CUIJRr,
+		0,
+		[_UIJ],
+		[() => UserImportJobType$]
+	];
+	var CreateUserPoolClientRequest$ = [
+		3,
+		n0,
+		_CUPCR,
+		0,
+		[
+			_UPI,
+			_CNl,
+			_GS,
+			_CS,
+			_RTV,
+			_ATV,
+			_ITV,
+			_TVU,
+			_RAe,
+			_WA,
+			_EAF,
+			_SIP,
+			_CURL,
+			_LURL,
+			_DRURI,
+			_AOAF,
+			_AOAS,
+			_AOAFUPC,
+			_ACn,
+			_PUEE,
+			_ETR,
+			_EPAUCD,
+			_ASV,
+			_RTR,
+			_PSIAWSSM
+		],
+		[
+			0,
+			0,
+			2,
+			[() => ClientSecretType, 0],
+			1,
+			1,
+			1,
+			() => TokenValidityUnitsType$,
+			64,
+			64,
+			64,
+			64,
+			64,
+			64,
+			0,
+			64,
+			64,
+			2,
+			() => AnalyticsConfigurationType$,
+			0,
+			2,
+			2,
+			1,
+			() => RefreshTokenRotationType$,
+			2
+		],
+		2
+	];
+	var CreateUserPoolClientResponse$ = [
+		3,
+		n0,
+		_CUPCRr,
+		0,
+		[_UPC],
+		[[() => UserPoolClientType$, 0]]
+	];
+	var CreateUserPoolDomainRequest$ = [
+		3,
+		n0,
+		_CUPDR,
+		0,
+		[
+			_Do,
+			_UPI,
+			_MLV,
+			_CDC,
+			_Ro
+		],
+		[
+			0,
+			0,
+			1,
+			() => CustomDomainConfigType$,
+			() => RoutingType$
+		],
+		2
+	];
+	var CreateUserPoolDomainResponse$ = [
+		3,
+		n0,
+		_CUPDRr,
+		0,
+		[
+			_MLV,
+			_CFD,
+			_Ro
+		],
+		[
+			1,
+			0,
+			() => RoutingType$
+		]
+	];
+	var CreateUserPoolReplicaRequest$ = [
+		3,
+		n0,
+		_CUPRR,
+		0,
+		[
+			_UPI,
+			_RN,
+			_UPT
+		],
+		[
+			0,
+			0,
+			128
+		],
+		2
+	];
+	var CreateUserPoolReplicaResponse$ = [
+		3,
+		n0,
+		_CUPRRr,
+		0,
+		[_UPR],
+		[() => UserPoolReplicaType$]
+	];
+	var CreateUserPoolRequest$ = [
+		3,
+		n0,
+		_CUPR,
+		0,
+		[
+			_PNo,
+			_Po,
+			_DP,
+			_LC,
+			_AVA,
+			_AAl,
+			_UAs,
+			_SVM,
+			_EVM,
+			_EVS,
+			_VMT,
+			_SAM,
+			_MC,
+			_UAUS,
+			_DC,
+			_EC,
+			_SCm,
+			_UPT,
+			_ACUC,
+			_Sch,
+			_UPAO,
+			_DCc,
+			_UC,
+			_ARS,
+			_UPTs,
+			_KC,
+			_IC,
+			_ACc
+		],
+		[
+			0,
+			() => UserPoolPolicyType$,
+			0,
+			() => LambdaConfigType$,
+			64,
+			64,
+			64,
+			0,
+			0,
+			0,
+			() => VerificationMessageTemplateType$,
+			0,
+			0,
+			() => UserAttributeUpdateSettingsType$,
+			() => DeviceConfigurationType$,
+			() => EmailConfigurationType$,
+			() => SmsConfigurationType$,
+			128,
+			() => AdminCreateUserConfigType$,
+			() => SchemaAttributesListType,
+			() => UserPoolAddOnsType$,
+			() => DcrConfigurationType$,
+			() => UsernameConfigurationType$,
+			() => AccountRecoverySettingType$,
+			0,
+			() => KeyConfigurationType$,
+			() => IssuerConfigurationType$,
+			() => AcrConfigurationType
+		],
+		1
+	];
+	var CreateUserPoolResponse$ = [
+		3,
+		n0,
+		_CUPRr,
+		0,
+		[_UP],
+		[() => UserPoolType$]
+	];
+	var CustomDomainConfigType$ = [
+		3,
+		n0,
+		_CDCT,
+		0,
+		[_CAe, _SPe],
+		[0, 0],
+		1
+	];
+	var CustomEmailLambdaVersionConfigType$ = [
+		3,
+		n0,
+		_CELVCT,
+		0,
+		[_LV, _LAa],
+		[0, 0],
+		2
+	];
+	var CustomSMSLambdaVersionConfigType$ = [
+		3,
+		n0,
+		_CSMSLVCT,
+		0,
+		[_LV, _LAa],
+		[0, 0],
+		2
+	];
+	var DcrConfigurationType$ = [
+		3,
+		n0,
+		_DCT,
+		0,
+		[
+			_ES,
+			_ODE,
+			_AGT,
+			_ODGT,
+			_AS
+		],
+		[
+			0,
+			2,
+			64,
+			64,
+			64
+		]
+	];
+	var DeleteCIMDPolicyRequest$ = [
+		3,
+		n0,
+		_DCIMDPR,
+		0,
+		[_UPI, _CIMDPI],
+		[0, 0],
+		2
+	];
+	var DeleteCIMDPolicyResponse$ = [
+		3,
+		n0,
+		_DCIMDPRe,
+		0,
+		[],
+		[]
+	];
+	var DeleteGroupRequest$ = [
+		3,
+		n0,
+		_DGR,
+		0,
+		[_GN, _UPI],
+		[0, 0],
+		2
+	];
+	var DeleteIdentityProviderRequest$ = [
+		3,
+		n0,
+		_DIPR,
+		0,
+		[_UPI, _PNr],
+		[0, 0],
+		2
+	];
+	var DeleteManagedLoginBrandingRequest$ = [
+		3,
+		n0,
+		_DMLBR,
+		0,
+		[_MLBI, _UPI],
+		[0, 0],
+		2
+	];
+	var DeleteResourceServerRequest$ = [
+		3,
+		n0,
+		_DRSR,
+		0,
+		[_UPI, _I],
+		[0, 0],
+		2
+	];
+	var DeleteTermsRequest$ = [
+		3,
+		n0,
+		_DTR,
+		0,
+		[_TI, _UPI],
+		[0, 0],
+		2
+	];
+	var DeleteUserAttributesRequest$ = [
+		3,
+		n0,
+		_DUAR,
+		0,
+		[_UAN, _ATc],
+		[64, [() => TokenModelType, 0]],
+		2
+	];
+	var DeleteUserAttributesResponse$ = [
+		3,
+		n0,
+		_DUARe,
+		0,
+		[],
+		[]
+	];
+	var DeleteUserPoolClientRequest$ = [
+		3,
+		n0,
+		_DUPCR,
+		0,
+		[_UPI, _CI],
+		[0, [() => ClientIdType, 0]],
+		2
+	];
+	var DeleteUserPoolClientSecretRequest$ = [
+		3,
+		n0,
+		_DUPCSR,
+		0,
+		[
+			_UPI,
+			_CI,
+			_CSI
+		],
+		[
+			0,
+			[() => ClientIdType, 0],
+			0
+		],
+		3
+	];
+	var DeleteUserPoolClientSecretResponse$ = [
+		3,
+		n0,
+		_DUPCSRe,
+		0,
+		[],
+		[]
+	];
+	var DeleteUserPoolDomainRequest$ = [
+		3,
+		n0,
+		_DUPDR,
+		0,
+		[_Do, _UPI],
+		[0, 0],
+		2
+	];
+	var DeleteUserPoolDomainResponse$ = [
+		3,
+		n0,
+		_DUPDRe,
+		0,
+		[],
+		[]
+	];
+	var DeleteUserPoolReplicaRequest$ = [
+		3,
+		n0,
+		_DUPRR,
+		0,
+		[_UPI, _RN],
+		[0, 0],
+		2
+	];
+	var DeleteUserPoolReplicaResponse$ = [
+		3,
+		n0,
+		_DUPRRe,
+		0,
+		[_UPR],
+		[() => UserPoolReplicaType$]
+	];
+	var DeleteUserPoolRequest$ = [
+		3,
+		n0,
+		_DUPR,
+		0,
+		[_UPI],
+		[0],
+		1
+	];
+	var DeleteUserRequest$ = [
+		3,
+		n0,
+		_DUR,
+		0,
+		[_ATc],
+		[[() => TokenModelType, 0]],
+		1
+	];
+	var DeleteWebAuthnCredentialRequest$ = [
+		3,
+		n0,
+		_DWACR,
+		0,
+		[_ATc, _CIr],
+		[[() => TokenModelType, 0], 0],
+		2
+	];
+	var DeleteWebAuthnCredentialResponse$ = [
+		3,
+		n0,
+		_DWACRe,
+		0,
+		[],
+		[]
+	];
+	var DescribeCIMDPolicyRequest$ = [
+		3,
+		n0,
+		_DCIMDPRes,
+		0,
+		[_UPI, _CIMDPI],
+		[0, 0],
+		2
+	];
+	var DescribeCIMDPolicyResponse$ = [
+		3,
+		n0,
+		_DCIMDPResc,
+		0,
+		[_CIMDP],
+		[[() => CIMDPolicyType$, 0]],
+		1
+	];
+	var DescribeIdentityProviderRequest$ = [
+		3,
+		n0,
+		_DIPRe,
+		0,
+		[_UPI, _PNr],
+		[0, 0],
+		2
+	];
+	var DescribeIdentityProviderResponse$ = [
+		3,
+		n0,
+		_DIPRes,
+		0,
+		[_IP],
+		[() => IdentityProviderType$],
+		1
+	];
+	var DescribeManagedLoginBrandingByClientRequest$ = [
+		3,
+		n0,
+		_DMLBBCR,
+		0,
+		[
+			_UPI,
+			_CI,
+			_RMR
+		],
+		[
+			0,
+			[() => ClientIdType, 0],
+			2
+		],
+		2
+	];
+	var DescribeManagedLoginBrandingByClientResponse$ = [
+		3,
+		n0,
+		_DMLBBCRe,
+		0,
+		[_MLB],
+		[() => ManagedLoginBrandingType$]
+	];
+	var DescribeManagedLoginBrandingRequest$ = [
+		3,
+		n0,
+		_DMLBRe,
+		0,
+		[
+			_UPI,
+			_MLBI,
+			_RMR
+		],
+		[
+			0,
+			0,
+			2
+		],
+		2
+	];
+	var DescribeManagedLoginBrandingResponse$ = [
+		3,
+		n0,
+		_DMLBRes,
+		0,
+		[_MLB],
+		[() => ManagedLoginBrandingType$]
+	];
+	var DescribePointInTimeRecoveryRequest$ = [
+		3,
+		n0,
+		_DPITRR,
+		0,
+		[_UPI, _RIe],
+		[0, 0],
+		2
+	];
+	var DescribePointInTimeRecoveryResponse$ = [
+		3,
+		n0,
+		_DPITRRe,
+		0,
+		[_R],
+		[() => RestorationType$]
+	];
+	var DescribeResourceServerRequest$ = [
+		3,
+		n0,
+		_DRSRe,
+		0,
+		[_UPI, _I],
+		[0, 0],
+		2
+	];
+	var DescribeResourceServerResponse$ = [
+		3,
+		n0,
+		_DRSRes,
+		0,
+		[_RS],
+		[() => ResourceServerType$],
+		1
+	];
+	var DescribeRiskConfigurationRequest$ = [
+		3,
+		n0,
+		_DRCR,
+		0,
+		[_UPI, _CI],
+		[0, [() => ClientIdType, 0]],
+		1
+	];
+	var DescribeRiskConfigurationResponse$ = [
+		3,
+		n0,
+		_DRCRe,
+		0,
+		[_RC],
+		[[() => RiskConfigurationType$, 0]],
+		1
+	];
+	var DescribeTermsByClientRequest$ = [
+		3,
+		n0,
+		_DTBCR,
+		0,
+		[
+			_CI,
+			_UPI,
+			_TN
+		],
+		[
+			[() => ClientIdType, 0],
+			0,
+			0
+		],
+		3
+	];
+	var DescribeTermsByClientResponse$ = [
+		3,
+		n0,
+		_DTBCRe,
+		0,
+		[_T],
+		[[() => TermsType$, 0]]
+	];
+	var DescribeTermsRequest$ = [
+		3,
+		n0,
+		_DTRe,
+		0,
+		[_TI, _UPI],
+		[0, 0],
+		2
+	];
+	var DescribeTermsResponse$ = [
+		3,
+		n0,
+		_DTRes,
+		0,
+		[_T],
+		[[() => TermsType$, 0]]
+	];
+	var DescribeUserImportJobRequest$ = [
+		3,
+		n0,
+		_DUIJR,
+		0,
+		[_UPI, _JI],
+		[0, 0],
+		2
+	];
+	var DescribeUserImportJobResponse$ = [
+		3,
+		n0,
+		_DUIJRe,
+		0,
+		[_UIJ],
+		[() => UserImportJobType$]
+	];
+	var DescribeUserPoolClientRequest$ = [
+		3,
+		n0,
+		_DUPCRe,
+		0,
+		[_UPI, _CI],
+		[0, [() => ClientIdType, 0]],
+		2
+	];
+	var DescribeUserPoolClientResponse$ = [
+		3,
+		n0,
+		_DUPCRes,
+		0,
+		[_UPC],
+		[[() => UserPoolClientType$, 0]]
+	];
+	var DescribeUserPoolDomainRequest$ = [
+		3,
+		n0,
+		_DUPDRes,
+		0,
+		[_Do],
+		[0],
+		1
+	];
+	var DescribeUserPoolDomainResponse$ = [
+		3,
+		n0,
+		_DUPDResc,
+		0,
+		[_DD],
+		[() => DomainDescriptionType$]
+	];
+	var DescribeUserPoolRequest$ = [
+		3,
+		n0,
+		_DUPRe,
+		0,
+		[_UPI],
+		[0],
+		1
+	];
+	var DescribeUserPoolResponse$ = [
+		3,
+		n0,
+		_DUPRes,
+		0,
+		[_UP],
+		[() => UserPoolType$]
+	];
+	var DeviceConfigurationType$ = [
+		3,
+		n0,
+		_DCTe,
+		0,
+		[_CROND, _DOROUP],
+		[2, 2]
+	];
+	var DeviceSecretVerifierConfigType$ = [
+		3,
+		n0,
+		_DSVCT,
+		0,
+		[_PV, _Sa],
+		[0, 0]
+	];
+	var DeviceType$ = [
+		3,
+		n0,
+		_DT,
+		0,
+		[
+			_DK,
+			_DA,
+			_DCD,
+			_DLMD,
+			_DLAD
+		],
+		[
+			0,
+			[() => AttributeListType, 0],
+			4,
+			4,
+			4
+		]
+	];
+	var DomainDescriptionType$ = [
+		3,
+		n0,
+		_DDT,
+		0,
+		[
+			_UPI,
+			_AWSAI,
+			_Do,
+			_SB,
+			_CFDl,
+			_Ve,
+			_St,
+			_CDC,
+			_MLV,
+			_Ro
+		],
+		[
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			() => CustomDomainConfigType$,
+			1,
+			() => RoutingType$
+		]
+	];
+	var EmailConfigurationType$ = [
+		3,
+		n0,
+		_ECT,
+		0,
+		[
+			_SA,
+			_RTEA,
+			_ESA,
+			_F,
+			_CSo
+		],
+		[
+			0,
+			0,
+			0,
+			0,
+			0
+		]
+	];
+	var EmailMfaConfigType$ = [
+		3,
+		n0,
+		_EMCT,
+		0,
+		[_M, _Su],
+		[0, 0]
+	];
+	var EmailMfaSettingsType$ = [
+		3,
+		n0,
+		_EMST,
+		0,
+		[_E, _PM],
+		[2, 2]
+	];
+	var EumsSmsConfigurationType$ = [
+		3,
+		n0,
+		_ESCT,
+		0,
+		[
+			_CAa,
+			_EIx,
+			_OI,
+			_CSN,
+			_IEI,
+			_ITI,
+			_Re
+		],
+		[
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0
+		],
+		1
+	];
+	var EventContextDataType$ = [
+		3,
+		n0,
+		_ECDT,
+		0,
+		[
+			_IA,
+			_DN,
+			_Ti,
+			_Ci,
+			_Co
+		],
+		[
+			0,
+			0,
+			0,
+			0,
+			0
+		]
+	];
+	var EventFeedbackType$ = [
+		3,
+		n0,
+		_EFT,
+		0,
+		[
+			_FV,
+			_Pro,
+			_FD
+		],
+		[
+			0,
+			0,
+			4
+		],
+		2
+	];
+	var EventRiskType$ = [
+		3,
+		n0,
+		_ERT,
+		0,
+		[
+			_RD,
+			_RL,
+			_CCD
+		],
+		[
+			0,
+			0,
+			2
+		]
+	];
+	var FailoverType$ = [
+		3,
+		n0,
+		_FT,
+		0,
+		[_SR, _PRHCI],
+		[0, 0],
+		2
+	];
+	var FirehoseConfigurationType$ = [
+		3,
+		n0,
+		_FCT,
+		0,
+		[_SAt],
+		[0]
+	];
+	var ForgetDeviceRequest$ = [
+		3,
+		n0,
+		_FDR,
+		0,
+		[_DK, _ATc],
+		[0, [() => TokenModelType, 0]],
+		1
+	];
+	var ForgotPasswordRequest$ = [
+		3,
+		n0,
+		_FPR,
+		0,
+		[
+			_CI,
+			_U,
+			_SH,
+			_UCDs,
+			_AM,
+			_CM
+		],
+		[
+			[() => ClientIdType, 0],
+			[() => UsernameType, 0],
+			[() => SecretHashType, 0],
+			[() => UserContextDataType$, 0],
+			() => AnalyticsMetadataType$,
+			128
+		],
+		2
+	];
+	var ForgotPasswordResponse$ = [
+		3,
+		n0,
+		_FPRo,
+		0,
+		[_CDD],
+		[() => CodeDeliveryDetailsType$]
+	];
+	var GetClientTokenRequest$ = [
+		3,
+		n0,
+		_GCTR,
+		0,
+		[
+			_CI,
+			_Sec,
+			_Sc,
+			_CM
+		],
+		[
+			[() => ClientIdType, 0],
+			[() => ClientSecretType, 0],
+			64,
+			128
+		],
+		2
+	];
+	var GetClientTokenResponse$ = [
+		3,
+		n0,
+		_GCTRe,
+		0,
+		[_CAR],
+		[[() => ClientAuthenticationResultType$, 0]]
+	];
+	var GetCSVHeaderRequest$ = [
+		3,
+		n0,
+		_GCSVHR,
+		0,
+		[_UPI],
+		[0],
+		1
+	];
+	var GetCSVHeaderResponse$ = [
+		3,
+		n0,
+		_GCSVHRe,
+		0,
+		[_UPI, _CSVH],
+		[0, 64]
+	];
+	var GetDerivedTokenRequest$ = [
+		3,
+		n0,
+		_GDTR,
+		0,
+		[
+			_CI,
+			_STu,
+			_STT,
+			_CS,
+			_STPN,
+			_ATct,
+			_ATT,
+			_ATPN,
+			_Sc,
+			_Au,
+			_Res,
+			_RTT
+		],
+		[
+			[() => ClientIdType, 0],
+			[() => GetDerivedTokenTokenModelType, 0],
+			0,
+			[() => ClientSecretType, 0],
+			0,
+			[() => GetDerivedTokenTokenModelType, 0],
+			0,
+			0,
+			64,
+			64,
+			64,
+			0
+		],
+		3
+	];
+	var GetDerivedTokenResponse$ = [
+		3,
+		n0,
+		_GDTRe,
+		0,
+		[
+			_ITs,
+			_ITT,
+			_TT,
+			_EIxp,
+			_Sc
+		],
+		[
+			[() => TokenModelType, 0],
+			0,
+			0,
+			1,
+			64
+		],
+		3
+	];
+	var GetDeviceRequest$ = [
+		3,
+		n0,
+		_GDR,
+		0,
+		[_DK, _ATc],
+		[0, [() => TokenModelType, 0]],
+		1
+	];
+	var GetDeviceResponse$ = [
+		3,
+		n0,
+		_GDRe,
+		0,
+		[_D],
+		[[() => DeviceType$, 0]],
+		1
+	];
+	var GetGroupRequest$ = [
+		3,
+		n0,
+		_GGR,
+		0,
+		[_GN, _UPI],
+		[0, 0],
+		2
+	];
+	var GetGroupResponse$ = [
+		3,
+		n0,
+		_GGRe,
+		0,
+		[_Gr],
+		[() => GroupType$]
+	];
+	var GetIdentityProviderByIdentifierRequest$ = [
+		3,
+		n0,
+		_GIPBIR,
+		0,
+		[_UPI, _IId],
+		[0, 0],
+		2
+	];
+	var GetIdentityProviderByIdentifierResponse$ = [
+		3,
+		n0,
+		_GIPBIRe,
+		0,
+		[_IP],
+		[() => IdentityProviderType$],
+		1
+	];
+	var GetLogDeliveryConfigurationRequest$ = [
+		3,
+		n0,
+		_GLDCR,
+		0,
+		[_UPI],
+		[0],
+		1
+	];
+	var GetLogDeliveryConfigurationResponse$ = [
+		3,
+		n0,
+		_GLDCRe,
+		0,
+		[_LDC],
+		[() => LogDeliveryConfigurationType$]
+	];
+	var GetProvisionedLimitRequest$ = [
+		3,
+		n0,
+		_GPLR,
+		0,
+		[_LD],
+		[() => LimitDefinitionType$],
+		1
+	];
+	var GetProvisionedLimitResponse$ = [
+		3,
+		n0,
+		_GPLRe,
+		0,
+		[_L],
+		[() => LimitType$],
+		1
+	];
+	var GetSigningCertificateRequest$ = [
+		3,
+		n0,
+		_GSCR,
+		0,
+		[_UPI],
+		[0],
+		1
+	];
+	var GetSigningCertificateResponse$ = [
+		3,
+		n0,
+		_GSCRe,
+		0,
+		[_Ce],
+		[0]
+	];
+	var GetTokensFromRefreshTokenRequest$ = [
+		3,
+		n0,
+		_GTFRTR,
+		0,
+		[
+			_RT,
+			_CI,
+			_CS,
+			_DK,
+			_CM
+		],
+		[
+			[() => TokenModelType, 0],
+			[() => ClientIdType, 0],
+			[() => ClientSecretType, 0],
+			0,
+			128
+		],
+		2
+	];
+	var GetTokensFromRefreshTokenResponse$ = [
+		3,
+		n0,
+		_GTFRTRe,
+		0,
+		[_AR],
+		[[() => AuthenticationResultType$, 0]]
+	];
+	var GetUICustomizationRequest$ = [
+		3,
+		n0,
+		_GUICR,
+		0,
+		[_UPI, _CI],
+		[0, [() => ClientIdType, 0]],
+		1
+	];
+	var GetUICustomizationResponse$ = [
+		3,
+		n0,
+		_GUICRe,
+		0,
+		[_UIC],
+		[[() => UICustomizationType$, 0]],
+		1
+	];
+	var GetUserAttributeVerificationCodeRequest$ = [
+		3,
+		n0,
+		_GUAVCR,
+		0,
+		[
+			_ATc,
+			_AN,
+			_CM
+		],
+		[
+			[() => TokenModelType, 0],
+			0,
+			128
+		],
+		2
+	];
+	var GetUserAttributeVerificationCodeResponse$ = [
+		3,
+		n0,
+		_GUAVCRe,
+		0,
+		[_CDD],
+		[() => CodeDeliveryDetailsType$]
+	];
+	var GetUserAuthFactorsRequest$ = [
+		3,
+		n0,
+		_GUAFR,
+		0,
+		[_ATc],
+		[[() => TokenModelType, 0]],
+		1
+	];
+	var GetUserAuthFactorsResponse$ = [
+		3,
+		n0,
+		_GUAFRe,
+		0,
+		[
+			_U,
+			_PMS,
+			_UMFASL,
+			_CUAF
+		],
+		[
+			[() => UsernameType, 0],
+			0,
+			64,
+			64
+		],
+		1
+	];
+	var GetUserPoolClientSessionConfigurationRequest$ = [
+		3,
+		n0,
+		_GUPCSCR,
+		0,
+		[_UPI, _CI],
+		[0, [() => ClientIdType, 0]],
+		2
+	];
+	var GetUserPoolClientSessionConfigurationResponse$ = [
+		3,
+		n0,
+		_GUPCSCRe,
+		0,
+		[
+			_UPI,
+			_CI,
+			_SSOS
+		],
+		[
+			0,
+			[() => ClientIdType, 0],
+			() => ClientSSOSessionConfigType$
+		]
+	];
+	var GetUserPoolMfaConfigRequest$ = [
+		3,
+		n0,
+		_GUPMCR,
+		0,
+		[_UPI],
+		[0],
+		1
+	];
+	var GetUserPoolMfaConfigResponse$ = [
+		3,
+		n0,
+		_GUPMCRe,
+		0,
+		[
+			_SMC,
+			_STMC,
+			_EMC,
+			_MC,
+			_WAC
+		],
+		[
+			() => SmsMfaConfigType$,
+			() => SoftwareTokenMfaConfigType$,
+			() => EmailMfaConfigType$,
+			0,
+			() => WebAuthnConfigurationType$
+		]
+	];
+	var GetUserPoolSessionConfigurationRequest$ = [
+		3,
+		n0,
+		_GUPSCR,
+		0,
+		[_UPI],
+		[0],
+		1
+	];
+	var GetUserPoolSessionConfigurationResponse$ = [
+		3,
+		n0,
+		_GUPSCRe,
+		0,
+		[
+			_UPI,
+			_UST,
+			_TSo
+		],
+		[
+			0,
+			0,
+			() => UserPoolTokenSessionConfigType$
+		]
+	];
+	var GetUserRequest$ = [
+		3,
+		n0,
+		_GUR,
+		0,
+		[_ATc],
+		[[() => TokenModelType, 0]],
+		1
+	];
+	var GetUserResponse$ = [
+		3,
+		n0,
+		_GURe,
+		0,
+		[
+			_U,
+			_UA,
+			_MFAO,
+			_PMS,
+			_UMFASL
+		],
+		[
+			[() => UsernameType, 0],
+			[() => AttributeListType, 0],
+			() => MFAOptionListType,
+			0,
+			64
+		],
+		2
+	];
+	var GlobalSignOutRequest$ = [
+		3,
+		n0,
+		_GSOR,
+		0,
+		[_ATc],
+		[[() => TokenModelType, 0]],
+		1
+	];
+	var GlobalSignOutResponse$ = [
+		3,
+		n0,
+		_GSORl,
+		0,
+		[],
+		[]
+	];
+	var GroupType$ = [
+		3,
+		n0,
+		_GT,
+		0,
+		[
+			_GN,
+			_UPI,
+			_Desc,
+			_RA,
+			_Pr,
+			_LMD,
+			_CDr
+		],
+		[
+			0,
+			0,
+			0,
+			0,
+			1,
+			4,
+			4
+		]
+	];
+	var HttpHeader$ = [
+		3,
+		n0,
+		_HHt,
+		0,
+		[_hN, _hV],
+		[0, 0]
+	];
+	var IdentityProviderType$ = [
+		3,
+		n0,
+		_IPT,
+		0,
+		[
+			_UPI,
+			_PNr,
+			_PTr,
+			_PD,
+			_AMt,
+			_II,
+			_AMc,
+			_LMD,
+			_CDr
+		],
+		[
+			0,
+			0,
+			0,
+			128,
+			128,
+			64,
+			128,
+			4,
+			4
+		]
+	];
+	var InboundFederationLambdaType$ = [
+		3,
+		n0,
+		_IFLT,
+		0,
+		[_LV, _LAa],
+		[0, 0],
+		2
+	];
+	var InitiateAuthRequest$ = [
+		3,
+		n0,
+		_IAR,
+		0,
+		[
+			_AF,
+			_CI,
+			_AP,
+			_CM,
+			_AM,
+			_UCDs,
+			_S
+		],
+		[
+			0,
+			[() => ClientIdType, 0],
+			[() => AuthParametersType, 0],
+			128,
+			() => AnalyticsMetadataType$,
+			[() => UserContextDataType$, 0],
+			[() => SessionType, 0]
+		],
+		2
+	];
+	var InitiateAuthResponse$ = [
+		3,
+		n0,
+		_IARn,
+		0,
+		[
+			_CN,
+			_S,
+			_CP,
+			_AR,
+			_AC
+		],
+		[
+			0,
+			[() => SessionType, 0],
+			128,
+			[() => AuthenticationResultType$, 0],
+			64
+		]
+	];
+	var InitiatePointInTimeRecoveryRequest$ = [
+		3,
+		n0,
+		_IPITRR,
+		0,
+		[_UPI, _RTe],
+		[0, 4],
+		2
+	];
+	var InitiatePointInTimeRecoveryResponse$ = [
+		3,
+		n0,
+		_IPITRRn,
+		0,
+		[_R],
+		[() => RestorationType$]
+	];
+	var IssuerConfigurationType$ = [
+		3,
+		n0,
+		_ICT,
+		0,
+		[_Ty],
+		[0]
+	];
+	var KeyConfigurationType$ = [
+		3,
+		n0,
+		_KCT,
+		0,
+		[_KT, _KKA],
+		[0, 0]
+	];
+	var LambdaConfigType$ = [
+		3,
+		n0,
+		_LCT,
+		0,
+		[
+			_PSU,
+			_CMu,
+			_PC,
+			_PA,
+			_PAo,
+			_DAC,
+			_CAC,
+			_VACR,
+			_PTG,
+			_UM,
+			_PTGC,
+			_CSMSS,
+			_CES,
+			_KMSKID,
+			_IF
+		],
+		[
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			() => PreTokenGenerationVersionConfigType$,
+			() => CustomSMSLambdaVersionConfigType$,
+			() => CustomEmailLambdaVersionConfigType$,
+			0,
+			() => InboundFederationLambdaType$
+		]
+	];
+	var LimitDefinitionType$ = [
+		3,
+		n0,
+		_LDT,
+		0,
+		[_LCi, _At],
+		[0, 128],
+		2
+	];
+	var LimitType$ = [
+		3,
+		n0,
+		_LT,
+		0,
+		[
+			_LD,
+			_PLV,
+			_FLV
+		],
+		[
+			() => LimitDefinitionType$,
+			1,
+			1
+		],
+		3
+	];
+	var ListCIMDPoliciesRequest$ = [
+		3,
+		n0,
+		_LCIMDPR,
+		0,
+		[
+			_UPI,
+			_NT,
+			_MR
+		],
+		[
+			0,
+			0,
+			1
+		],
+		1
+	];
+	var ListCIMDPoliciesResponse$ = [
+		3,
+		n0,
+		_LCIMDPRi,
+		0,
+		[_CIMDPo, _NT],
+		[[() => CIMDPolicySummaryListType, 0], 0],
+		1
+	];
+	var ListClientMetadataURLsRequest$ = [
+		3,
+		n0,
+		_LCMURLR,
+		0,
+		[
+			_UPI,
+			_CIMDPI,
+			_NT,
+			_MR
+		],
+		[
+			0,
+			0,
+			0,
+			1
+		],
+		2
+	];
+	var ListClientMetadataURLsResponse$ = [
+		3,
+		n0,
+		_LCMURLRi,
+		0,
+		[_CMURL, _NT],
+		[() => ClientMetadataURLListType, 0],
+		1
+	];
+	var ListDevicesRequest$ = [
+		3,
+		n0,
+		_LDR,
+		0,
+		[
+			_ATc,
+			_L,
+			_PTa
+		],
+		[
+			[() => TokenModelType, 0],
+			1,
+			0
+		],
+		1
+	];
+	var ListDevicesResponse$ = [
+		3,
+		n0,
+		_LDRi,
+		0,
+		[_De, _PTa],
+		[[() => DeviceListType, 0], 0]
+	];
+	var ListGroupsRequest$ = [
+		3,
+		n0,
+		_LGR,
+		0,
+		[
+			_UPI,
+			_L,
+			_NT
+		],
+		[
+			0,
+			1,
+			0
+		],
+		1
+	];
+	var ListGroupsResponse$ = [
+		3,
+		n0,
+		_LGRi,
+		0,
+		[_G, _NT],
+		[() => GroupListType, 0]
+	];
+	var ListIdentityProvidersRequest$ = [
+		3,
+		n0,
+		_LIPR,
+		0,
+		[
+			_UPI,
+			_MR,
+			_NT
+		],
+		[
+			0,
+			1,
+			0
+		],
+		1
+	];
+	var ListIdentityProvidersResponse$ = [
+		3,
+		n0,
+		_LIPRi,
+		0,
+		[_Prov, _NT],
+		[() => ProvidersListType, 0],
+		1
+	];
+	var ListPointInTimeRecoveriesRequest$ = [
+		3,
+		n0,
+		_LPITRR,
+		0,
+		[
+			_UPI,
+			_NT,
+			_MR
+		],
+		[
+			0,
+			0,
+			1
+		],
+		1
+	];
+	var ListPointInTimeRecoveriesResponse$ = [
+		3,
+		n0,
+		_LPITRRi,
+		0,
+		[_Rest, _NT],
+		[() => RestorationListType, 0]
+	];
+	var ListResourceServersRequest$ = [
+		3,
+		n0,
+		_LRSR,
+		0,
+		[
+			_UPI,
+			_MR,
+			_NT
+		],
+		[
+			0,
+			1,
+			0
+		],
+		1
+	];
+	var ListResourceServersResponse$ = [
+		3,
+		n0,
+		_LRSRi,
+		0,
+		[_RSe, _NT],
+		[() => ResourceServersListType, 0],
+		1
+	];
+	var ListTagsForResourceRequest$ = [
+		3,
+		n0,
+		_LTFRR,
+		0,
+		[_RAes],
+		[0],
+		1
+	];
+	var ListTagsForResourceResponse$ = [
+		3,
+		n0,
+		_LTFRRi,
+		0,
+		[_Ta],
+		[128]
+	];
+	var ListTermsRequest$ = [
+		3,
+		n0,
+		_LTR,
+		0,
+		[
+			_UPI,
+			_MR,
+			_NT
+		],
+		[
+			0,
+			1,
+			0
+		],
+		1
+	];
+	var ListTermsResponse$ = [
+		3,
+		n0,
+		_LTRi,
+		0,
+		[_T, _NT],
+		[() => TermsDescriptionListType, 0],
+		1
+	];
+	var ListUserImportJobsRequest$ = [
+		3,
+		n0,
+		_LUIJR,
+		0,
+		[
+			_UPI,
+			_MR,
+			_PTa
+		],
+		[
+			0,
+			1,
+			0
+		],
+		2
+	];
+	var ListUserImportJobsResponse$ = [
+		3,
+		n0,
+		_LUIJRi,
+		0,
+		[_UIJs, _PTa],
+		[() => UserImportJobsListType, 0]
+	];
+	var ListUserPoolClientSecretsRequest$ = [
+		3,
+		n0,
+		_LUPCSR,
+		0,
+		[
+			_UPI,
+			_CI,
+			_NT
+		],
+		[
+			0,
+			[() => ClientIdType, 0],
+			0
+		],
+		2
+	];
+	var ListUserPoolClientSecretsResponse$ = [
+		3,
+		n0,
+		_LUPCSRi,
+		0,
+		[_CSl, _NT],
+		[[() => ClientSecretDescriptorListType, 0], 0]
+	];
+	var ListUserPoolClientsRequest$ = [
+		3,
+		n0,
+		_LUPCR,
+		0,
+		[
+			_UPI,
+			_MR,
+			_NT,
+			_CT
+		],
+		[
+			0,
+			1,
+			0,
+			0
+		],
+		1
+	];
+	var ListUserPoolClientsResponse$ = [
+		3,
+		n0,
+		_LUPCRi,
+		0,
+		[_UPCs, _NT],
+		[[() => UserPoolClientListType, 0], 0]
+	];
+	var ListUserPoolReplicasRequest$ = [
+		3,
+		n0,
+		_LUPRR,
+		0,
+		[_UPI, _NT],
+		[0, 0],
+		1
+	];
+	var ListUserPoolReplicasResponse$ = [
+		3,
+		n0,
+		_LUPRRi,
+		0,
+		[_UPRs, _NT],
+		[() => UserPoolReplicaListType, 0]
+	];
+	var ListUserPoolsRequest$ = [
+		3,
+		n0,
+		_LUPR,
+		0,
+		[_MR, _NT],
+		[1, 0],
+		1
+	];
+	var ListUserPoolsResponse$ = [
+		3,
+		n0,
+		_LUPRi,
+		0,
+		[_UPs, _NT],
+		[() => UserPoolListType, 0]
+	];
+	var ListUserSessionsRequest$ = [
+		3,
+		n0,
+		_LUSR,
+		0,
+		[_ATc, _NT],
+		[[() => TokenModelType, 0], 0],
+		1
+	];
+	var ListUserSessionsResponse$ = [
+		3,
+		n0,
+		_LUSRi,
+		0,
+		[_Se, _NT],
+		[[() => SessionsListType, 0], 0]
+	];
+	var ListUsersInGroupRequest$ = [
+		3,
+		n0,
+		_LUIGR,
+		0,
+		[
+			_UPI,
+			_GN,
+			_L,
+			_NT
+		],
+		[
+			0,
+			0,
+			1,
+			0
+		],
+		2
+	];
+	var ListUsersInGroupResponse$ = [
+		3,
+		n0,
+		_LUIGRi,
+		0,
+		[_Use, _NT],
+		[[() => UsersListType, 0], 0]
+	];
+	var ListUsersRequest$ = [
+		3,
+		n0,
+		_LUR,
+		0,
+		[
+			_UPI,
+			_ATG,
+			_L,
+			_PTa,
+			_Fi
+		],
+		[
+			0,
+			64,
+			1,
+			0,
+			0
+		],
+		1
+	];
+	var ListUsersResponse$ = [
+		3,
+		n0,
+		_LURi,
+		0,
+		[_Use, _PTa],
+		[[() => UsersListType, 0], 0]
+	];
+	var ListWebAuthnCredentialsRequest$ = [
+		3,
+		n0,
+		_LWACR,
+		0,
+		[
+			_ATc,
+			_NT,
+			_MR
+		],
+		[
+			[() => TokenModelType, 0],
+			0,
+			1
+		],
+		1
+	];
+	var ListWebAuthnCredentialsResponse$ = [
+		3,
+		n0,
+		_LWACRi,
+		0,
+		[_Cre, _NT],
+		[() => WebAuthnCredentialDescriptionListType, 0],
+		1
+	];
+	var LogConfigurationType$ = [
+		3,
+		n0,
+		_LCTo,
+		0,
+		[
+			_LL,
+			_ESv,
+			_CWLC,
+			_SCo,
+			_FC
+		],
+		[
+			0,
+			0,
+			() => CloudWatchLogsConfigurationType$,
+			() => S3ConfigurationType$,
+			() => FirehoseConfigurationType$
+		],
+		2
+	];
+	var LogDeliveryConfigurationType$ = [
+		3,
+		n0,
+		_LDCT,
+		0,
+		[_UPI, _LCo],
+		[0, () => LogConfigurationListType],
+		2
+	];
+	var ManagedLoginBrandingType$ = [
+		3,
+		n0,
+		_MLBT,
+		0,
+		[
+			_MLBI,
+			_UPI,
+			_UCPV,
+			_Set,
+			_As,
+			_CDr,
+			_LMD
+		],
+		[
+			0,
+			0,
+			2,
+			15,
+			() => AssetListType,
+			4,
+			4
+		]
+	];
+	var MessageTemplateType$ = [
+		3,
+		n0,
+		_MTT,
+		0,
+		[
+			_SMSM,
+			_EM,
+			_ESm
+		],
+		[
+			0,
+			0,
+			0
+		]
+	];
+	var MFAOptionType$ = [
+		3,
+		n0,
+		_MFAOT,
+		0,
+		[_DM, _AN],
+		[0, 0]
+	];
+	var NewDeviceMetadataType$ = [
+		3,
+		n0,
+		_NDMT,
+		0,
+		[_DK, _DGK],
+		[0, 0]
+	];
+	var NotifyConfigurationType$ = [
+		3,
+		n0,
+		_NCT,
+		0,
+		[
+			_SA,
+			_F,
+			_RTep,
+			_BE,
+			_NAEo,
+			_ME
+		],
+		[
+			0,
+			0,
+			0,
+			() => NotifyEmailType$,
+			() => NotifyEmailType$,
+			() => NotifyEmailType$
+		],
+		1
+	];
+	var NotifyEmailType$ = [
+		3,
+		n0,
+		_NET,
+		0,
+		[
+			_Su,
+			_HB,
+			_TB
+		],
+		[
+			0,
+			0,
+			0
+		],
+		1
+	];
+	var NumberAttributeConstraintsType$ = [
+		3,
+		n0,
+		_NACT,
+		0,
+		[_MV, _MVa],
+		[0, 0]
+	];
+	var PasswordPolicyType$ = [
+		3,
+		n0,
+		_PPT,
+		0,
+		[
+			_ML,
+			_RU,
+			_RLe,
+			_RNe,
+			_RSeq,
+			_PHS,
+			_TPVD
+		],
+		[
+			1,
+			2,
+			2,
+			2,
+			2,
+			1,
+			1
+		]
+	];
+	var PreTokenGenerationVersionConfigType$ = [
+		3,
+		n0,
+		_PTGVCT,
+		0,
+		[_LV, _LAa],
+		[0, 0],
+		2
+	];
+	var ProviderDescription$ = [
+		3,
+		n0,
+		_PDr,
+		0,
+		[
+			_PNr,
+			_PTr,
+			_LMD,
+			_CDr
+		],
+		[
+			0,
+			0,
+			4,
+			4
+		]
+	];
+	var ProviderUserIdentifierType$ = [
+		3,
+		n0,
+		_PUIT,
+		0,
+		[
+			_PNr,
+			_PAN,
+			_PAV
+		],
+		[
+			0,
+			0,
+			0
+		]
+	];
+	var RecoveryOptionType$ = [
+		3,
+		n0,
+		_ROT,
+		0,
+		[_Pri, _Na],
+		[1, 0],
+		2
+	];
+	var RefreshTokenRotationType$ = [
+		3,
+		n0,
+		_RTRT,
+		0,
+		[_Fe, _RGPS],
+		[0, 1],
+		1
+	];
+	var ResendConfirmationCodeRequest$ = [
+		3,
+		n0,
+		_RCCR,
+		0,
+		[
+			_CI,
+			_U,
+			_SH,
+			_UCDs,
+			_AM,
+			_CM
+		],
+		[
+			[() => ClientIdType, 0],
+			[() => UsernameType, 0],
+			[() => SecretHashType, 0],
+			[() => UserContextDataType$, 0],
+			() => AnalyticsMetadataType$,
+			128
+		],
+		2
+	];
+	var ResendConfirmationCodeResponse$ = [
+		3,
+		n0,
+		_RCCRe,
+		0,
+		[_CDD],
+		[() => CodeDeliveryDetailsType$]
+	];
+	var ResourceServerScopeType$ = [
+		3,
+		n0,
+		_RSST,
+		0,
+		[_SNc, _SD],
+		[0, 0],
+		2
+	];
+	var ResourceServerType$ = [
+		3,
+		n0,
+		_RST,
+		0,
+		[
+			_UPI,
+			_I,
+			_Na,
+			_Sc,
+			_MB
+		],
+		[
+			0,
+			0,
+			0,
+			() => ResourceServerScopeListType,
+			0
+		]
+	];
+	var RespondToAuthChallengeRequest$ = [
+		3,
+		n0,
+		_RTACR,
+		0,
+		[
+			_CI,
+			_CN,
+			_S,
+			_CR,
+			_AM,
+			_UCDs,
+			_CM
+		],
+		[
+			[() => ClientIdType, 0],
+			0,
+			[() => SessionType, 0],
+			[() => ChallengeResponsesType, 0],
+			() => AnalyticsMetadataType$,
+			[() => UserContextDataType$, 0],
+			128
+		],
+		2
+	];
+	var RespondToAuthChallengeResponse$ = [
+		3,
+		n0,
+		_RTACRe,
+		0,
+		[
+			_CN,
+			_S,
+			_CP,
+			_AR,
+			_AC
+		],
+		[
+			0,
+			[() => SessionType, 0],
+			128,
+			[() => AuthenticationResultType$, 0],
+			64
+		]
+	];
+	var RestorationDescriptionType$ = [
+		3,
+		n0,
+		_RDT,
+		0,
+		[
+			_RIe,
+			_RSes,
+			_RTe
+		],
+		[
+			0,
+			0,
+			4
+		]
+	];
+	var RestorationType$ = [
+		3,
+		n0,
+		_RTes,
+		0,
+		[
+			_RIe,
+			_RSes,
+			_RTe,
+			_TTr,
+			_RP
+		],
+		[
+			0,
+			0,
+			4,
+			4,
+			() => RestorePreviewListType
+		]
+	];
+	var RestorePreviewType$ = [
+		3,
+		n0,
+		_RPT,
+		0,
+		[
+			_Ent,
+			_CCr,
+			_UCp,
+			_DCe
+		],
+		[
+			0,
+			1,
+			1,
+			1
+		]
+	];
+	var RevokeTokenRequest$ = [
+		3,
+		n0,
+		_RTRe,
+		0,
+		[
+			_To,
+			_CI,
+			_CS,
+			_RAS
+		],
+		[
+			[() => TokenModelType, 0],
+			[() => ClientIdType, 0],
+			[() => ClientSecretType, 0],
+			0
+		],
+		2
+	];
+	var RevokeTokenResponse$ = [
+		3,
+		n0,
+		_RTRev,
+		0,
+		[],
+		[]
+	];
+	var RevokeUserSessionRequest$ = [
+		3,
+		n0,
+		_RUSR,
+		0,
+		[
+			_ATc,
+			_SI,
+			_RAS
+		],
+		[
+			[() => TokenModelType, 0],
+			0,
+			0
+		],
+		2
+	];
+	var RevokeUserSessionResponse$ = [
+		3,
+		n0,
+		_RUSRe,
+		0,
+		[],
+		[]
+	];
+	var RiskConfigurationType$ = [
+		3,
+		n0,
+		_RCT,
+		0,
+		[
+			_UPI,
+			_CI,
+			_CCRC,
+			_ATRC,
+			_REC,
+			_LMD
+		],
+		[
+			0,
+			[() => ClientIdType, 0],
+			() => CompromisedCredentialsRiskConfigurationType$,
+			() => AccountTakeoverRiskConfigurationType$,
+			() => RiskExceptionConfigurationType$,
+			4
+		]
+	];
+	var RiskExceptionConfigurationType$ = [
+		3,
+		n0,
+		_RECT,
+		0,
+		[_BIPRL, _SIPRL],
+		[64, 64]
+	];
+	var RoutingType$ = [
+		3,
+		n0,
+		_RTo,
+		0,
+		[_Fa],
+		[() => FailoverType$]
+	];
+	var S3ConfigurationType$ = [
+		3,
+		n0,
+		_SCTo,
+		0,
+		[_BA],
+		[0]
+	];
+	var SchemaAttributeType$ = [
+		3,
+		n0,
+		_SAT,
+		0,
+		[
+			_Na,
+			_ADT,
+			_DOA,
+			_Mu,
+			_Req,
+			_NAC,
+			_SAC
+		],
+		[
+			0,
+			0,
+			2,
+			2,
+			2,
+			() => NumberAttributeConstraintsType$,
+			() => StringAttributeConstraintsType$
+		]
+	];
+	var SessionDescriptionType$ = [
+		3,
+		n0,
+		_SDT,
+		0,
+		[
+			_SI,
+			_ST,
+			_CI,
+			_CDre,
+			_LAD,
+			_DT,
+			_LIPA,
+			_LLa,
+			_OSI,
+			_ICS
+		],
+		[
+			0,
+			0,
+			[() => ClientIdType, 0],
+			4,
+			4,
+			0,
+			[() => SessionIpAddressType, 0],
+			() => SessionLocationType$,
+			0,
+			2
+		]
+	];
+	var SessionLocationType$ = [
+		3,
+		n0,
+		_SLT,
+		0,
+		[_Ci, _Co],
+		[0, 0]
+	];
+	var SetLogDeliveryConfigurationRequest$ = [
+		3,
+		n0,
+		_SLDCR,
+		0,
+		[_UPI, _LCo],
+		[0, () => LogConfigurationListType],
+		2
+	];
+	var SetLogDeliveryConfigurationResponse$ = [
+		3,
+		n0,
+		_SLDCRe,
+		0,
+		[_LDC],
+		[() => LogDeliveryConfigurationType$]
+	];
+	var SetRiskConfigurationRequest$ = [
+		3,
+		n0,
+		_SRCR,
+		0,
+		[
+			_UPI,
+			_CI,
+			_CCRC,
+			_ATRC,
+			_REC
+		],
+		[
+			0,
+			[() => ClientIdType, 0],
+			() => CompromisedCredentialsRiskConfigurationType$,
+			() => AccountTakeoverRiskConfigurationType$,
+			() => RiskExceptionConfigurationType$
+		],
+		1
+	];
+	var SetRiskConfigurationResponse$ = [
+		3,
+		n0,
+		_SRCRe,
+		0,
+		[_RC],
+		[[() => RiskConfigurationType$, 0]],
+		1
+	];
+	var SetUICustomizationRequest$ = [
+		3,
+		n0,
+		_SUICR,
+		0,
+		[
+			_UPI,
+			_CI,
+			_CSS,
+			_IFm
+		],
+		[
+			0,
+			[() => ClientIdType, 0],
+			0,
+			21
+		],
+		1
+	];
+	var SetUICustomizationResponse$ = [
+		3,
+		n0,
+		_SUICRe,
+		0,
+		[_UIC],
+		[[() => UICustomizationType$, 0]],
+		1
+	];
+	var SetUserMFAPreferenceRequest$ = [
+		3,
+		n0,
+		_SUMFAPR,
+		0,
+		[
+			_ATc,
+			_SMSMS,
+			_STMS,
+			_EMS,
+			_WAMS
+		],
+		[
+			[() => TokenModelType, 0],
+			() => SMSMfaSettingsType$,
+			() => SoftwareTokenMfaSettingsType$,
+			() => EmailMfaSettingsType$,
+			() => WebAuthnMfaSettingsType$
+		],
+		1
+	];
+	var SetUserMFAPreferenceResponse$ = [
+		3,
+		n0,
+		_SUMFAPRe,
+		0,
+		[],
+		[]
+	];
+	var SetUserPoolClientSessionConfigurationRequest$ = [
+		3,
+		n0,
+		_SUPCSCR,
+		0,
+		[
+			_UPI,
+			_CI,
+			_SSOS
+		],
+		[
+			0,
+			[() => ClientIdType, 0],
+			() => ClientSSOSessionConfigType$
+		],
+		3
+	];
+	var SetUserPoolClientSessionConfigurationResponse$ = [
+		3,
+		n0,
+		_SUPCSCRe,
+		0,
+		[
+			_UPI,
+			_CI,
+			_SSOS
+		],
+		[
+			0,
+			[() => ClientIdType, 0],
+			() => ClientSSOSessionConfigType$
+		]
+	];
+	var SetUserPoolMfaConfigRequest$ = [
+		3,
+		n0,
+		_SUPMCR,
+		0,
+		[
+			_UPI,
+			_SMC,
+			_STMC,
+			_EMC,
+			_MC,
+			_WAC
+		],
+		[
+			0,
+			() => SmsMfaConfigType$,
+			() => SoftwareTokenMfaConfigType$,
+			() => EmailMfaConfigType$,
+			0,
+			() => WebAuthnConfigurationType$
+		],
+		1
+	];
+	var SetUserPoolMfaConfigResponse$ = [
+		3,
+		n0,
+		_SUPMCRe,
+		0,
+		[
+			_SMC,
+			_STMC,
+			_EMC,
+			_MC,
+			_WAC
+		],
+		[
+			() => SmsMfaConfigType$,
+			() => SoftwareTokenMfaConfigType$,
+			() => EmailMfaConfigType$,
+			0,
+			() => WebAuthnConfigurationType$
+		]
+	];
+	var SetUserPoolSessionConfigurationRequest$ = [
+		3,
+		n0,
+		_SUPSCR,
+		0,
+		[
+			_UPI,
+			_UST,
+			_TSo
+		],
+		[
+			0,
+			0,
+			() => UserPoolTokenSessionConfigType$
+		],
+		3
+	];
+	var SetUserPoolSessionConfigurationResponse$ = [
+		3,
+		n0,
+		_SUPSCRe,
+		0,
+		[
+			_UPI,
+			_UST,
+			_TSo
+		],
+		[
+			0,
+			0,
+			() => UserPoolTokenSessionConfigType$
+		]
+	];
+	var SetUserSettingsRequest$ = [
+		3,
+		n0,
+		_SUSR,
+		0,
+		[_ATc, _MFAO],
+		[[() => TokenModelType, 0], () => MFAOptionListType],
+		2
+	];
+	var SetUserSettingsResponse$ = [
+		3,
+		n0,
+		_SUSRe,
+		0,
+		[],
+		[]
+	];
+	var SignInPolicyType$ = [
+		3,
+		n0,
+		_SIPT,
+		0,
+		[_AFAF],
+		[64]
+	];
+	var SignUpRequest$ = [
+		3,
+		n0,
+		_SUR,
+		0,
+		[
+			_CI,
+			_U,
+			_SH,
+			_P,
+			_UA,
+			_VD,
+			_AM,
+			_UCDs,
+			_CM
+		],
+		[
+			[() => ClientIdType, 0],
+			[() => UsernameType, 0],
+			[() => SecretHashType, 0],
+			[() => PasswordType, 0],
+			[() => AttributeListType, 0],
+			[() => AttributeListType, 0],
+			() => AnalyticsMetadataType$,
+			[() => UserContextDataType$, 0],
+			128
+		],
+		2
+	];
+	var SignUpResponse$ = [
+		3,
+		n0,
+		_SURi,
+		0,
+		[
+			_UCs,
+			_USs,
+			_CDD,
+			_S
+		],
+		[
+			2,
+			0,
+			() => CodeDeliveryDetailsType$,
+			[() => SessionType, 0]
+		],
+		2
+	];
+	var SmsConfigurationType$ = [
+		3,
+		n0,
+		_SCTm,
+		0,
+		[
+			_SCA,
+			_EIx,
+			_SRn,
+			_ESu
+		],
+		[
+			0,
+			0,
+			0,
+			() => EumsSmsConfigurationType$
+		]
+	];
+	var SmsMfaConfigType$ = [
+		3,
+		n0,
+		_SMCT,
+		0,
+		[_SAM, _SCm],
+		[0, () => SmsConfigurationType$]
+	];
+	var SMSMfaSettingsType$ = [
+		3,
+		n0,
+		_SMSMST,
+		0,
+		[_E, _PM],
+		[2, 2]
+	];
+	var SoftwareTokenMfaConfigType$ = [
+		3,
+		n0,
+		_STMCT,
+		0,
+		[_E],
+		[2]
+	];
+	var SoftwareTokenMfaSettingsType$ = [
+		3,
+		n0,
+		_STMST,
+		0,
+		[_E, _PM],
+		[2, 2]
+	];
+	var StartPointInTimeRecoveryRequest$ = [
+		3,
+		n0,
+		_SPITRR,
+		0,
+		[_UPI, _RIe],
+		[0, 0],
+		2
+	];
+	var StartPointInTimeRecoveryResponse$ = [
+		3,
+		n0,
+		_SPITRRt,
+		0,
+		[_R],
+		[() => RestorationType$]
+	];
+	var StartUserImportJobRequest$ = [
+		3,
+		n0,
+		_SUIJR,
+		0,
+		[_UPI, _JI],
+		[0, 0],
+		2
+	];
+	var StartUserImportJobResponse$ = [
+		3,
+		n0,
+		_SUIJRt,
+		0,
+		[_UIJ],
+		[() => UserImportJobType$]
+	];
+	var StartWebAuthnRegistrationRequest$ = [
+		3,
+		n0,
+		_SWARR,
+		0,
+		[_ATc],
+		[[() => TokenModelType, 0]],
+		1
+	];
+	var StartWebAuthnRegistrationResponse$ = [
+		3,
+		n0,
+		_SWARRt,
+		0,
+		[_CCO],
+		[15],
+		1
+	];
+	var StopUserImportJobRequest$ = [
+		3,
+		n0,
+		_SUIJRto,
+		0,
+		[_UPI, _JI],
+		[0, 0],
+		2
+	];
+	var StopUserImportJobResponse$ = [
+		3,
+		n0,
+		_SUIJRtop,
+		0,
+		[_UIJ],
+		[() => UserImportJobType$]
+	];
+	var StringAttributeConstraintsType$ = [
+		3,
+		n0,
+		_SACT,
+		0,
+		[_MLi, _MLa],
+		[0, 0]
+	];
+	var TagResourceRequest$ = [
+		3,
+		n0,
+		_TRR,
+		0,
+		[_RAes, _Ta],
+		[0, 128],
+		2
+	];
+	var TagResourceResponse$ = [
+		3,
+		n0,
+		_TRRa,
+		0,
+		[],
+		[]
+	];
+	var TermsDescriptionType$ = [
+		3,
+		n0,
+		_TDT,
+		0,
+		[
+			_TI,
+			_TN,
+			_En,
+			_CDr,
+			_LMD
+		],
+		[
+			0,
+			0,
+			0,
+			4,
+			4
+		],
+		5
+	];
+	var TermsType$ = [
+		3,
+		n0,
+		_TTe,
+		0,
+		[
+			_TI,
+			_UPI,
+			_CI,
+			_TN,
+			_TS,
+			_En,
+			_Li,
+			_CDr,
+			_LMD
+		],
+		[
+			0,
+			0,
+			[() => ClientIdType, 0],
+			0,
+			0,
+			0,
+			128,
+			4,
+			4
+		],
+		9
+	];
+	var TokenValidityUnitsType$ = [
+		3,
+		n0,
+		_TVUT,
+		0,
+		[
+			_ATc,
+			_IT,
+			_RT
+		],
+		[
+			0,
+			0,
+			0
+		]
+	];
+	var UICustomizationType$ = [
+		3,
+		n0,
+		_UICT,
+		0,
+		[
+			_UPI,
+			_CI,
+			_IU,
+			_CSS,
+			_CSSV,
+			_LMD,
+			_CDr
+		],
+		[
+			0,
+			[() => ClientIdType, 0],
+			0,
+			0,
+			0,
+			4,
+			4
+		]
+	];
+	var UntagResourceRequest$ = [
+		3,
+		n0,
+		_URR,
+		0,
+		[_RAes, _TK],
+		[0, 64],
+		2
+	];
+	var UntagResourceResponse$ = [
+		3,
+		n0,
+		_URRn,
+		0,
+		[],
+		[]
+	];
+	var UpdateAuthEventFeedbackRequest$ = [
+		3,
+		n0,
+		_UAEFR,
+		0,
+		[
+			_UPI,
+			_U,
+			_EI,
+			_FTe,
+			_FV
+		],
+		[
+			0,
+			[() => UsernameType, 0],
+			0,
+			[() => TokenModelType, 0],
+			0
+		],
+		5
+	];
+	var UpdateAuthEventFeedbackResponse$ = [
+		3,
+		n0,
+		_UAEFRp,
+		0,
+		[],
+		[]
+	];
+	var UpdateCIMDPolicyRequest$ = [
+		3,
+		n0,
+		_UCIMDPR,
+		0,
+		[
+			_UPI,
+			_CIMDPI,
+			_CI,
+			_URLP,
+			_PN,
+			_CDa
+		],
+		[
+			0,
+			0,
+			[() => ClientIdType, 0],
+			64,
+			0,
+			1
+		],
+		4
+	];
+	var UpdateCIMDPolicyResponse$ = [
+		3,
+		n0,
+		_UCIMDPRp,
+		0,
+		[_CIMDP],
+		[[() => CIMDPolicyType$, 0]],
+		1
+	];
+	var UpdateClientMetadataURLStateRequest$ = [
+		3,
+		n0,
+		_UCMURLSR,
+		0,
+		[
+			_UPI,
+			_CIMDPI,
+			_URL,
+			_Ac
+		],
+		[
+			0,
+			0,
+			0,
+			0
+		],
+		4
+	];
+	var UpdateClientMetadataURLStateResponse$ = [
+		3,
+		n0,
+		_UCMURLSRp,
+		0,
+		[],
+		[]
+	];
+	var UpdateDeviceStatusRequest$ = [
+		3,
+		n0,
+		_UDSR,
+		0,
+		[
+			_ATc,
+			_DK,
+			_DRS
+		],
+		[
+			[() => TokenModelType, 0],
+			0,
+			0
+		],
+		2
+	];
+	var UpdateDeviceStatusResponse$ = [
+		3,
+		n0,
+		_UDSRp,
+		0,
+		[],
+		[]
+	];
+	var UpdateGroupRequest$ = [
+		3,
+		n0,
+		_UGR,
+		0,
+		[
+			_GN,
+			_UPI,
+			_Desc,
+			_RA,
+			_Pr
+		],
+		[
+			0,
+			0,
+			0,
+			0,
+			1
+		],
+		2
+	];
+	var UpdateGroupResponse$ = [
+		3,
+		n0,
+		_UGRp,
+		0,
+		[_Gr],
+		[() => GroupType$]
+	];
+	var UpdateIdentityProviderRequest$ = [
+		3,
+		n0,
+		_UIPR,
+		0,
+		[
+			_UPI,
+			_PNr,
+			_PD,
+			_AMt,
+			_II,
+			_AMc
+		],
+		[
+			0,
+			0,
+			128,
+			128,
+			64,
+			128
+		],
+		2
+	];
+	var UpdateIdentityProviderResponse$ = [
+		3,
+		n0,
+		_UIPRp,
+		0,
+		[_IP],
+		[() => IdentityProviderType$],
+		1
+	];
+	var UpdateManagedLoginBrandingRequest$ = [
+		3,
+		n0,
+		_UMLBR,
+		0,
+		[
+			_UPI,
+			_MLBI,
+			_UCPV,
+			_Set,
+			_As
+		],
+		[
+			0,
+			0,
+			2,
+			15,
+			() => AssetListType
+		]
+	];
+	var UpdateManagedLoginBrandingResponse$ = [
+		3,
+		n0,
+		_UMLBRp,
+		0,
+		[_MLB],
+		[() => ManagedLoginBrandingType$]
+	];
+	var UpdateProvisionedLimitRequest$ = [
+		3,
+		n0,
+		_UPLR,
+		0,
+		[_LD, _RLV],
+		[() => LimitDefinitionType$, 1],
+		2
+	];
+	var UpdateProvisionedLimitResponse$ = [
+		3,
+		n0,
+		_UPLRp,
+		0,
+		[_L],
+		[() => LimitType$],
+		1
+	];
+	var UpdateResourceServerRequest$ = [
+		3,
+		n0,
+		_URSR,
+		0,
+		[
+			_UPI,
+			_I,
+			_Na,
+			_Sc
+		],
+		[
+			0,
+			0,
+			0,
+			() => ResourceServerScopeListType
+		],
+		3
+	];
+	var UpdateResourceServerResponse$ = [
+		3,
+		n0,
+		_URSRp,
+		0,
+		[_RS],
+		[() => ResourceServerType$],
+		1
+	];
+	var UpdateTermsRequest$ = [
+		3,
+		n0,
+		_UTR,
+		0,
+		[
+			_TI,
+			_UPI,
+			_TN,
+			_TS,
+			_En,
+			_Li
+		],
+		[
+			0,
+			0,
+			0,
+			0,
+			0,
+			128
+		],
+		2
+	];
+	var UpdateTermsResponse$ = [
+		3,
+		n0,
+		_UTRp,
+		0,
+		[_T],
+		[[() => TermsType$, 0]]
+	];
+	var UpdateUserAttributesRequest$ = [
+		3,
+		n0,
+		_UUAR,
+		0,
+		[
+			_UA,
+			_ATc,
+			_CM
+		],
+		[
+			[() => AttributeListType, 0],
+			[() => TokenModelType, 0],
+			128
+		],
+		2
+	];
+	var UpdateUserAttributesResponse$ = [
+		3,
+		n0,
+		_UUARp,
+		0,
+		[_CDDL],
+		[() => CodeDeliveryDetailsListType]
+	];
+	var UpdateUserPoolClientRequest$ = [
+		3,
+		n0,
+		_UUPCR,
+		0,
+		[
+			_UPI,
+			_CI,
+			_CNl,
+			_RTV,
+			_ATV,
+			_ITV,
+			_TVU,
+			_RAe,
+			_WA,
+			_EAF,
+			_SIP,
+			_CURL,
+			_LURL,
+			_DRURI,
+			_AOAF,
+			_AOAS,
+			_AOAFUPC,
+			_ACn,
+			_PUEE,
+			_ETR,
+			_EPAUCD,
+			_ASV,
+			_RTR,
+			_PSIAWSSM
+		],
+		[
+			0,
+			[() => ClientIdType, 0],
+			0,
+			1,
+			1,
+			1,
+			() => TokenValidityUnitsType$,
+			64,
+			64,
+			64,
+			64,
+			64,
+			64,
+			0,
+			64,
+			64,
+			2,
+			() => AnalyticsConfigurationType$,
+			0,
+			2,
+			2,
+			1,
+			() => RefreshTokenRotationType$,
+			2
+		],
+		2
+	];
+	var UpdateUserPoolClientResponse$ = [
+		3,
+		n0,
+		_UUPCRp,
+		0,
+		[_UPC],
+		[[() => UserPoolClientType$, 0]]
+	];
+	var UpdateUserPoolDomainRequest$ = [
+		3,
+		n0,
+		_UUPDR,
+		0,
+		[
+			_Do,
+			_UPI,
+			_MLV,
+			_CDC,
+			_Ro
+		],
+		[
+			0,
+			0,
+			1,
+			() => CustomDomainConfigType$,
+			() => RoutingType$
+		],
+		2
+	];
+	var UpdateUserPoolDomainResponse$ = [
+		3,
+		n0,
+		_UUPDRp,
+		0,
+		[
+			_MLV,
+			_CFD,
+			_Ro
+		],
+		[
+			1,
+			0,
+			() => RoutingType$
+		]
+	];
+	var UpdateUserPoolReplicaRequest$ = [
+		3,
+		n0,
+		_UUPRR,
+		0,
+		[
+			_UPI,
+			_RN,
+			_St
+		],
+		[
+			0,
+			0,
+			0
+		],
+		3
+	];
+	var UpdateUserPoolReplicaResponse$ = [
+		3,
+		n0,
+		_UUPRRp,
+		0,
+		[_UPR],
+		[() => UserPoolReplicaType$]
+	];
+	var UpdateUserPoolRequest$ = [
+		3,
+		n0,
+		_UUPR,
+		0,
+		[
+			_UPI,
+			_Po,
+			_DP,
+			_LC,
+			_AVA,
+			_SVM,
+			_EVM,
+			_EVS,
+			_VMT,
+			_SAM,
+			_UAUS,
+			_MC,
+			_DC,
+			_EC,
+			_SCm,
+			_UPT,
+			_ACUC,
+			_UPAO,
+			_DCc,
+			_ARS,
+			_PNo,
+			_UPTs,
+			_KC,
+			_IC,
+			_ACc
+		],
+		[
+			0,
+			() => UserPoolPolicyType$,
+			0,
+			() => LambdaConfigType$,
+			64,
+			0,
+			0,
+			0,
+			() => VerificationMessageTemplateType$,
+			0,
+			() => UserAttributeUpdateSettingsType$,
+			0,
+			() => DeviceConfigurationType$,
+			() => EmailConfigurationType$,
+			() => SmsConfigurationType$,
+			128,
+			() => AdminCreateUserConfigType$,
+			() => UserPoolAddOnsType$,
+			() => DcrConfigurationType$,
+			() => AccountRecoverySettingType$,
+			0,
+			0,
+			() => KeyConfigurationType$,
+			() => IssuerConfigurationType$,
+			() => AcrConfigurationType
+		],
+		1
+	];
+	var UpdateUserPoolResponse$ = [
+		3,
+		n0,
+		_UUPRp,
+		0,
+		[],
+		[]
+	];
+	var UserAttributeUpdateSettingsType$ = [
+		3,
+		n0,
+		_UAUST,
+		0,
+		[_ARVBU],
+		[64]
+	];
+	var UserContextDataType$ = [
+		3,
+		n0,
+		_UCDT,
+		8,
+		[_IA, _EDn],
+		[0, 0]
+	];
+	var UserImportJobType$ = [
+		3,
+		n0,
+		_UIJT,
+		0,
+		[
+			_JN,
+			_JI,
+			_UPI,
+			_PSUr,
+			_CDr,
+			_SDt,
+			_CDo,
+			_St,
+			_CWLRA,
+			_IUm,
+			_SUk,
+			_FU,
+			_CMom,
+			_PHA
+		],
+		[
+			0,
+			0,
+			0,
+			0,
+			4,
+			4,
+			4,
+			0,
+			0,
+			1,
+			1,
+			1,
+			0,
+			0
+		]
+	];
+	var UsernameConfigurationType$ = [
+		3,
+		n0,
+		_UCT,
+		0,
+		[_CSa],
+		[2],
+		1
+	];
+	var UserPoolAddOnsType$ = [
+		3,
+		n0,
+		_UPAOT,
+		0,
+		[_ASM, _ASAF],
+		[0, () => AdvancedSecurityAdditionalFlowsType$],
+		1
+	];
+	var UserPoolClientDescription$ = [
+		3,
+		n0,
+		_UPCD,
+		0,
+		[
+			_CI,
+			_UPI,
+			_CNl
+		],
+		[
+			[() => ClientIdType, 0],
+			0,
+			0
+		]
+	];
+	var UserPoolClientType$ = [
+		3,
+		n0,
+		_UPCT,
+		0,
+		[
+			_UPI,
+			_CNl,
+			_CI,
+			_CS,
+			_CSA,
+			_LMD,
+			_CDr,
+			_RTV,
+			_ATV,
+			_ITV,
+			_TVU,
+			_RAe,
+			_WA,
+			_EAF,
+			_SIP,
+			_CURL,
+			_LURL,
+			_DRURI,
+			_AOAF,
+			_AOAS,
+			_AOAFUPC,
+			_ACn,
+			_PUEE,
+			_ETR,
+			_EPAUCD,
+			_ASV,
+			_RTR,
+			_CT
+		],
+		[
+			0,
+			0,
+			[() => ClientIdType, 0],
+			[() => ClientSecretType, 0],
+			0,
+			4,
+			4,
+			1,
+			1,
+			1,
+			() => TokenValidityUnitsType$,
+			64,
+			64,
+			64,
+			64,
+			64,
+			64,
+			0,
+			64,
+			64,
+			2,
+			() => AnalyticsConfigurationType$,
+			0,
+			2,
+			2,
+			1,
+			() => RefreshTokenRotationType$,
+			0
+		]
+	];
+	var UserPoolDescriptionType$ = [
+		3,
+		n0,
+		_UPDT,
+		0,
+		[
+			_Id,
+			_Na,
+			_LC,
+			_St,
+			_LMD,
+			_CDr,
+			_RR
+		],
+		[
+			0,
+			0,
+			() => LambdaConfigType$,
+			0,
+			4,
+			4,
+			64
+		]
+	];
+	var UserPoolPolicyType$ = [
+		3,
+		n0,
+		_UPPT,
+		0,
+		[_PPa, _SIPi],
+		[() => PasswordPolicyType$, () => SignInPolicyType$]
+	];
+	var UserPoolReplicaType$ = [
+		3,
+		n0,
+		_UPRT,
+		0,
+		[
+			_RN,
+			_St,
+			_Rol,
+			_UPA
+		],
+		[
+			0,
+			0,
+			0,
+			0
+		]
+	];
+	var UserPoolTokenSessionConfigType$ = [
+		3,
+		n0,
+		_UPTSCT,
+		0,
+		[_MPU],
+		[1],
+		1
+	];
+	var UserPoolType$ = [
+		3,
+		n0,
+		_UPTse,
+		0,
+		[
+			_Id,
+			_Na,
+			_Po,
+			_DP,
+			_LC,
+			_St,
+			_LMD,
+			_CDr,
+			_SAc,
+			_AVA,
+			_AAl,
+			_UAs,
+			_SVM,
+			_EVM,
+			_EVS,
+			_VMT,
+			_SAM,
+			_UAUS,
+			_MC,
+			_DC,
+			_ENOU,
+			_EC,
+			_SCm,
+			_UPT,
+			_SCF,
+			_ECF,
+			_Do,
+			_CDu,
+			_ACUC,
+			_UPAO,
+			_DCc,
+			_UC,
+			_Ar,
+			_ARS,
+			_UPTs,
+			_KC,
+			_IC,
+			_ACc
+		],
+		[
+			0,
+			0,
+			() => UserPoolPolicyType$,
+			0,
+			() => LambdaConfigType$,
+			0,
+			4,
+			4,
+			() => SchemaAttributesListType,
+			64,
+			64,
+			64,
+			0,
+			0,
+			0,
+			() => VerificationMessageTemplateType$,
+			0,
+			() => UserAttributeUpdateSettingsType$,
+			0,
+			() => DeviceConfigurationType$,
+			1,
+			() => EmailConfigurationType$,
+			() => SmsConfigurationType$,
+			128,
+			0,
+			0,
+			0,
+			0,
+			() => AdminCreateUserConfigType$,
+			() => UserPoolAddOnsType$,
+			() => DcrConfigurationType$,
+			() => UsernameConfigurationType$,
+			0,
+			() => AccountRecoverySettingType$,
+			0,
+			() => KeyConfigurationType$,
+			() => IssuerConfigurationType$,
+			() => AcrConfigurationType
+		]
+	];
+	var UserType$ = [
+		3,
+		n0,
+		_UTs,
+		0,
+		[
+			_U,
+			_At,
+			_UCD,
+			_ULMD,
+			_E,
+			_US,
+			_MFAO
+		],
+		[
+			[() => UsernameType, 0],
+			[() => AttributeListType, 0],
+			4,
+			4,
+			2,
+			0,
+			() => MFAOptionListType
+		]
+	];
+	var VerificationMessageTemplateType$ = [
+		3,
+		n0,
+		_VMTT,
+		0,
+		[
+			_SM,
+			_EM,
+			_ESm,
+			_EMBL,
+			_ESBL,
+			_DEO
+		],
+		[
+			0,
+			0,
+			0,
+			0,
+			0,
+			0
+		]
+	];
+	var VerifySoftwareTokenRequest$ = [
+		3,
+		n0,
+		_VSTR,
+		0,
+		[
+			_UCse,
+			_ATc,
+			_S,
+			_FDN
+		],
+		[
+			[() => SoftwareTokenMFAUserCodeType, 0],
+			[() => TokenModelType, 0],
+			[() => SessionType, 0],
+			0
+		],
+		1
+	];
+	var VerifySoftwareTokenResponse$ = [
+		3,
+		n0,
+		_VSTRe,
+		0,
+		[_St, _S],
+		[0, [() => SessionType, 0]]
+	];
+	var VerifyUserAttributeRequest$ = [
+		3,
+		n0,
+		_VUAR,
+		0,
+		[
+			_ATc,
+			_AN,
+			_Cod
+		],
+		[
+			[() => TokenModelType, 0],
+			0,
+			0
+		],
+		3
+	];
+	var VerifyUserAttributeResponse$ = [
+		3,
+		n0,
+		_VUARe,
+		0,
+		[],
+		[]
+	];
+	var WebAuthnConfigurationType$ = [
+		3,
+		n0,
+		_WACT,
+		0,
+		[
+			_RPI,
+			_UV,
+			_FCa
+		],
+		[
+			0,
+			0,
+			0
+		]
+	];
+	var WebAuthnCredentialDescription$ = [
+		3,
+		n0,
+		_WACD,
+		0,
+		[
+			_CIr,
+			_FCN,
+			_RPI,
+			_ATu,
+			_CAr,
+			_AAu
+		],
+		[
+			0,
+			0,
+			0,
+			64,
+			4,
+			0
+		],
+		5
+	];
+	var WebAuthnMfaSettingsType$ = [
+		3,
+		n0,
+		_WAMST,
+		0,
+		[_E],
+		[2]
+	];
+	var __Unit = "unit";
+	var AssetListType = [
+		1,
+		n0,
+		_ALT,
+		0,
+		() => AssetType$
+	];
+	var AttributeListType = [
+		1,
+		n0,
+		_ALTt,
+		0,
+		[() => AttributeType$, 0]
+	];
+	var AuthEventsType = [
+		1,
+		n0,
+		_AETu,
+		0,
+		() => AuthEventType$
+	];
+	var ChallengeResponseListType = [
+		1,
+		n0,
+		_CRLT,
+		0,
+		() => ChallengeResponseType$
+	];
+	var CIMDPolicySummaryListType = [
+		1,
+		n0,
+		_CIMDPSLT,
+		0,
+		[() => CIMDPolicySummaryType$, 0]
+	];
+	var ClientMetadataURLListType = [
+		1,
+		n0,
+		_CMURLLT,
+		0,
+		() => ClientMetadataURLType$
+	];
+	var ClientSecretDescriptorListType = [
+		1,
+		n0,
+		_CSDLT,
+		0,
+		[() => ClientSecretDescriptorType$, 0]
+	];
+	var CodeDeliveryDetailsListType = [
+		1,
+		n0,
+		_CDDLT,
+		0,
+		() => CodeDeliveryDetailsType$
+	];
+	var CustomAttributesListType = [
+		1,
+		n0,
+		_CALT,
+		0,
+		() => SchemaAttributeType$
+	];
+	var DeviceListType = [
+		1,
+		n0,
+		_DLT,
+		0,
+		[() => DeviceType$, 0]
+	];
+	var GroupListType = [
+		1,
+		n0,
+		_GLT,
+		0,
+		() => GroupType$
+	];
+	var HttpHeaderList = [
+		1,
+		n0,
+		_HHL,
+		0,
+		() => HttpHeader$
+	];
+	var LogConfigurationListType = [
+		1,
+		n0,
+		_LCLT,
+		0,
+		() => LogConfigurationType$
+	];
+	var MFAOptionListType = [
+		1,
+		n0,
+		_MFAOLT,
+		0,
+		() => MFAOptionType$
+	];
+	var ProvidersListType = [
+		1,
+		n0,
+		_PLT,
+		0,
+		() => ProviderDescription$
+	];
+	var RecoveryMechanismsType = [
+		1,
+		n0,
+		_RMT,
+		0,
+		() => RecoveryOptionType$
+	];
+	var ResourceServerScopeListType = [
+		1,
+		n0,
+		_RSSLT,
+		0,
+		() => ResourceServerScopeType$
+	];
+	var ResourceServersListType = [
+		1,
+		n0,
+		_RSLT,
+		0,
+		() => ResourceServerType$
+	];
+	var RestorationListType = [
+		1,
+		n0,
+		_RLT,
+		0,
+		() => RestorationDescriptionType$
+	];
+	var RestorePreviewListType = [
+		1,
+		n0,
+		_RPLT,
+		0,
+		() => RestorePreviewType$
+	];
+	var SchemaAttributesListType = [
+		1,
+		n0,
+		_SALT,
+		0,
+		() => SchemaAttributeType$
+	];
+	var SessionsListType = [
+		1,
+		n0,
+		_SLTe,
+		0,
+		[() => SessionDescriptionType$, 0]
+	];
+	var TermsDescriptionListType = [
+		1,
+		n0,
+		_TDLT,
+		0,
+		() => TermsDescriptionType$
+	];
+	var UserImportJobsListType = [
+		1,
+		n0,
+		_UIJLT,
+		0,
+		() => UserImportJobType$
+	];
+	var UserPoolClientListType = [
+		1,
+		n0,
+		_UPCLT,
+		0,
+		[() => UserPoolClientDescription$, 0]
+	];
+	var UserPoolListType = [
+		1,
+		n0,
+		_UPLT,
+		0,
+		() => UserPoolDescriptionType$
+	];
+	var UserPoolReplicaListType = [
+		1,
+		n0,
+		_UPRLT,
+		0,
+		() => UserPoolReplicaType$
+	];
+	var UsersListType = [
+		1,
+		n0,
+		_ULT,
+		0,
+		[() => UserType$, 0]
+	];
+	var WebAuthnCredentialDescriptionListType = [
+		1,
+		n0,
+		_WACDLT,
+		0,
+		() => WebAuthnCredentialDescription$
+	];
+	var AcrConfigurationType = [
+		2,
+		n0,
+		_ACTc,
+		0,
+		0,
+		() => AcrLevelConfigType$
+	];
+	var AuthParametersType = [
+		2,
+		n0,
+		_APT,
+		8,
+		0,
+		0
+	];
+	var ChallengeResponsesType = [
+		2,
+		n0,
+		_CRTh,
+		8,
+		0,
+		0
+	];
+	var AddCustomAttributes$ = [
+		9,
+		n0,
+		_ACA,
+		0,
+		() => AddCustomAttributesRequest$,
+		() => AddCustomAttributesResponse$
+	];
+	var AddUserPoolClientSecret$ = [
+		9,
+		n0,
+		_AUPCS,
+		0,
+		() => AddUserPoolClientSecretRequest$,
+		() => AddUserPoolClientSecretResponse$
+	];
+	var AdminAddUserToGroup$ = [
+		9,
+		n0,
+		_AAUTG,
+		0,
+		() => AdminAddUserToGroupRequest$,
+		() => __Unit
+	];
+	var AdminConfirmSignUp$ = [
+		9,
+		n0,
+		_ACSU,
+		0,
+		() => AdminConfirmSignUpRequest$,
+		() => AdminConfirmSignUpResponse$
+	];
+	var AdminCreateUser$ = [
+		9,
+		n0,
+		_ACU,
+		0,
+		() => AdminCreateUserRequest$,
+		() => AdminCreateUserResponse$
+	];
+	var AdminDeleteSoftwareToken$ = [
+		9,
+		n0,
+		_ADST,
+		0,
+		() => AdminDeleteSoftwareTokenRequest$,
+		() => AdminDeleteSoftwareTokenResponse$
+	];
+	var AdminDeleteUser$ = [
+		9,
+		n0,
+		_ADU,
+		0,
+		() => AdminDeleteUserRequest$,
+		() => __Unit
+	];
+	var AdminDeleteUserAttributes$ = [
+		9,
+		n0,
+		_ADUA,
+		0,
+		() => AdminDeleteUserAttributesRequest$,
+		() => AdminDeleteUserAttributesResponse$
+	];
+	var AdminDisableProviderForUser$ = [
+		9,
+		n0,
+		_ADPFU,
+		0,
+		() => AdminDisableProviderForUserRequest$,
+		() => AdminDisableProviderForUserResponse$
+	];
+	var AdminDisableUser$ = [
+		9,
+		n0,
+		_ADUd,
+		0,
+		() => AdminDisableUserRequest$,
+		() => AdminDisableUserResponse$
+	];
+	var AdminEnableUser$ = [
+		9,
+		n0,
+		_AEU,
+		0,
+		() => AdminEnableUserRequest$,
+		() => AdminEnableUserResponse$
+	];
+	var AdminForgetDevice$ = [
+		9,
+		n0,
+		_AFD,
+		0,
+		() => AdminForgetDeviceRequest$,
+		() => __Unit
+	];
+	var AdminGetDevice$ = [
+		9,
+		n0,
+		_AGD,
+		0,
+		() => AdminGetDeviceRequest$,
+		() => AdminGetDeviceResponse$
+	];
+	var AdminGetUser$ = [
+		9,
+		n0,
+		_AGU,
+		0,
+		() => AdminGetUserRequest$,
+		() => AdminGetUserResponse$
+	];
+	var AdminGetUserAuthFactors$ = [
+		9,
+		n0,
+		_AGUAF,
+		0,
+		() => AdminGetUserAuthFactorsRequest$,
+		() => AdminGetUserAuthFactorsResponse$
+	];
+	var AdminInitiateAuth$ = [
+		9,
+		n0,
+		_AIA,
+		0,
+		() => AdminInitiateAuthRequest$,
+		() => AdminInitiateAuthResponse$
+	];
+	var AdminLinkProviderForUser$ = [
+		9,
+		n0,
+		_ALPFU,
+		0,
+		() => AdminLinkProviderForUserRequest$,
+		() => AdminLinkProviderForUserResponse$
+	];
+	var AdminListDevices$ = [
+		9,
+		n0,
+		_ALD,
+		0,
+		() => AdminListDevicesRequest$,
+		() => AdminListDevicesResponse$
+	];
+	var AdminListGroupsForUser$ = [
+		9,
+		n0,
+		_ALGFU,
+		0,
+		() => AdminListGroupsForUserRequest$,
+		() => AdminListGroupsForUserResponse$
+	];
+	var AdminListUserAuthEvents$ = [
+		9,
+		n0,
+		_ALUAE,
+		0,
+		() => AdminListUserAuthEventsRequest$,
+		() => AdminListUserAuthEventsResponse$
+	];
+	var AdminListUserSessions$ = [
+		9,
+		n0,
+		_ALUS,
+		0,
+		() => AdminListUserSessionsRequest$,
+		() => AdminListUserSessionsResponse$
+	];
+	var AdminRemoveUserFromGroup$ = [
+		9,
+		n0,
+		_ARUFG,
+		0,
+		() => AdminRemoveUserFromGroupRequest$,
+		() => __Unit
+	];
+	var AdminResetUserPassword$ = [
+		9,
+		n0,
+		_ARUP,
+		0,
+		() => AdminResetUserPasswordRequest$,
+		() => AdminResetUserPasswordResponse$
+	];
+	var AdminRespondToAuthChallenge$ = [
+		9,
+		n0,
+		_ARTAC,
+		0,
+		() => AdminRespondToAuthChallengeRequest$,
+		() => AdminRespondToAuthChallengeResponse$
+	];
+	var AdminRevokeUserSession$ = [
+		9,
+		n0,
+		_ARUS,
+		0,
+		() => AdminRevokeUserSessionRequest$,
+		() => AdminRevokeUserSessionResponse$
+	];
+	var AdminSetUserMFAPreference$ = [
+		9,
+		n0,
+		_ASUMFAP,
+		0,
+		() => AdminSetUserMFAPreferenceRequest$,
+		() => AdminSetUserMFAPreferenceResponse$
+	];
+	var AdminSetUserPassword$ = [
+		9,
+		n0,
+		_ASUP,
+		0,
+		() => AdminSetUserPasswordRequest$,
+		() => AdminSetUserPasswordResponse$
+	];
+	var AdminSetUserSettings$ = [
+		9,
+		n0,
+		_ASUS,
+		0,
+		() => AdminSetUserSettingsRequest$,
+		() => AdminSetUserSettingsResponse$
+	];
+	var AdminUpdateAuthEventFeedback$ = [
+		9,
+		n0,
+		_AUAEF,
+		0,
+		() => AdminUpdateAuthEventFeedbackRequest$,
+		() => AdminUpdateAuthEventFeedbackResponse$
+	];
+	var AdminUpdateDeviceStatus$ = [
+		9,
+		n0,
+		_AUDS,
+		0,
+		() => AdminUpdateDeviceStatusRequest$,
+		() => AdminUpdateDeviceStatusResponse$
+	];
+	var AdminUpdateUserAttributes$ = [
+		9,
+		n0,
+		_AUUA,
+		0,
+		() => AdminUpdateUserAttributesRequest$,
+		() => AdminUpdateUserAttributesResponse$
+	];
+	var AdminUserGlobalSignOut$ = [
+		9,
+		n0,
+		_AUGSO,
+		0,
+		() => AdminUserGlobalSignOutRequest$,
+		() => AdminUserGlobalSignOutResponse$
+	];
+	var AssociateSoftwareToken$ = [
+		9,
+		n0,
+		_AST,
+		0,
+		() => AssociateSoftwareTokenRequest$,
+		() => AssociateSoftwareTokenResponse$
+	];
+	var CancelPointInTimeRecovery$ = [
+		9,
+		n0,
+		_CPITR,
+		0,
+		() => CancelPointInTimeRecoveryRequest$,
+		() => CancelPointInTimeRecoveryResponse$
+	];
+	var ChangePassword$ = [
+		9,
+		n0,
+		_CPh,
+		0,
+		() => ChangePasswordRequest$,
+		() => ChangePasswordResponse$
+	];
+	var CompleteWebAuthnRegistration$ = [
+		9,
+		n0,
+		_CWAR,
+		0,
+		() => CompleteWebAuthnRegistrationRequest$,
+		() => CompleteWebAuthnRegistrationResponse$
+	];
+	var ConfirmDevice$ = [
+		9,
+		n0,
+		_CDon,
+		0,
+		() => ConfirmDeviceRequest$,
+		() => ConfirmDeviceResponse$
+	];
+	var ConfirmForgotPassword$ = [
+		9,
+		n0,
+		_CFP,
+		0,
+		() => ConfirmForgotPasswordRequest$,
+		() => ConfirmForgotPasswordResponse$
+	];
+	var ConfirmSignUp$ = [
+		9,
+		n0,
+		_CSU,
+		0,
+		() => ConfirmSignUpRequest$,
+		() => ConfirmSignUpResponse$
+	];
+	var CreateCIMDPolicy$ = [
+		9,
+		n0,
+		_CCIMDP,
+		0,
+		() => CreateCIMDPolicyRequest$,
+		() => CreateCIMDPolicyResponse$
+	];
+	var CreateGroup$ = [
+		9,
+		n0,
+		_CG,
+		0,
+		() => CreateGroupRequest$,
+		() => CreateGroupResponse$
+	];
+	var CreateIdentityProvider$ = [
+		9,
+		n0,
+		_CIP,
+		0,
+		() => CreateIdentityProviderRequest$,
+		() => CreateIdentityProviderResponse$
+	];
+	var CreateManagedLoginBranding$ = [
+		9,
+		n0,
+		_CMLB,
+		0,
+		() => CreateManagedLoginBrandingRequest$,
+		() => CreateManagedLoginBrandingResponse$
+	];
+	var CreateResourceServer$ = [
+		9,
+		n0,
+		_CRS,
+		0,
+		() => CreateResourceServerRequest$,
+		() => CreateResourceServerResponse$
+	];
+	var CreateTerms$ = [
+		9,
+		n0,
+		_CTr,
+		0,
+		() => CreateTermsRequest$,
+		() => CreateTermsResponse$
+	];
+	var CreateUserImportJob$ = [
+		9,
+		n0,
+		_CUIJ,
+		0,
+		() => CreateUserImportJobRequest$,
+		() => CreateUserImportJobResponse$
+	];
+	var CreateUserPool$ = [
+		9,
+		n0,
+		_CUP,
+		0,
+		() => CreateUserPoolRequest$,
+		() => CreateUserPoolResponse$
+	];
+	var CreateUserPoolClient$ = [
+		9,
+		n0,
+		_CUPC,
+		0,
+		() => CreateUserPoolClientRequest$,
+		() => CreateUserPoolClientResponse$
+	];
+	var CreateUserPoolDomain$ = [
+		9,
+		n0,
+		_CUPD,
+		0,
+		() => CreateUserPoolDomainRequest$,
+		() => CreateUserPoolDomainResponse$
+	];
+	var CreateUserPoolReplica$ = [
+		9,
+		n0,
+		_CUPRre,
+		0,
+		() => CreateUserPoolReplicaRequest$,
+		() => CreateUserPoolReplicaResponse$
+	];
+	var DeleteCIMDPolicy$ = [
+		9,
+		n0,
+		_DCIMDP,
+		0,
+		() => DeleteCIMDPolicyRequest$,
+		() => DeleteCIMDPolicyResponse$
+	];
+	var DeleteGroup$ = [
+		9,
+		n0,
+		_DG,
+		0,
+		() => DeleteGroupRequest$,
+		() => __Unit
+	];
+	var DeleteIdentityProvider$ = [
+		9,
+		n0,
+		_DIP,
+		0,
+		() => DeleteIdentityProviderRequest$,
+		() => __Unit
+	];
+	var DeleteManagedLoginBranding$ = [
+		9,
+		n0,
+		_DMLB,
+		0,
+		() => DeleteManagedLoginBrandingRequest$,
+		() => __Unit
+	];
+	var DeleteResourceServer$ = [
+		9,
+		n0,
+		_DRSe,
+		0,
+		() => DeleteResourceServerRequest$,
+		() => __Unit
+	];
+	var DeleteTerms$ = [
+		9,
+		n0,
+		_DTe,
+		0,
+		() => DeleteTermsRequest$,
+		() => __Unit
+	];
+	var DeleteUser$ = [
+		9,
+		n0,
+		_DUe,
+		0,
+		() => DeleteUserRequest$,
+		() => __Unit
+	];
+	var DeleteUserAttributes$ = [
+		9,
+		n0,
+		_DUA,
+		0,
+		() => DeleteUserAttributesRequest$,
+		() => DeleteUserAttributesResponse$
+	];
+	var DeleteUserPool$ = [
+		9,
+		n0,
+		_DUP,
+		0,
+		() => DeleteUserPoolRequest$,
+		() => __Unit
+	];
+	var DeleteUserPoolClient$ = [
+		9,
+		n0,
+		_DUPC,
+		0,
+		() => DeleteUserPoolClientRequest$,
+		() => __Unit
+	];
+	var DeleteUserPoolClientSecret$ = [
+		9,
+		n0,
+		_DUPCS,
+		0,
+		() => DeleteUserPoolClientSecretRequest$,
+		() => DeleteUserPoolClientSecretResponse$
+	];
+	var DeleteUserPoolDomain$ = [
+		9,
+		n0,
+		_DUPD,
+		0,
+		() => DeleteUserPoolDomainRequest$,
+		() => DeleteUserPoolDomainResponse$
+	];
+	var DeleteUserPoolReplica$ = [
+		9,
+		n0,
+		_DUPRel,
+		0,
+		() => DeleteUserPoolReplicaRequest$,
+		() => DeleteUserPoolReplicaResponse$
+	];
+	var DeleteWebAuthnCredential$ = [
+		9,
+		n0,
+		_DWAC,
+		0,
+		() => DeleteWebAuthnCredentialRequest$,
+		() => DeleteWebAuthnCredentialResponse$
+	];
+	var DescribeCIMDPolicy$ = [
+		9,
+		n0,
+		_DCIMDPe,
+		0,
+		() => DescribeCIMDPolicyRequest$,
+		() => DescribeCIMDPolicyResponse$
+	];
+	var DescribeIdentityProvider$ = [
+		9,
+		n0,
+		_DIPe,
+		0,
+		() => DescribeIdentityProviderRequest$,
+		() => DescribeIdentityProviderResponse$
+	];
+	var DescribeManagedLoginBranding$ = [
+		9,
+		n0,
+		_DMLBe,
+		0,
+		() => DescribeManagedLoginBrandingRequest$,
+		() => DescribeManagedLoginBrandingResponse$
+	];
+	var DescribeManagedLoginBrandingByClient$ = [
+		9,
+		n0,
+		_DMLBBC,
+		0,
+		() => DescribeManagedLoginBrandingByClientRequest$,
+		() => DescribeManagedLoginBrandingByClientResponse$
+	];
+	var DescribePointInTimeRecovery$ = [
+		9,
+		n0,
+		_DPITR,
+		0,
+		() => DescribePointInTimeRecoveryRequest$,
+		() => DescribePointInTimeRecoveryResponse$
+	];
+	var DescribeResourceServer$ = [
+		9,
+		n0,
+		_DRSes,
+		0,
+		() => DescribeResourceServerRequest$,
+		() => DescribeResourceServerResponse$
+	];
+	var DescribeRiskConfiguration$ = [
+		9,
+		n0,
+		_DRC,
+		0,
+		() => DescribeRiskConfigurationRequest$,
+		() => DescribeRiskConfigurationResponse$
+	];
+	var DescribeTerms$ = [
+		9,
+		n0,
+		_DTes,
+		0,
+		() => DescribeTermsRequest$,
+		() => DescribeTermsResponse$
+	];
+	var DescribeTermsByClient$ = [
+		9,
+		n0,
+		_DTBC,
+		0,
+		() => DescribeTermsByClientRequest$,
+		() => DescribeTermsByClientResponse$
+	];
+	var DescribeUserImportJob$ = [
+		9,
+		n0,
+		_DUIJ,
+		0,
+		() => DescribeUserImportJobRequest$,
+		() => DescribeUserImportJobResponse$
+	];
+	var DescribeUserPool$ = [
+		9,
+		n0,
+		_DUPe,
+		0,
+		() => DescribeUserPoolRequest$,
+		() => DescribeUserPoolResponse$
+	];
+	var DescribeUserPoolClient$ = [
+		9,
+		n0,
+		_DUPCe,
+		0,
+		() => DescribeUserPoolClientRequest$,
+		() => DescribeUserPoolClientResponse$
+	];
+	var DescribeUserPoolDomain$ = [
+		9,
+		n0,
+		_DUPDe,
+		0,
+		() => DescribeUserPoolDomainRequest$,
+		() => DescribeUserPoolDomainResponse$
+	];
+	var ForgetDevice$ = [
+		9,
+		n0,
+		_FDo,
+		0,
+		() => ForgetDeviceRequest$,
+		() => __Unit
+	];
+	var ForgotPassword$ = [
+		9,
+		n0,
+		_FP,
+		0,
+		() => ForgotPasswordRequest$,
+		() => ForgotPasswordResponse$
+	];
+	var GetClientToken$ = [
+		9,
+		n0,
+		_GCT,
+		0,
+		() => GetClientTokenRequest$,
+		() => GetClientTokenResponse$
+	];
+	var GetCSVHeader$ = [
+		9,
+		n0,
+		_GCSVH,
+		0,
+		() => GetCSVHeaderRequest$,
+		() => GetCSVHeaderResponse$
+	];
+	var GetDerivedToken$ = [
+		9,
+		n0,
+		_GDT,
+		0,
+		() => GetDerivedTokenRequest$,
+		() => GetDerivedTokenResponse$
+	];
+	var GetDevice$ = [
+		9,
+		n0,
+		_GD,
+		0,
+		() => GetDeviceRequest$,
+		() => GetDeviceResponse$
+	];
+	var GetGroup$ = [
+		9,
+		n0,
+		_GG,
+		0,
+		() => GetGroupRequest$,
+		() => GetGroupResponse$
+	];
+	var GetIdentityProviderByIdentifier$ = [
+		9,
+		n0,
+		_GIPBI,
+		0,
+		() => GetIdentityProviderByIdentifierRequest$,
+		() => GetIdentityProviderByIdentifierResponse$
+	];
+	var GetLogDeliveryConfiguration$ = [
+		9,
+		n0,
+		_GLDC,
+		0,
+		() => GetLogDeliveryConfigurationRequest$,
+		() => GetLogDeliveryConfigurationResponse$
+	];
+	var GetProvisionedLimit$ = [
+		9,
+		n0,
+		_GPL,
+		0,
+		() => GetProvisionedLimitRequest$,
+		() => GetProvisionedLimitResponse$
+	];
+	var GetSigningCertificate$ = [
+		9,
+		n0,
+		_GSC,
+		0,
+		() => GetSigningCertificateRequest$,
+		() => GetSigningCertificateResponse$
+	];
+	var GetTokensFromRefreshToken$ = [
+		9,
+		n0,
+		_GTFRT,
+		0,
+		() => GetTokensFromRefreshTokenRequest$,
+		() => GetTokensFromRefreshTokenResponse$
+	];
+	var GetUICustomization$ = [
+		9,
+		n0,
+		_GUIC,
+		0,
+		() => GetUICustomizationRequest$,
+		() => GetUICustomizationResponse$
+	];
+	var GetUser$ = [
+		9,
+		n0,
+		_GU,
+		0,
+		() => GetUserRequest$,
+		() => GetUserResponse$
+	];
+	var GetUserAttributeVerificationCode$ = [
+		9,
+		n0,
+		_GUAVC,
+		0,
+		() => GetUserAttributeVerificationCodeRequest$,
+		() => GetUserAttributeVerificationCodeResponse$
+	];
+	var GetUserAuthFactors$ = [
+		9,
+		n0,
+		_GUAF,
+		0,
+		() => GetUserAuthFactorsRequest$,
+		() => GetUserAuthFactorsResponse$
+	];
+	var GetUserPoolClientSessionConfiguration$ = [
+		9,
+		n0,
+		_GUPCSC,
+		0,
+		() => GetUserPoolClientSessionConfigurationRequest$,
+		() => GetUserPoolClientSessionConfigurationResponse$
+	];
+	var GetUserPoolMfaConfig$ = [
+		9,
+		n0,
+		_GUPMC,
+		0,
+		() => GetUserPoolMfaConfigRequest$,
+		() => GetUserPoolMfaConfigResponse$
+	];
+	var GetUserPoolSessionConfiguration$ = [
+		9,
+		n0,
+		_GUPSC,
+		0,
+		() => GetUserPoolSessionConfigurationRequest$,
+		() => GetUserPoolSessionConfigurationResponse$
+	];
+	var GlobalSignOut$ = [
+		9,
+		n0,
+		_GSO,
+		0,
+		() => GlobalSignOutRequest$,
+		() => GlobalSignOutResponse$
+	];
+	var InitiateAuth$ = [
+		9,
+		n0,
+		_IAn,
+		0,
+		() => InitiateAuthRequest$,
+		() => InitiateAuthResponse$
+	];
+	var InitiatePointInTimeRecovery$ = [
+		9,
+		n0,
+		_IPITR,
+		0,
+		() => InitiatePointInTimeRecoveryRequest$,
+		() => InitiatePointInTimeRecoveryResponse$
+	];
+	var ListCIMDPolicies$ = [
+		9,
+		n0,
+		_LCIMDP,
+		0,
+		() => ListCIMDPoliciesRequest$,
+		() => ListCIMDPoliciesResponse$
+	];
+	var ListClientMetadataURLs$ = [
+		9,
+		n0,
+		_LCMURL,
+		0,
+		() => ListClientMetadataURLsRequest$,
+		() => ListClientMetadataURLsResponse$
+	];
+	var ListDevices$ = [
+		9,
+		n0,
+		_LDi,
+		0,
+		() => ListDevicesRequest$,
+		() => ListDevicesResponse$
+	];
+	var ListGroups$ = [
+		9,
+		n0,
+		_LG,
+		0,
+		() => ListGroupsRequest$,
+		() => ListGroupsResponse$
+	];
+	var ListIdentityProviders$ = [
+		9,
+		n0,
+		_LIP,
+		0,
+		() => ListIdentityProvidersRequest$,
+		() => ListIdentityProvidersResponse$
+	];
+	var ListPointInTimeRecoveries$ = [
+		9,
+		n0,
+		_LPITR,
+		0,
+		() => ListPointInTimeRecoveriesRequest$,
+		() => ListPointInTimeRecoveriesResponse$
+	];
+	var ListResourceServers$ = [
+		9,
+		n0,
+		_LRS,
+		0,
+		() => ListResourceServersRequest$,
+		() => ListResourceServersResponse$
+	];
+	var ListTagsForResource$ = [
+		9,
+		n0,
+		_LTFR,
+		0,
+		() => ListTagsForResourceRequest$,
+		() => ListTagsForResourceResponse$
+	];
+	var ListTerms$ = [
+		9,
+		n0,
+		_LTi,
+		0,
+		() => ListTermsRequest$,
+		() => ListTermsResponse$
+	];
+	var ListUserImportJobs$ = [
+		9,
+		n0,
+		_LUIJ,
+		0,
+		() => ListUserImportJobsRequest$,
+		() => ListUserImportJobsResponse$
+	];
+	var ListUserPoolClients$ = [
+		9,
+		n0,
+		_LUPC,
+		0,
+		() => ListUserPoolClientsRequest$,
+		() => ListUserPoolClientsResponse$
+	];
+	var ListUserPoolClientSecrets$ = [
+		9,
+		n0,
+		_LUPCS,
+		0,
+		() => ListUserPoolClientSecretsRequest$,
+		() => ListUserPoolClientSecretsResponse$
+	];
+	var ListUserPoolReplicas$ = [
+		9,
+		n0,
+		_LUPRis,
+		0,
+		() => ListUserPoolReplicasRequest$,
+		() => ListUserPoolReplicasResponse$
+	];
+	var ListUserPools$ = [
+		9,
+		n0,
+		_LUP,
+		0,
+		() => ListUserPoolsRequest$,
+		() => ListUserPoolsResponse$
+	];
+	var ListUsers$ = [
+		9,
+		n0,
+		_LU,
+		0,
+		() => ListUsersRequest$,
+		() => ListUsersResponse$
+	];
+	var ListUserSessions$ = [
+		9,
+		n0,
+		_LUS,
+		0,
+		() => ListUserSessionsRequest$,
+		() => ListUserSessionsResponse$
+	];
+	var ListUsersInGroup$ = [
+		9,
+		n0,
+		_LUIG,
+		0,
+		() => ListUsersInGroupRequest$,
+		() => ListUsersInGroupResponse$
+	];
+	var ListWebAuthnCredentials$ = [
+		9,
+		n0,
+		_LWAC,
+		0,
+		() => ListWebAuthnCredentialsRequest$,
+		() => ListWebAuthnCredentialsResponse$
+	];
+	var ResendConfirmationCode$ = [
+		9,
+		n0,
+		_RCC,
+		0,
+		() => ResendConfirmationCodeRequest$,
+		() => ResendConfirmationCodeResponse$
+	];
+	var RespondToAuthChallenge$ = [
+		9,
+		n0,
+		_RTAC,
+		0,
+		() => RespondToAuthChallengeRequest$,
+		() => RespondToAuthChallengeResponse$
+	];
+	var RevokeToken$ = [
+		9,
+		n0,
+		_RTev,
+		0,
+		() => RevokeTokenRequest$,
+		() => RevokeTokenResponse$
+	];
+	var RevokeUserSession$ = [
+		9,
+		n0,
+		_RUS,
+		0,
+		() => RevokeUserSessionRequest$,
+		() => RevokeUserSessionResponse$
+	];
+	var SetLogDeliveryConfiguration$ = [
+		9,
+		n0,
+		_SLDC,
+		0,
+		() => SetLogDeliveryConfigurationRequest$,
+		() => SetLogDeliveryConfigurationResponse$
+	];
+	var SetRiskConfiguration$ = [
+		9,
+		n0,
+		_SRC,
+		0,
+		() => SetRiskConfigurationRequest$,
+		() => SetRiskConfigurationResponse$
+	];
+	var SetUICustomization$ = [
+		9,
+		n0,
+		_SUIC,
+		0,
+		() => SetUICustomizationRequest$,
+		() => SetUICustomizationResponse$
+	];
+	var SetUserMFAPreference$ = [
+		9,
+		n0,
+		_SUMFAP,
+		0,
+		() => SetUserMFAPreferenceRequest$,
+		() => SetUserMFAPreferenceResponse$
+	];
+	var SetUserPoolClientSessionConfiguration$ = [
+		9,
+		n0,
+		_SUPCSC,
+		0,
+		() => SetUserPoolClientSessionConfigurationRequest$,
+		() => SetUserPoolClientSessionConfigurationResponse$
+	];
+	var SetUserPoolMfaConfig$ = [
+		9,
+		n0,
+		_SUPMC,
+		0,
+		() => SetUserPoolMfaConfigRequest$,
+		() => SetUserPoolMfaConfigResponse$
+	];
+	var SetUserPoolSessionConfiguration$ = [
+		9,
+		n0,
+		_SUPSC,
+		0,
+		() => SetUserPoolSessionConfigurationRequest$,
+		() => SetUserPoolSessionConfigurationResponse$
+	];
+	var SetUserSettings$ = [
+		9,
+		n0,
+		_SUS,
+		0,
+		() => SetUserSettingsRequest$,
+		() => SetUserSettingsResponse$
+	];
+	var SignUp$ = [
+		9,
+		n0,
+		_SUi,
+		0,
+		() => SignUpRequest$,
+		() => SignUpResponse$
+	];
+	var StartPointInTimeRecovery$ = [
+		9,
+		n0,
+		_SPITR,
+		0,
+		() => StartPointInTimeRecoveryRequest$,
+		() => StartPointInTimeRecoveryResponse$
+	];
+	var StartUserImportJob$ = [
+		9,
+		n0,
+		_SUIJ,
+		0,
+		() => StartUserImportJobRequest$,
+		() => StartUserImportJobResponse$
+	];
+	var StartWebAuthnRegistration$ = [
+		9,
+		n0,
+		_SWAR,
+		0,
+		() => StartWebAuthnRegistrationRequest$,
+		() => StartWebAuthnRegistrationResponse$
+	];
+	var StopUserImportJob$ = [
+		9,
+		n0,
+		_SUIJt,
+		0,
+		() => StopUserImportJobRequest$,
+		() => StopUserImportJobResponse$
+	];
+	var TagResource$ = [
+		9,
+		n0,
+		_TR,
+		0,
+		() => TagResourceRequest$,
+		() => TagResourceResponse$
+	];
+	var UntagResource$ = [
+		9,
+		n0,
+		_UR,
+		0,
+		() => UntagResourceRequest$,
+		() => UntagResourceResponse$
+	];
+	var UpdateAuthEventFeedback$ = [
+		9,
+		n0,
+		_UAEF,
+		0,
+		() => UpdateAuthEventFeedbackRequest$,
+		() => UpdateAuthEventFeedbackResponse$
+	];
+	var UpdateCIMDPolicy$ = [
+		9,
+		n0,
+		_UCIMDP,
+		0,
+		() => UpdateCIMDPolicyRequest$,
+		() => UpdateCIMDPolicyResponse$
+	];
+	var UpdateClientMetadataURLState$ = [
+		9,
+		n0,
+		_UCMURLS,
+		0,
+		() => UpdateClientMetadataURLStateRequest$,
+		() => UpdateClientMetadataURLStateResponse$
+	];
+	var UpdateDeviceStatus$ = [
+		9,
+		n0,
+		_UDSp,
+		0,
+		() => UpdateDeviceStatusRequest$,
+		() => UpdateDeviceStatusResponse$
+	];
+	var UpdateGroup$ = [
+		9,
+		n0,
+		_UG,
+		0,
+		() => UpdateGroupRequest$,
+		() => UpdateGroupResponse$
+	];
+	var UpdateIdentityProvider$ = [
+		9,
+		n0,
+		_UIP,
+		0,
+		() => UpdateIdentityProviderRequest$,
+		() => UpdateIdentityProviderResponse$
+	];
+	var UpdateManagedLoginBranding$ = [
+		9,
+		n0,
+		_UMLB,
+		0,
+		() => UpdateManagedLoginBrandingRequest$,
+		() => UpdateManagedLoginBrandingResponse$
+	];
+	var UpdateProvisionedLimit$ = [
+		9,
+		n0,
+		_UPL,
+		0,
+		() => UpdateProvisionedLimitRequest$,
+		() => UpdateProvisionedLimitResponse$
+	];
+	var UpdateResourceServer$ = [
+		9,
+		n0,
+		_URS,
+		0,
+		() => UpdateResourceServerRequest$,
+		() => UpdateResourceServerResponse$
+	];
+	var UpdateTerms$ = [
+		9,
+		n0,
+		_UTp,
+		0,
+		() => UpdateTermsRequest$,
+		() => UpdateTermsResponse$
+	];
+	var UpdateUserAttributes$ = [
+		9,
+		n0,
+		_UUA,
+		0,
+		() => UpdateUserAttributesRequest$,
+		() => UpdateUserAttributesResponse$
+	];
+	var UpdateUserPool$ = [
+		9,
+		n0,
+		_UUP,
+		0,
+		() => UpdateUserPoolRequest$,
+		() => UpdateUserPoolResponse$
+	];
+	var UpdateUserPoolClient$ = [
+		9,
+		n0,
+		_UUPC,
+		0,
+		() => UpdateUserPoolClientRequest$,
+		() => UpdateUserPoolClientResponse$
+	];
+	var UpdateUserPoolDomain$ = [
+		9,
+		n0,
+		_UUPD,
+		0,
+		() => UpdateUserPoolDomainRequest$,
+		() => UpdateUserPoolDomainResponse$
+	];
+	var UpdateUserPoolReplica$ = [
+		9,
+		n0,
+		_UUPRpd,
+		0,
+		() => UpdateUserPoolReplicaRequest$,
+		() => UpdateUserPoolReplicaResponse$
+	];
+	var VerifySoftwareToken$ = [
+		9,
+		n0,
+		_VST,
+		0,
+		() => VerifySoftwareTokenRequest$,
+		() => VerifySoftwareTokenResponse$
+	];
+	var VerifyUserAttribute$ = [
+		9,
+		n0,
+		_VUA,
+		0,
+		() => VerifyUserAttributeRequest$,
+		() => VerifyUserAttributeResponse$
+	];
+	const getRuntimeConfig$1 = (config) => {
+		return {
+			apiVersion: "2016-04-18",
+			base64Decoder: config?.base64Decoder ?? fromBase64,
+			base64Encoder: config?.base64Encoder ?? toBase64,
+			disableHostPrefix: config?.disableHostPrefix ?? false,
+			endpointProvider: config?.endpointProvider ?? defaultEndpointResolver,
+			extensions: config?.extensions ?? [],
+			httpAuthSchemeProvider: config?.httpAuthSchemeProvider ?? defaultCognitoIdentityProviderHttpAuthSchemeProvider,
+			httpAuthSchemes: config?.httpAuthSchemes ?? [{
+				schemeId: "aws.auth#sigv4",
+				identityProvider: (ipc) => ipc.getIdentityProvider("aws.auth#sigv4"),
+				signer: new AwsSdkSigV4Signer()
+			}, {
+				schemeId: "smithy.api#noAuth",
+				identityProvider: (ipc) => ipc.getIdentityProvider("smithy.api#noAuth") || (async () => ({})),
+				signer: new NoAuthSigner()
+			}],
+			logger: config?.logger ?? new NoOpLogger(),
+			protocol: config?.protocol ?? AwsJson1_1Protocol,
+			protocolSettings: config?.protocolSettings ?? {
+				defaultNamespace: "com.amazonaws.cognitoidentityprovider",
+				errorTypeRegistries,
+				xmlNamespace: "http://cognito-idp.amazonaws.com/doc/2016-04-18/",
+				version: "2016-04-18",
+				serviceTarget: "AWSCognitoIdentityProviderService"
+			},
+			serviceId: config?.serviceId ?? "Cognito Identity Provider",
+			sha256: config?.sha256 ?? Sha256,
+			urlParser: config?.urlParser ?? parseUrl,
+			utf8Decoder: config?.utf8Decoder ?? fromUtf8,
+			utf8Encoder: config?.utf8Encoder ?? toUtf8
+		};
+	};
+	const getRuntimeConfig = (config) => {
+		emitWarningIfUnsupportedVersion(process.version);
+		const defaultsMode = resolveDefaultsModeConfig(config);
+		const defaultConfigProvider = () => defaultsMode().then(loadConfigsForDefaultMode);
+		const clientSharedValues = getRuntimeConfig$1(config);
+		emitWarningIfUnsupportedVersion$1(process.version);
+		const loaderConfig = {
+			profile: config?.profile,
+			logger: clientSharedValues.logger
+		};
+		return {
+			...clientSharedValues,
+			...config,
+			runtime: "node",
+			defaultsMode,
+			authSchemePreference: config?.authSchemePreference ?? loadConfig(NODE_AUTH_SCHEME_PREFERENCE_OPTIONS, loaderConfig),
+			bodyLengthChecker: config?.bodyLengthChecker ?? calculateBodyLength,
+			credentialDefaultProvider: config?.credentialDefaultProvider ?? defaultProvider,
+			defaultSocketTimeout: getDefaultSocketTimeout(config?.requestHandler, 3e5),
+			defaultUserAgentProvider: config?.defaultUserAgentProvider ?? createDefaultUserAgentProvider({
+				serviceId: clientSharedValues.serviceId,
+				clientVersion: packageInfo.version
+			}),
+			maxAttempts: config?.maxAttempts ?? loadConfig(NODE_MAX_ATTEMPT_CONFIG_OPTIONS, config),
+			region: config?.region ?? loadConfig(NODE_REGION_CONFIG_OPTIONS, {
+				...NODE_REGION_CONFIG_FILE_OPTIONS,
+				...loaderConfig
+			}),
+			requestHandler: NodeHttpHandler.create(config?.requestHandler ?? defaultConfigProvider),
+			retryMode: config?.retryMode ?? loadConfig({
+				...NODE_RETRY_MODE_CONFIG_OPTIONS,
+				default: async () => (await defaultConfigProvider()).retryMode || DEFAULT_RETRY_MODE
+			}, config),
+			streamCollector: config?.streamCollector ?? streamCollector,
+			useDualstackEndpoint: config?.useDualstackEndpoint ?? loadConfig(NODE_USE_DUALSTACK_ENDPOINT_CONFIG_OPTIONS, loaderConfig),
+			useFipsEndpoint: config?.useFipsEndpoint ?? loadConfig(NODE_USE_FIPS_ENDPOINT_CONFIG_OPTIONS, loaderConfig),
+			userAgentAppId: config?.userAgentAppId ?? loadConfig(NODE_APP_ID_CONFIG_OPTIONS, loaderConfig)
+		};
+	};
+	const getHttpAuthExtensionConfiguration = (runtimeConfig) => {
+		const _httpAuthSchemes = runtimeConfig.httpAuthSchemes;
+		let _httpAuthSchemeProvider = runtimeConfig.httpAuthSchemeProvider;
+		let _credentials = runtimeConfig.credentials;
+		return {
+			setHttpAuthScheme(httpAuthScheme) {
+				const index = _httpAuthSchemes.findIndex((scheme) => scheme.schemeId === httpAuthScheme.schemeId);
+				if (index === -1) _httpAuthSchemes.push(httpAuthScheme);
+				else _httpAuthSchemes.splice(index, 1, httpAuthScheme);
+			},
+			httpAuthSchemes() {
+				return _httpAuthSchemes;
+			},
+			setHttpAuthSchemeProvider(httpAuthSchemeProvider) {
+				_httpAuthSchemeProvider = httpAuthSchemeProvider;
+			},
+			httpAuthSchemeProvider() {
+				return _httpAuthSchemeProvider;
+			},
+			setCredentials(credentials) {
+				_credentials = credentials;
+			},
+			credentials() {
+				return _credentials;
+			}
+		};
+	};
+	const resolveHttpAuthRuntimeConfig = (config) => {
+		return {
+			httpAuthSchemes: config.httpAuthSchemes(),
+			httpAuthSchemeProvider: config.httpAuthSchemeProvider(),
+			credentials: config.credentials()
+		};
+	};
+	const resolveRuntimeExtensions = (runtimeConfig, extensions) => {
+		const extensionConfiguration = Object.assign(getAwsRegionExtensionConfiguration(runtimeConfig), getDefaultExtensionConfiguration(runtimeConfig), getHttpHandlerExtensionConfiguration(runtimeConfig), getHttpAuthExtensionConfiguration(runtimeConfig));
+		extensions.forEach((extension) => extension.configure(extensionConfiguration));
+		return Object.assign(runtimeConfig, resolveAwsRegionExtensionConfiguration(extensionConfiguration), resolveDefaultRuntimeConfig(extensionConfiguration), resolveHttpHandlerRuntimeConfig(extensionConfiguration), resolveHttpAuthRuntimeConfig(extensionConfiguration));
+	};
+	var CognitoIdentityProviderClient = class extends Client {
+		config;
+		constructor(...[configuration]) {
+			const _config_0 = getRuntimeConfig(configuration || {});
+			super(_config_0);
+			this.initConfig = _config_0;
+			const _config_1 = resolveClientEndpointParameters(_config_0);
+			const _config_2 = resolveUserAgentConfig(_config_1);
+			const _config_3 = resolveRetryConfig(_config_2);
+			const _config_4 = resolveRegionConfig(_config_3);
+			const _config_5 = resolveHostHeaderConfig(_config_4);
+			const _config_6 = resolveEndpointConfig(_config_5);
+			const _config_7 = resolveHttpAuthSchemeConfig(_config_6);
+			const _config_8 = resolveRuntimeExtensions(_config_7, configuration?.extensions || []);
+			this.config = _config_8;
+			this.middlewareStack.use(getSchemaSerdePlugin(this.config));
+			this.middlewareStack.use(getUserAgentPlugin(this.config));
+			this.middlewareStack.use(getRetryPlugin(this.config));
+			this.middlewareStack.use(getContentLengthPlugin(this.config));
+			this.middlewareStack.use(getHostHeaderPlugin(this.config));
+			this.middlewareStack.use(getLoggerPlugin(this.config));
+			this.middlewareStack.use(getRecursionDetectionPlugin(this.config));
+			this.middlewareStack.use(getHttpAuthSchemeEndpointRuleSetPlugin(this.config, {
+				httpAuthSchemeParametersProvider: defaultCognitoIdentityProviderHttpAuthSchemeParametersProvider,
+				identityProviderConfigProvider: async (config) => new DefaultIdentityProviderConfig({ "aws.auth#sigv4": config.credentials })
+			}));
+			this.middlewareStack.use(getHttpSigningPlugin(this.config));
+		}
+		destroy() {
+			super.destroy();
+		}
+	};
+	const command = makeBuilder(commonParams, "AWSCognitoIdentityProviderService", "CognitoIdentityProviderClient", getEndpointPlugin);
+	const _ep0 = {};
+	const _mw0 = (Command, cs, config, o) => [];
+	var AddCustomAttributesCommand = class extends command(_ep0, _mw0, "AddCustomAttributes", AddCustomAttributes$) {};
+	var AddUserPoolClientSecretCommand = class extends command(_ep0, _mw0, "AddUserPoolClientSecret", AddUserPoolClientSecret$) {};
+	var AdminAddUserToGroupCommand = class extends command(_ep0, _mw0, "AdminAddUserToGroup", AdminAddUserToGroup$) {};
+	var AdminConfirmSignUpCommand = class extends command(_ep0, _mw0, "AdminConfirmSignUp", AdminConfirmSignUp$) {};
+	var AdminCreateUserCommand = class extends command(_ep0, _mw0, "AdminCreateUser", AdminCreateUser$) {};
+	var AdminDeleteSoftwareTokenCommand = class extends command(_ep0, _mw0, "AdminDeleteSoftwareToken", AdminDeleteSoftwareToken$) {};
+	var AdminDeleteUserAttributesCommand = class extends command(_ep0, _mw0, "AdminDeleteUserAttributes", AdminDeleteUserAttributes$) {};
+	var AdminDeleteUserCommand = class extends command(_ep0, _mw0, "AdminDeleteUser", AdminDeleteUser$) {};
+	var AdminDisableProviderForUserCommand = class extends command(_ep0, _mw0, "AdminDisableProviderForUser", AdminDisableProviderForUser$) {};
+	var AdminDisableUserCommand = class extends command(_ep0, _mw0, "AdminDisableUser", AdminDisableUser$) {};
+	var AdminEnableUserCommand = class extends command(_ep0, _mw0, "AdminEnableUser", AdminEnableUser$) {};
+	var AdminForgetDeviceCommand = class extends command(_ep0, _mw0, "AdminForgetDevice", AdminForgetDevice$) {};
+	var AdminGetDeviceCommand = class extends command(_ep0, _mw0, "AdminGetDevice", AdminGetDevice$) {};
+	var AdminGetUserAuthFactorsCommand = class extends command(_ep0, _mw0, "AdminGetUserAuthFactors", AdminGetUserAuthFactors$) {};
+	var AdminGetUserCommand = class extends command(_ep0, _mw0, "AdminGetUser", AdminGetUser$) {};
+	var AdminInitiateAuthCommand = class extends command(_ep0, _mw0, "AdminInitiateAuth", AdminInitiateAuth$) {};
+	var AdminLinkProviderForUserCommand = class extends command(_ep0, _mw0, "AdminLinkProviderForUser", AdminLinkProviderForUser$) {};
+	var AdminListDevicesCommand = class extends command(_ep0, _mw0, "AdminListDevices", AdminListDevices$) {};
+	var AdminListGroupsForUserCommand = class extends command(_ep0, _mw0, "AdminListGroupsForUser", AdminListGroupsForUser$) {};
+	var AdminListUserAuthEventsCommand = class extends command(_ep0, _mw0, "AdminListUserAuthEvents", AdminListUserAuthEvents$) {};
+	var AdminListUserSessionsCommand = class extends command(_ep0, _mw0, "AdminListUserSessions", AdminListUserSessions$) {};
+	var AdminRemoveUserFromGroupCommand = class extends command(_ep0, _mw0, "AdminRemoveUserFromGroup", AdminRemoveUserFromGroup$) {};
+	var AdminResetUserPasswordCommand = class extends command(_ep0, _mw0, "AdminResetUserPassword", AdminResetUserPassword$) {};
+	var AdminRespondToAuthChallengeCommand = class extends command(_ep0, _mw0, "AdminRespondToAuthChallenge", AdminRespondToAuthChallenge$) {};
+	var AdminRevokeUserSessionCommand = class extends command(_ep0, _mw0, "AdminRevokeUserSession", AdminRevokeUserSession$) {};
+	var AdminSetUserMFAPreferenceCommand = class extends command(_ep0, _mw0, "AdminSetUserMFAPreference", AdminSetUserMFAPreference$) {};
+	var AdminSetUserPasswordCommand = class extends command(_ep0, _mw0, "AdminSetUserPassword", AdminSetUserPassword$) {};
+	var AdminSetUserSettingsCommand = class extends command(_ep0, _mw0, "AdminSetUserSettings", AdminSetUserSettings$) {};
+	var AdminUpdateAuthEventFeedbackCommand = class extends command(_ep0, _mw0, "AdminUpdateAuthEventFeedback", AdminUpdateAuthEventFeedback$) {};
+	var AdminUpdateDeviceStatusCommand = class extends command(_ep0, _mw0, "AdminUpdateDeviceStatus", AdminUpdateDeviceStatus$) {};
+	var AdminUpdateUserAttributesCommand = class extends command(_ep0, _mw0, "AdminUpdateUserAttributes", AdminUpdateUserAttributes$) {};
+	var AdminUserGlobalSignOutCommand = class extends command(_ep0, _mw0, "AdminUserGlobalSignOut", AdminUserGlobalSignOut$) {};
+	var AssociateSoftwareTokenCommand = class extends command(_ep0, _mw0, "AssociateSoftwareToken", AssociateSoftwareToken$) {};
+	var CancelPointInTimeRecoveryCommand = class extends command(_ep0, _mw0, "CancelPointInTimeRecovery", CancelPointInTimeRecovery$) {};
+	var ChangePasswordCommand = class extends command(_ep0, _mw0, "ChangePassword", ChangePassword$) {};
+	var CompleteWebAuthnRegistrationCommand = class extends command(_ep0, _mw0, "CompleteWebAuthnRegistration", CompleteWebAuthnRegistration$) {};
+	var ConfirmDeviceCommand = class extends command(_ep0, _mw0, "ConfirmDevice", ConfirmDevice$) {};
+	var ConfirmForgotPasswordCommand = class extends command(_ep0, _mw0, "ConfirmForgotPassword", ConfirmForgotPassword$) {};
+	var ConfirmSignUpCommand = class extends command(_ep0, _mw0, "ConfirmSignUp", ConfirmSignUp$) {};
+	var CreateCIMDPolicyCommand = class extends command(_ep0, _mw0, "CreateCIMDPolicy", CreateCIMDPolicy$) {};
+	var CreateGroupCommand = class extends command(_ep0, _mw0, "CreateGroup", CreateGroup$) {};
+	var CreateIdentityProviderCommand = class extends command(_ep0, _mw0, "CreateIdentityProvider", CreateIdentityProvider$) {};
+	var CreateManagedLoginBrandingCommand = class extends command(_ep0, _mw0, "CreateManagedLoginBranding", CreateManagedLoginBranding$) {};
+	var CreateResourceServerCommand = class extends command(_ep0, _mw0, "CreateResourceServer", CreateResourceServer$) {};
+	var CreateTermsCommand = class extends command(_ep0, _mw0, "CreateTerms", CreateTerms$) {};
+	var CreateUserImportJobCommand = class extends command(_ep0, _mw0, "CreateUserImportJob", CreateUserImportJob$) {};
+	var CreateUserPoolClientCommand = class extends command(_ep0, _mw0, "CreateUserPoolClient", CreateUserPoolClient$) {};
+	var CreateUserPoolCommand = class extends command(_ep0, _mw0, "CreateUserPool", CreateUserPool$) {};
+	var CreateUserPoolDomainCommand = class extends command(_ep0, _mw0, "CreateUserPoolDomain", CreateUserPoolDomain$) {};
+	var CreateUserPoolReplicaCommand = class extends command(_ep0, _mw0, "CreateUserPoolReplica", CreateUserPoolReplica$) {};
+	var DeleteCIMDPolicyCommand = class extends command(_ep0, _mw0, "DeleteCIMDPolicy", DeleteCIMDPolicy$) {};
+	var DeleteGroupCommand = class extends command(_ep0, _mw0, "DeleteGroup", DeleteGroup$) {};
+	var DeleteIdentityProviderCommand = class extends command(_ep0, _mw0, "DeleteIdentityProvider", DeleteIdentityProvider$) {};
+	var DeleteManagedLoginBrandingCommand = class extends command(_ep0, _mw0, "DeleteManagedLoginBranding", DeleteManagedLoginBranding$) {};
+	var DeleteResourceServerCommand = class extends command(_ep0, _mw0, "DeleteResourceServer", DeleteResourceServer$) {};
+	var DeleteTermsCommand = class extends command(_ep0, _mw0, "DeleteTerms", DeleteTerms$) {};
+	var DeleteUserAttributesCommand = class extends command(_ep0, _mw0, "DeleteUserAttributes", DeleteUserAttributes$) {};
+	var DeleteUserCommand = class extends command(_ep0, _mw0, "DeleteUser", DeleteUser$) {};
+	var DeleteUserPoolClientCommand = class extends command(_ep0, _mw0, "DeleteUserPoolClient", DeleteUserPoolClient$) {};
+	var DeleteUserPoolClientSecretCommand = class extends command(_ep0, _mw0, "DeleteUserPoolClientSecret", DeleteUserPoolClientSecret$) {};
+	var DeleteUserPoolCommand = class extends command(_ep0, _mw0, "DeleteUserPool", DeleteUserPool$) {};
+	var DeleteUserPoolDomainCommand = class extends command(_ep0, _mw0, "DeleteUserPoolDomain", DeleteUserPoolDomain$) {};
+	var DeleteUserPoolReplicaCommand = class extends command(_ep0, _mw0, "DeleteUserPoolReplica", DeleteUserPoolReplica$) {};
+	var DeleteWebAuthnCredentialCommand = class extends command(_ep0, _mw0, "DeleteWebAuthnCredential", DeleteWebAuthnCredential$) {};
+	var DescribeCIMDPolicyCommand = class extends command(_ep0, _mw0, "DescribeCIMDPolicy", DescribeCIMDPolicy$) {};
+	var DescribeIdentityProviderCommand = class extends command(_ep0, _mw0, "DescribeIdentityProvider", DescribeIdentityProvider$) {};
+	var DescribeManagedLoginBrandingByClientCommand = class extends command(_ep0, _mw0, "DescribeManagedLoginBrandingByClient", DescribeManagedLoginBrandingByClient$) {};
+	var DescribeManagedLoginBrandingCommand = class extends command(_ep0, _mw0, "DescribeManagedLoginBranding", DescribeManagedLoginBranding$) {};
+	var DescribePointInTimeRecoveryCommand = class extends command(_ep0, _mw0, "DescribePointInTimeRecovery", DescribePointInTimeRecovery$) {};
+	var DescribeResourceServerCommand = class extends command(_ep0, _mw0, "DescribeResourceServer", DescribeResourceServer$) {};
+	var DescribeRiskConfigurationCommand = class extends command(_ep0, _mw0, "DescribeRiskConfiguration", DescribeRiskConfiguration$) {};
+	var DescribeTermsByClientCommand = class extends command(_ep0, _mw0, "DescribeTermsByClient", DescribeTermsByClient$) {};
+	var DescribeTermsCommand = class extends command(_ep0, _mw0, "DescribeTerms", DescribeTerms$) {};
+	var DescribeUserImportJobCommand = class extends command(_ep0, _mw0, "DescribeUserImportJob", DescribeUserImportJob$) {};
+	var DescribeUserPoolClientCommand = class extends command(_ep0, _mw0, "DescribeUserPoolClient", DescribeUserPoolClient$) {};
+	var DescribeUserPoolCommand = class extends command(_ep0, _mw0, "DescribeUserPool", DescribeUserPool$) {};
+	var DescribeUserPoolDomainCommand = class extends command(_ep0, _mw0, "DescribeUserPoolDomain", DescribeUserPoolDomain$) {};
+	var ForgetDeviceCommand = class extends command(_ep0, _mw0, "ForgetDevice", ForgetDevice$) {};
+	var ForgotPasswordCommand = class extends command(_ep0, _mw0, "ForgotPassword", ForgotPassword$) {};
+	var GetClientTokenCommand = class extends command(_ep0, _mw0, "GetClientToken", GetClientToken$) {};
+	var GetCSVHeaderCommand = class extends command(_ep0, _mw0, "GetCSVHeader", GetCSVHeader$) {};
+	var GetDerivedTokenCommand = class extends command(_ep0, _mw0, "GetDerivedToken", GetDerivedToken$) {};
+	var GetDeviceCommand = class extends command(_ep0, _mw0, "GetDevice", GetDevice$) {};
+	var GetGroupCommand = class extends command(_ep0, _mw0, "GetGroup", GetGroup$) {};
+	var GetIdentityProviderByIdentifierCommand = class extends command(_ep0, _mw0, "GetIdentityProviderByIdentifier", GetIdentityProviderByIdentifier$) {};
+	var GetLogDeliveryConfigurationCommand = class extends command(_ep0, _mw0, "GetLogDeliveryConfiguration", GetLogDeliveryConfiguration$) {};
+	var GetProvisionedLimitCommand = class extends command(_ep0, _mw0, "GetProvisionedLimit", GetProvisionedLimit$) {};
+	var GetSigningCertificateCommand = class extends command(_ep0, _mw0, "GetSigningCertificate", GetSigningCertificate$) {};
+	var GetTokensFromRefreshTokenCommand = class extends command(_ep0, _mw0, "GetTokensFromRefreshToken", GetTokensFromRefreshToken$) {};
+	var GetUICustomizationCommand = class extends command(_ep0, _mw0, "GetUICustomization", GetUICustomization$) {};
+	var GetUserAttributeVerificationCodeCommand = class extends command(_ep0, _mw0, "GetUserAttributeVerificationCode", GetUserAttributeVerificationCode$) {};
+	var GetUserAuthFactorsCommand = class extends command(_ep0, _mw0, "GetUserAuthFactors", GetUserAuthFactors$) {};
+	var GetUserCommand = class extends command(_ep0, _mw0, "GetUser", GetUser$) {};
+	var GetUserPoolClientSessionConfigurationCommand = class extends command(_ep0, _mw0, "GetUserPoolClientSessionConfiguration", GetUserPoolClientSessionConfiguration$) {};
+	var GetUserPoolMfaConfigCommand = class extends command(_ep0, _mw0, "GetUserPoolMfaConfig", GetUserPoolMfaConfig$) {};
+	var GetUserPoolSessionConfigurationCommand = class extends command(_ep0, _mw0, "GetUserPoolSessionConfiguration", GetUserPoolSessionConfiguration$) {};
+	var GlobalSignOutCommand = class extends command(_ep0, _mw0, "GlobalSignOut", GlobalSignOut$) {};
+	var InitiateAuthCommand = class extends command(_ep0, _mw0, "InitiateAuth", InitiateAuth$) {};
+	var InitiatePointInTimeRecoveryCommand = class extends command(_ep0, _mw0, "InitiatePointInTimeRecovery", InitiatePointInTimeRecovery$) {};
+	var ListCIMDPoliciesCommand = class extends command(_ep0, _mw0, "ListCIMDPolicies", ListCIMDPolicies$) {};
+	var ListClientMetadataURLsCommand = class extends command(_ep0, _mw0, "ListClientMetadataURLs", ListClientMetadataURLs$) {};
+	var ListDevicesCommand = class extends command(_ep0, _mw0, "ListDevices", ListDevices$) {};
+	var ListGroupsCommand = class extends command(_ep0, _mw0, "ListGroups", ListGroups$) {};
+	var ListIdentityProvidersCommand = class extends command(_ep0, _mw0, "ListIdentityProviders", ListIdentityProviders$) {};
+	var ListPointInTimeRecoveriesCommand = class extends command(_ep0, _mw0, "ListPointInTimeRecoveries", ListPointInTimeRecoveries$) {};
+	var ListResourceServersCommand = class extends command(_ep0, _mw0, "ListResourceServers", ListResourceServers$) {};
+	var ListTagsForResourceCommand = class extends command(_ep0, _mw0, "ListTagsForResource", ListTagsForResource$) {};
+	var ListTermsCommand = class extends command(_ep0, _mw0, "ListTerms", ListTerms$) {};
+	var ListUserImportJobsCommand = class extends command(_ep0, _mw0, "ListUserImportJobs", ListUserImportJobs$) {};
+	var ListUserPoolClientsCommand = class extends command(_ep0, _mw0, "ListUserPoolClients", ListUserPoolClients$) {};
+	var ListUserPoolClientSecretsCommand = class extends command(_ep0, _mw0, "ListUserPoolClientSecrets", ListUserPoolClientSecrets$) {};
+	var ListUserPoolReplicasCommand = class extends command(_ep0, _mw0, "ListUserPoolReplicas", ListUserPoolReplicas$) {};
+	var ListUserPoolsCommand = class extends command(_ep0, _mw0, "ListUserPools", ListUserPools$) {};
+	var ListUsersCommand = class extends command(_ep0, _mw0, "ListUsers", ListUsers$) {};
+	var ListUserSessionsCommand = class extends command(_ep0, _mw0, "ListUserSessions", ListUserSessions$) {};
+	var ListUsersInGroupCommand = class extends command(_ep0, _mw0, "ListUsersInGroup", ListUsersInGroup$) {};
+	var ListWebAuthnCredentialsCommand = class extends command(_ep0, _mw0, "ListWebAuthnCredentials", ListWebAuthnCredentials$) {};
+	var ResendConfirmationCodeCommand = class extends command(_ep0, _mw0, "ResendConfirmationCode", ResendConfirmationCode$) {};
+	var RespondToAuthChallengeCommand = class extends command(_ep0, _mw0, "RespondToAuthChallenge", RespondToAuthChallenge$) {};
+	var RevokeTokenCommand = class extends command(_ep0, _mw0, "RevokeToken", RevokeToken$) {};
+	var RevokeUserSessionCommand = class extends command(_ep0, _mw0, "RevokeUserSession", RevokeUserSession$) {};
+	var SetLogDeliveryConfigurationCommand = class extends command(_ep0, _mw0, "SetLogDeliveryConfiguration", SetLogDeliveryConfiguration$) {};
+	var SetRiskConfigurationCommand = class extends command(_ep0, _mw0, "SetRiskConfiguration", SetRiskConfiguration$) {};
+	var SetUICustomizationCommand = class extends command(_ep0, _mw0, "SetUICustomization", SetUICustomization$) {};
+	var SetUserMFAPreferenceCommand = class extends command(_ep0, _mw0, "SetUserMFAPreference", SetUserMFAPreference$) {};
+	var SetUserPoolClientSessionConfigurationCommand = class extends command(_ep0, _mw0, "SetUserPoolClientSessionConfiguration", SetUserPoolClientSessionConfiguration$) {};
+	var SetUserPoolMfaConfigCommand = class extends command(_ep0, _mw0, "SetUserPoolMfaConfig", SetUserPoolMfaConfig$) {};
+	var SetUserPoolSessionConfigurationCommand = class extends command(_ep0, _mw0, "SetUserPoolSessionConfiguration", SetUserPoolSessionConfiguration$) {};
+	var SetUserSettingsCommand = class extends command(_ep0, _mw0, "SetUserSettings", SetUserSettings$) {};
+	var SignUpCommand = class extends command(_ep0, _mw0, "SignUp", SignUp$) {};
+	var StartPointInTimeRecoveryCommand = class extends command(_ep0, _mw0, "StartPointInTimeRecovery", StartPointInTimeRecovery$) {};
+	var StartUserImportJobCommand = class extends command(_ep0, _mw0, "StartUserImportJob", StartUserImportJob$) {};
+	var StartWebAuthnRegistrationCommand = class extends command(_ep0, _mw0, "StartWebAuthnRegistration", StartWebAuthnRegistration$) {};
+	var StopUserImportJobCommand = class extends command(_ep0, _mw0, "StopUserImportJob", StopUserImportJob$) {};
+	var TagResourceCommand = class extends command(_ep0, _mw0, "TagResource", TagResource$) {};
+	var UntagResourceCommand = class extends command(_ep0, _mw0, "UntagResource", UntagResource$) {};
+	var UpdateAuthEventFeedbackCommand = class extends command(_ep0, _mw0, "UpdateAuthEventFeedback", UpdateAuthEventFeedback$) {};
+	var UpdateCIMDPolicyCommand = class extends command(_ep0, _mw0, "UpdateCIMDPolicy", UpdateCIMDPolicy$) {};
+	var UpdateClientMetadataURLStateCommand = class extends command(_ep0, _mw0, "UpdateClientMetadataURLState", UpdateClientMetadataURLState$) {};
+	var UpdateDeviceStatusCommand = class extends command(_ep0, _mw0, "UpdateDeviceStatus", UpdateDeviceStatus$) {};
+	var UpdateGroupCommand = class extends command(_ep0, _mw0, "UpdateGroup", UpdateGroup$) {};
+	var UpdateIdentityProviderCommand = class extends command(_ep0, _mw0, "UpdateIdentityProvider", UpdateIdentityProvider$) {};
+	var UpdateManagedLoginBrandingCommand = class extends command(_ep0, _mw0, "UpdateManagedLoginBranding", UpdateManagedLoginBranding$) {};
+	var UpdateProvisionedLimitCommand = class extends command(_ep0, _mw0, "UpdateProvisionedLimit", UpdateProvisionedLimit$) {};
+	var UpdateResourceServerCommand = class extends command(_ep0, _mw0, "UpdateResourceServer", UpdateResourceServer$) {};
+	var UpdateTermsCommand = class extends command(_ep0, _mw0, "UpdateTerms", UpdateTerms$) {};
+	var UpdateUserAttributesCommand = class extends command(_ep0, _mw0, "UpdateUserAttributes", UpdateUserAttributes$) {};
+	var UpdateUserPoolClientCommand = class extends command(_ep0, _mw0, "UpdateUserPoolClient", UpdateUserPoolClient$) {};
+	var UpdateUserPoolCommand = class extends command(_ep0, _mw0, "UpdateUserPool", UpdateUserPool$) {};
+	var UpdateUserPoolDomainCommand = class extends command(_ep0, _mw0, "UpdateUserPoolDomain", UpdateUserPoolDomain$) {};
+	var UpdateUserPoolReplicaCommand = class extends command(_ep0, _mw0, "UpdateUserPoolReplica", UpdateUserPoolReplica$) {};
+	var VerifySoftwareTokenCommand = class extends command(_ep0, _mw0, "VerifySoftwareToken", VerifySoftwareToken$) {};
+	var VerifyUserAttributeCommand = class extends command(_ep0, _mw0, "VerifyUserAttribute", VerifyUserAttribute$) {};
+	const paginateAdminListGroupsForUser = createPaginator(CognitoIdentityProviderClient, AdminListGroupsForUserCommand, "NextToken", "NextToken", "Limit");
+	const paginateAdminListUserAuthEvents = createPaginator(CognitoIdentityProviderClient, AdminListUserAuthEventsCommand, "NextToken", "NextToken", "MaxResults");
+	const paginateListCIMDPolicies = createPaginator(CognitoIdentityProviderClient, ListCIMDPoliciesCommand, "NextToken", "NextToken", "MaxResults");
+	const paginateListClientMetadataURLs = createPaginator(CognitoIdentityProviderClient, ListClientMetadataURLsCommand, "NextToken", "NextToken", "MaxResults");
+	const paginateListGroups = createPaginator(CognitoIdentityProviderClient, ListGroupsCommand, "NextToken", "NextToken", "Limit");
+	const paginateListIdentityProviders = createPaginator(CognitoIdentityProviderClient, ListIdentityProvidersCommand, "NextToken", "NextToken", "MaxResults");
+	const paginateListResourceServers = createPaginator(CognitoIdentityProviderClient, ListResourceServersCommand, "NextToken", "NextToken", "MaxResults");
+	const paginateListUserPoolClients = createPaginator(CognitoIdentityProviderClient, ListUserPoolClientsCommand, "NextToken", "NextToken", "MaxResults");
+	const paginateListUserPools = createPaginator(CognitoIdentityProviderClient, ListUserPoolsCommand, "NextToken", "NextToken", "MaxResults");
+	const paginateListUsersInGroup = createPaginator(CognitoIdentityProviderClient, ListUsersInGroupCommand, "NextToken", "NextToken", "Limit");
+	const paginateListUsers = createPaginator(CognitoIdentityProviderClient, ListUsersCommand, "PaginationToken", "PaginationToken", "Limit");
+	const commands = {
+		AddCustomAttributesCommand,
+		AddUserPoolClientSecretCommand,
+		AdminAddUserToGroupCommand,
+		AdminConfirmSignUpCommand,
+		AdminCreateUserCommand,
+		AdminDeleteSoftwareTokenCommand,
+		AdminDeleteUserCommand,
+		AdminDeleteUserAttributesCommand,
+		AdminDisableProviderForUserCommand,
+		AdminDisableUserCommand,
+		AdminEnableUserCommand,
+		AdminForgetDeviceCommand,
+		AdminGetDeviceCommand,
+		AdminGetUserCommand,
+		AdminGetUserAuthFactorsCommand,
+		AdminInitiateAuthCommand,
+		AdminLinkProviderForUserCommand,
+		AdminListDevicesCommand,
+		AdminListGroupsForUserCommand,
+		AdminListUserAuthEventsCommand,
+		AdminListUserSessionsCommand,
+		AdminRemoveUserFromGroupCommand,
+		AdminResetUserPasswordCommand,
+		AdminRespondToAuthChallengeCommand,
+		AdminRevokeUserSessionCommand,
+		AdminSetUserMFAPreferenceCommand,
+		AdminSetUserPasswordCommand,
+		AdminSetUserSettingsCommand,
+		AdminUpdateAuthEventFeedbackCommand,
+		AdminUpdateDeviceStatusCommand,
+		AdminUpdateUserAttributesCommand,
+		AdminUserGlobalSignOutCommand,
+		AssociateSoftwareTokenCommand,
+		CancelPointInTimeRecoveryCommand,
+		ChangePasswordCommand,
+		CompleteWebAuthnRegistrationCommand,
+		ConfirmDeviceCommand,
+		ConfirmForgotPasswordCommand,
+		ConfirmSignUpCommand,
+		CreateCIMDPolicyCommand,
+		CreateGroupCommand,
+		CreateIdentityProviderCommand,
+		CreateManagedLoginBrandingCommand,
+		CreateResourceServerCommand,
+		CreateTermsCommand,
+		CreateUserImportJobCommand,
+		CreateUserPoolCommand,
+		CreateUserPoolClientCommand,
+		CreateUserPoolDomainCommand,
+		CreateUserPoolReplicaCommand,
+		DeleteCIMDPolicyCommand,
+		DeleteGroupCommand,
+		DeleteIdentityProviderCommand,
+		DeleteManagedLoginBrandingCommand,
+		DeleteResourceServerCommand,
+		DeleteTermsCommand,
+		DeleteUserCommand,
+		DeleteUserAttributesCommand,
+		DeleteUserPoolCommand,
+		DeleteUserPoolClientCommand,
+		DeleteUserPoolClientSecretCommand,
+		DeleteUserPoolDomainCommand,
+		DeleteUserPoolReplicaCommand,
+		DeleteWebAuthnCredentialCommand,
+		DescribeCIMDPolicyCommand,
+		DescribeIdentityProviderCommand,
+		DescribeManagedLoginBrandingCommand,
+		DescribeManagedLoginBrandingByClientCommand,
+		DescribePointInTimeRecoveryCommand,
+		DescribeResourceServerCommand,
+		DescribeRiskConfigurationCommand,
+		DescribeTermsCommand,
+		DescribeTermsByClientCommand,
+		DescribeUserImportJobCommand,
+		DescribeUserPoolCommand,
+		DescribeUserPoolClientCommand,
+		DescribeUserPoolDomainCommand,
+		ForgetDeviceCommand,
+		ForgotPasswordCommand,
+		GetClientTokenCommand,
+		GetCSVHeaderCommand,
+		GetDerivedTokenCommand,
+		GetDeviceCommand,
+		GetGroupCommand,
+		GetIdentityProviderByIdentifierCommand,
+		GetLogDeliveryConfigurationCommand,
+		GetProvisionedLimitCommand,
+		GetSigningCertificateCommand,
+		GetTokensFromRefreshTokenCommand,
+		GetUICustomizationCommand,
+		GetUserCommand,
+		GetUserAttributeVerificationCodeCommand,
+		GetUserAuthFactorsCommand,
+		GetUserPoolClientSessionConfigurationCommand,
+		GetUserPoolMfaConfigCommand,
+		GetUserPoolSessionConfigurationCommand,
+		GlobalSignOutCommand,
+		InitiateAuthCommand,
+		InitiatePointInTimeRecoveryCommand,
+		ListCIMDPoliciesCommand,
+		ListClientMetadataURLsCommand,
+		ListDevicesCommand,
+		ListGroupsCommand,
+		ListIdentityProvidersCommand,
+		ListPointInTimeRecoveriesCommand,
+		ListResourceServersCommand,
+		ListTagsForResourceCommand,
+		ListTermsCommand,
+		ListUserImportJobsCommand,
+		ListUserPoolClientsCommand,
+		ListUserPoolClientSecretsCommand,
+		ListUserPoolReplicasCommand,
+		ListUserPoolsCommand,
+		ListUsersCommand,
+		ListUserSessionsCommand,
+		ListUsersInGroupCommand,
+		ListWebAuthnCredentialsCommand,
+		ResendConfirmationCodeCommand,
+		RespondToAuthChallengeCommand,
+		RevokeTokenCommand,
+		RevokeUserSessionCommand,
+		SetLogDeliveryConfigurationCommand,
+		SetRiskConfigurationCommand,
+		SetUICustomizationCommand,
+		SetUserMFAPreferenceCommand,
+		SetUserPoolClientSessionConfigurationCommand,
+		SetUserPoolMfaConfigCommand,
+		SetUserPoolSessionConfigurationCommand,
+		SetUserSettingsCommand,
+		SignUpCommand,
+		StartPointInTimeRecoveryCommand,
+		StartUserImportJobCommand,
+		StartWebAuthnRegistrationCommand,
+		StopUserImportJobCommand,
+		TagResourceCommand,
+		UntagResourceCommand,
+		UpdateAuthEventFeedbackCommand,
+		UpdateCIMDPolicyCommand,
+		UpdateClientMetadataURLStateCommand,
+		UpdateDeviceStatusCommand,
+		UpdateGroupCommand,
+		UpdateIdentityProviderCommand,
+		UpdateManagedLoginBrandingCommand,
+		UpdateProvisionedLimitCommand,
+		UpdateResourceServerCommand,
+		UpdateTermsCommand,
+		UpdateUserAttributesCommand,
+		UpdateUserPoolCommand,
+		UpdateUserPoolClientCommand,
+		UpdateUserPoolDomainCommand,
+		UpdateUserPoolReplicaCommand,
+		VerifySoftwareTokenCommand,
+		VerifyUserAttributeCommand
+	};
+	const paginators = {
+		paginateAdminListGroupsForUser,
+		paginateAdminListUserAuthEvents,
+		paginateListCIMDPolicies,
+		paginateListClientMetadataURLs,
+		paginateListGroups,
+		paginateListIdentityProviders,
+		paginateListResourceServers,
+		paginateListUserPoolClients,
+		paginateListUserPools,
+		paginateListUsers,
+		paginateListUsersInGroup
+	};
+	var CognitoIdentityProvider = class extends CognitoIdentityProviderClient {};
+	createAggregatedClient(commands, CognitoIdentityProvider, { paginators });
+	exports.AdminGetUserCommand = AdminGetUserCommand;
+	exports.AdminListGroupsForUserCommand = AdminListGroupsForUserCommand;
+	exports.CognitoIdentityProviderClient = CognitoIdentityProviderClient;
+	exports.ListUsersInGroupCommand = ListUsersInGroupCommand;
+}));
+// node_modules/@aws-sdk/core/dist-es/submodules/account-id-endpoint/AccountIdEndpointModeConstants.js
+function validateAccountIdEndpointMode(value) {
+	return ACCOUNT_ID_ENDPOINT_MODE_VALUES.includes(value);
+}
+var DEFAULT_ACCOUNT_ID_ENDPOINT_MODE, ACCOUNT_ID_ENDPOINT_MODE_VALUES;
+var init_AccountIdEndpointModeConstants = __esmMin((() => {
+	DEFAULT_ACCOUNT_ID_ENDPOINT_MODE = "preferred";
+	ACCOUNT_ID_ENDPOINT_MODE_VALUES = [
+		"disabled",
+		"preferred",
+		"required"
+	];
+}));
+// node_modules/@aws-sdk/core/dist-es/submodules/account-id-endpoint/AccountIdEndpointModeConfigResolver.js
+var resolveAccountIdEndpointModeConfig;
+var init_AccountIdEndpointModeConfigResolver = __esmMin((() => {
+	init_client$1();
+	init_AccountIdEndpointModeConstants();
+	resolveAccountIdEndpointModeConfig = (input) => {
+		const { accountIdEndpointMode } = input;
+		const accountIdEndpointModeProvider = normalizeProvider$1(accountIdEndpointMode ?? "preferred");
+		return Object.assign(input, { accountIdEndpointMode: async () => {
+			const accIdMode = await accountIdEndpointModeProvider();
+			if (!validateAccountIdEndpointMode(accIdMode)) throw new Error(`Invalid value for accountIdEndpointMode: ${accIdMode}. Valid values are: "required", "preferred", "disabled".`);
+			return accIdMode;
+		} });
+	};
+}));
+// node_modules/@aws-sdk/core/dist-es/submodules/account-id-endpoint/NodeAccountIdEndpointModeConfigOptions.js
+var err, _throw, ENV_ACCOUNT_ID_ENDPOINT_MODE, CONFIG_ACCOUNT_ID_ENDPOINT_MODE, NODE_ACCOUNT_ID_ENDPOINT_MODE_CONFIG_OPTIONS;
+var init_NodeAccountIdEndpointModeConfigOptions = __esmMin((() => {
+	init_AccountIdEndpointModeConstants();
+	err = "Invalid AccountIdEndpointMode value";
+	_throw = (message) => {
+		throw new Error(message);
+	};
+	ENV_ACCOUNT_ID_ENDPOINT_MODE = "AWS_ACCOUNT_ID_ENDPOINT_MODE";
+	CONFIG_ACCOUNT_ID_ENDPOINT_MODE = "account_id_endpoint_mode";
+	NODE_ACCOUNT_ID_ENDPOINT_MODE_CONFIG_OPTIONS = {
+		environmentVariableSelector: (env) => {
+			const value = env[ENV_ACCOUNT_ID_ENDPOINT_MODE];
+			if (value && !validateAccountIdEndpointMode(value)) _throw(err);
+			return value;
+		},
+		configFileSelector: (profile) => {
+			const value = profile[CONFIG_ACCOUNT_ID_ENDPOINT_MODE];
+			if (value && !validateAccountIdEndpointMode(value)) _throw(err);
+			return value;
+		},
+		default: DEFAULT_ACCOUNT_ID_ENDPOINT_MODE
+	};
+}));
+// node_modules/@aws-sdk/core/dist-es/submodules/account-id-endpoint/index.js
+var account_id_endpoint_exports = /* @__PURE__ */ __exportAll({
+	ACCOUNT_ID_ENDPOINT_MODE_VALUES: () => ACCOUNT_ID_ENDPOINT_MODE_VALUES,
+	CONFIG_ACCOUNT_ID_ENDPOINT_MODE: () => CONFIG_ACCOUNT_ID_ENDPOINT_MODE,
+	DEFAULT_ACCOUNT_ID_ENDPOINT_MODE: () => DEFAULT_ACCOUNT_ID_ENDPOINT_MODE,
+	ENV_ACCOUNT_ID_ENDPOINT_MODE: () => ENV_ACCOUNT_ID_ENDPOINT_MODE,
+	NODE_ACCOUNT_ID_ENDPOINT_MODE_CONFIG_OPTIONS: () => NODE_ACCOUNT_ID_ENDPOINT_MODE_CONFIG_OPTIONS,
+	resolveAccountIdEndpointModeConfig: () => resolveAccountIdEndpointModeConfig,
+	validateAccountIdEndpointMode: () => validateAccountIdEndpointMode
+});
+var init_account_id_endpoint = __esmMin((() => {
+	init_AccountIdEndpointModeConfigResolver();
+	init_AccountIdEndpointModeConstants();
+	init_NodeAccountIdEndpointModeConfigOptions();
+}));
+// node_modules/obliterator/iterator.js
+var require_iterator = /* @__PURE__ */ __commonJSMin(((exports, module) => {
+	/**
+	* Obliterator Iterator Class
+	* ===========================
+	*
+	* Simple class representing the library's iterators.
+	*/
+	/**
+	* Iterator class.
+	*
+	* @constructor
+	* @param {function} next - Next function.
+	*/
+	function Iterator(next) {
+		Object.defineProperty(this, "_next", {
+			writable: false,
+			enumerable: false,
+			value: next
+		});
+		this.done = false;
+	}
+	/**
+	* Next function.
+	*
+	* @return {object}
+	*/
+	Iterator.prototype.next = function() {
+		if (this.done) return { done: true };
+		var step = this._next();
+		if (step.done) this.done = true;
+		return step;
+	};
+	/**
+	* If symbols are supported, we add `next` to `Symbol.iterator`.
+	*/
+	if (typeof Symbol !== "undefined") Iterator.prototype[Symbol.iterator] = function() {
+		return this;
+	};
+	/**
+	* Returning an iterator of the given values.
+	*
+	* @param  {any...} values - Values.
+	* @return {Iterator}
+	*/
+	Iterator.of = function() {
+		var args = arguments, l = args.length, i = 0;
+		return new Iterator(function() {
+			if (i >= l) return { done: true };
+			return {
+				done: false,
+				value: args[i++]
+			};
+		});
+	};
+	/**
+	* Returning an empty iterator.
+	*
+	* @return {Iterator}
+	*/
+	Iterator.empty = function() {
+		var iterator = new Iterator(null);
+		iterator.done = true;
+		return iterator;
+	};
+	/**
+	* Returning whether the given value is an iterator.
+	*
+	* @param  {any} value - Value.
+	* @return {boolean}
+	*/
+	Iterator.is = function(value) {
+		if (value instanceof Iterator) return true;
+		return typeof value === "object" && value !== null && typeof value.next === "function";
+	};
+	/**
+	* Exporting.
+	*/
+	module.exports = Iterator;
+}));
+// node_modules/obliterator/foreach.js
+var require_foreach = /* @__PURE__ */ __commonJSMin(((exports, module) => {
+	/**
+	* Obliterator ForEach Function
+	* =============================
+	*
+	* Helper function used to easily iterate over mixed values.
+	*/
+	/**
+	* Constants.
+	*/
+	var ARRAY_BUFFER_SUPPORT = typeof ArrayBuffer !== "undefined";
+	var SYMBOL_SUPPORT = typeof Symbol !== "undefined";
+	/**
+	* Function able to iterate over almost any iterable JS value.
+	*
+	* @param  {any}      iterable - Iterable value.
+	* @param  {function} callback - Callback function.
+	*/
+	function forEach(iterable, callback) {
+		var iterator, k, i, l, s;
+		if (!iterable) throw new Error("obliterator/forEach: invalid iterable.");
+		if (typeof callback !== "function") throw new Error("obliterator/forEach: expecting a callback.");
+		if (Array.isArray(iterable) || ARRAY_BUFFER_SUPPORT && ArrayBuffer.isView(iterable) || typeof iterable === "string" || iterable.toString() === "[object Arguments]") {
+			for (i = 0, l = iterable.length; i < l; i++) callback(iterable[i], i);
+			return;
+		}
+		if (typeof iterable.forEach === "function") {
+			iterable.forEach(callback);
+			return;
+		}
+		if (SYMBOL_SUPPORT && Symbol.iterator in iterable && typeof iterable.next !== "function") iterable = iterable[Symbol.iterator]();
+		if (typeof iterable.next === "function") {
+			iterator = iterable;
+			i = 0;
+			while (s = iterator.next(), s.done !== true) {
+				callback(s.value, i);
+				i++;
+			}
+			return;
+		}
+		for (k in iterable) if (iterable.hasOwnProperty(k)) callback(iterable[k], k);
+	}
+	/**
+	* Same function as the above `forEach` but will yield `null` when the target
+	* does not have keys.
+	*
+	* @param  {any}      iterable - Iterable value.
+	* @param  {function} callback - Callback function.
+	*/
+	forEach.forEachWithNullKeys = function(iterable, callback) {
+		var iterator, k, i, l, s;
+		if (!iterable) throw new Error("obliterator/forEachWithNullKeys: invalid iterable.");
+		if (typeof callback !== "function") throw new Error("obliterator/forEachWithNullKeys: expecting a callback.");
+		if (Array.isArray(iterable) || ARRAY_BUFFER_SUPPORT && ArrayBuffer.isView(iterable) || typeof iterable === "string" || iterable.toString() === "[object Arguments]") {
+			for (i = 0, l = iterable.length; i < l; i++) callback(iterable[i], null);
+			return;
+		}
+		if (iterable instanceof Set) {
+			iterable.forEach(function(value) {
+				callback(value, null);
+			});
+			return;
+		}
+		if (typeof iterable.forEach === "function") {
+			iterable.forEach(callback);
+			return;
+		}
+		if (SYMBOL_SUPPORT && Symbol.iterator in iterable && typeof iterable.next !== "function") iterable = iterable[Symbol.iterator]();
+		if (typeof iterable.next === "function") {
+			iterator = iterable;
+			i = 0;
+			while (s = iterator.next(), s.done !== true) {
+				callback(s.value, null);
+				i++;
+			}
+			return;
+		}
+		for (k in iterable) if (iterable.hasOwnProperty(k)) callback(iterable[k], k);
+	};
+	/**
+	* Exporting.
+	*/
+	module.exports = forEach;
+}));
+// node_modules/mnemonist/utils/typed-arrays.js
+var require_typed_arrays = /* @__PURE__ */ __commonJSMin(((exports) => {
+	/**
+	* Mnemonist Typed Array Helpers
+	* ==============================
+	*
+	* Miscellaneous helpers related to typed arrays.
+	*/
+	/**
+	* When using an unsigned integer array to store pointers, one might want to
+	* choose the optimal word size in regards to the actual numbers of pointers
+	* to store.
+	*
+	* This helpers does just that.
+	*
+	* @param  {number} size - Expected size of the array to map.
+	* @return {TypedArray}
+	*/
+	var MAX_8BIT_INTEGER = Math.pow(2, 8) - 1;
+	var MAX_16BIT_INTEGER = Math.pow(2, 16) - 1;
+	var MAX_32BIT_INTEGER = Math.pow(2, 32) - 1;
+	var MAX_SIGNED_8BIT_INTEGER = Math.pow(2, 7) - 1;
+	var MAX_SIGNED_16BIT_INTEGER = Math.pow(2, 15) - 1;
+	var MAX_SIGNED_32BIT_INTEGER = Math.pow(2, 31) - 1;
+	exports.getPointerArray = function(size) {
+		var maxIndex = size - 1;
+		if (maxIndex <= MAX_8BIT_INTEGER) return Uint8Array;
+		if (maxIndex <= MAX_16BIT_INTEGER) return Uint16Array;
+		if (maxIndex <= MAX_32BIT_INTEGER) return Uint32Array;
+		return Float64Array;
+	};
+	exports.getSignedPointerArray = function(size) {
+		var maxIndex = size - 1;
+		if (maxIndex <= MAX_SIGNED_8BIT_INTEGER) return Int8Array;
+		if (maxIndex <= MAX_SIGNED_16BIT_INTEGER) return Int16Array;
+		if (maxIndex <= MAX_SIGNED_32BIT_INTEGER) return Int32Array;
+		return Float64Array;
+	};
+	/**
+	* Function returning the minimal type able to represent the given number.
+	*
+	* @param  {number} value - Value to test.
+	* @return {TypedArrayClass}
+	*/
+	exports.getNumberType = function(value) {
+		if (value === (value | 0)) {
+			if (Math.sign(value) === -1) {
+				if (value <= 127 && value >= -128) return Int8Array;
+				if (value <= 32767 && value >= -32768) return Int16Array;
+				return Int32Array;
+			} else {
+				if (value <= 255) return Uint8Array;
+				if (value <= 65535) return Uint16Array;
+				return Uint32Array;
+			}
+		}
+		return Float64Array;
+	};
+	/**
+	* Function returning the minimal type able to represent the given array
+	* of JavaScript numbers.
+	*
+	* @param  {array}    array  - Array to represent.
+	* @param  {function} getter - Optional getter.
+	* @return {TypedArrayClass}
+	*/
+	var TYPE_PRIORITY = {
+		Uint8Array: 1,
+		Int8Array: 2,
+		Uint16Array: 3,
+		Int16Array: 4,
+		Uint32Array: 5,
+		Int32Array: 6,
+		Float32Array: 7,
+		Float64Array: 8
+	};
+	exports.getMinimalRepresentation = function(array, getter) {
+		var maxType = null, maxPriority = 0, p, t, v, i = 0, l = array.length;
+		for (; i < l; i++) {
+			v = getter ? getter(array[i]) : array[i];
+			t = exports.getNumberType(v);
+			p = TYPE_PRIORITY[t.name];
+			if (p > maxPriority) {
+				maxPriority = p;
+				maxType = t;
+			}
+		}
+		return maxType;
+	};
+	/**
+	* Function returning whether the given value is a typed array.
+	*
+	* @param  {any} value - Value to test.
+	* @return {boolean}
+	*/
+	exports.isTypedArray = function(value) {
+		return typeof ArrayBuffer !== "undefined" && ArrayBuffer.isView(value);
+	};
+	/**
+	* Function used to concat byte arrays.
+	*
+	* @param  {...ByteArray}
+	* @return {ByteArray}
+	*/
+	exports.concat = function() {
+		var length = 0, i = 0, o, l = arguments.length;
+		for (; i < l; i++) length += arguments[i].length;
+		var array = new arguments[0].constructor(length);
+		for (i = 0, o = 0; i < l; i++) {
+			array.set(arguments[i], o);
+			o += arguments[i].length;
+		}
+		return array;
+	};
+	/**
+	* Function used to initialize a byte array of indices.
+	*
+	* @param  {number}    length - Length of target.
+	* @return {ByteArray}
+	*/
+	exports.indices = function(length) {
+		var array = new (exports.getPointerArray(length))(length);
+		for (var i = 0; i < length; i++) array[i] = i;
+		return array;
+	};
+}));
+// node_modules/mnemonist/utils/iterables.js
+var require_iterables = /* @__PURE__ */ __commonJSMin(((exports) => {
+	/**
+	* Mnemonist Iterable Function
+	* ============================
+	*
+	* Harmonized iteration helpers over mixed iterable targets.
+	*/
+	var forEach = require_foreach();
+	var typed = require_typed_arrays();
+	/**
+	* Function used to determine whether the given object supports array-like
+	* random access.
+	*
+	* @param  {any} target - Target object.
+	* @return {boolean}
+	*/
+	function isArrayLike(target) {
+		return Array.isArray(target) || typed.isTypedArray(target);
+	}
+	/**
+	* Function used to guess the length of the structure over which we are going
+	* to iterate.
+	*
+	* @param  {any} target - Target object.
+	* @return {number|undefined}
+	*/
+	function guessLength(target) {
+		if (typeof target.length === "number") return target.length;
+		if (typeof target.size === "number") return target.size;
+	}
+	/**
+	* Function used to convert an iterable to an array.
+	*
+	* @param  {any}   target - Iteration target.
+	* @return {array}
+	*/
+	function toArray(target) {
+		var l = guessLength(target);
+		var array = typeof l === "number" ? new Array(l) : [];
+		var i = 0;
+		forEach(target, function(value) {
+			array[i++] = value;
+		});
+		return array;
+	}
+	/**
+	* Same as above but returns a supplementary indices array.
+	*
+	* @param  {any}   target - Iteration target.
+	* @return {array}
+	*/
+	function toArrayWithIndices(target) {
+		var l = guessLength(target);
+		var IndexArray = typeof l === "number" ? typed.getPointerArray(l) : Array;
+		var array = typeof l === "number" ? new Array(l) : [];
+		var indices = typeof l === "number" ? new IndexArray(l) : [];
+		var i = 0;
+		forEach(target, function(value) {
+			array[i] = value;
+			indices[i] = i++;
+		});
+		return [array, indices];
+	}
+	/**
+	* Exporting.
+	*/
+	exports.isArrayLike = isArrayLike;
+	exports.guessLength = guessLength;
+	exports.toArray = toArray;
+	exports.toArrayWithIndices = toArrayWithIndices;
+}));
+// node_modules/mnemonist/lru-cache.js
+var require_lru_cache = /* @__PURE__ */ __commonJSMin(((exports, module) => {
+	/**
+	* Mnemonist LRUCache
+	* ===================
+	*
+	* JavaScript implementation of the LRU Cache data structure. To save up
+	* memory and allocations this implementation represents its underlying
+	* doubly-linked list as static arrays and pointers. Thus, memory is allocated
+	* only once at instantiation and JS objects are never created to serve as
+	* pointers. This also means this implementation does not trigger too many
+	* garbage collections.
+	*
+	* Note that to save up memory, a LRU Cache can be implemented using a singly
+	* linked list by storing predecessors' pointers as hashmap values.
+	* However, this means more hashmap lookups and would probably slow the whole
+	* thing down. What's more, pointers are not the things taking most space in
+	* memory.
+	*/
+	var Iterator = require_iterator();
+	var forEach = require_foreach();
+	var typed = require_typed_arrays();
+	var iterables = require_iterables();
+	/**
+	* LRUCache.
+	*
+	* @constructor
+	* @param {function} Keys     - Array class for storing keys.
+	* @param {function} Values   - Array class for storing values.
+	* @param {number}   capacity - Desired capacity.
+	*/
+	function LRUCache(Keys, Values, capacity) {
+		if (arguments.length < 2) {
+			capacity = Keys;
+			Keys = null;
+			Values = null;
+		}
+		this.capacity = capacity;
+		if (typeof this.capacity !== "number" || this.capacity <= 0) throw new Error("mnemonist/lru-cache: capacity should be positive number.");
+		var PointerArray = typed.getPointerArray(capacity);
+		this.forward = new PointerArray(capacity);
+		this.backward = new PointerArray(capacity);
+		this.K = typeof Keys === "function" ? new Keys(capacity) : new Array(capacity);
+		this.V = typeof Values === "function" ? new Values(capacity) : new Array(capacity);
+		this.size = 0;
+		this.head = 0;
+		this.tail = 0;
+		this.items = {};
+	}
+	/**
+	* Method used to clear the structure.
+	*
+	* @return {undefined}
+	*/
+	LRUCache.prototype.clear = function() {
+		this.size = 0;
+		this.head = 0;
+		this.tail = 0;
+		this.items = {};
+	};
+	/**
+	* Method used to splay a value on top.
+	*
+	* @param  {number}   pointer - Pointer of the value to splay on top.
+	* @return {LRUCache}
+	*/
+	LRUCache.prototype.splayOnTop = function(pointer) {
+		var oldHead = this.head;
+		if (this.head === pointer) return this;
+		var previous = this.backward[pointer], next = this.forward[pointer];
+		if (this.tail === pointer) this.tail = previous;
+		else this.backward[next] = previous;
+		this.forward[previous] = next;
+		this.backward[oldHead] = pointer;
+		this.head = pointer;
+		this.forward[pointer] = oldHead;
+		return this;
+	};
+	/**
+	* Method used to set the value for the given key in the cache.
+	*
+	* @param  {any} key   - Key.
+	* @param  {any} value - Value.
+	* @return {undefined}
+	*/
+	LRUCache.prototype.set = function(key, value) {
+		var pointer = this.items[key];
+		if (typeof pointer !== "undefined") {
+			this.splayOnTop(pointer);
+			this.V[pointer] = value;
+			return;
+		}
+		if (this.size < this.capacity) pointer = this.size++;
+		else {
+			pointer = this.tail;
+			this.tail = this.backward[pointer];
+			delete this.items[this.K[pointer]];
+		}
+		this.items[key] = pointer;
+		this.K[pointer] = key;
+		this.V[pointer] = value;
+		this.forward[pointer] = this.head;
+		this.backward[this.head] = pointer;
+		this.head = pointer;
+	};
+	/**
+	* Method used to set the value for the given key in the cache
+	*
+	* @param  {any} key   - Key.
+	* @param  {any} value - Value.
+	* @return {{evicted: boolean, key: any, value: any}} An object containing the
+	* key and value of an item that was overwritten or evicted in the set
+	* operation, as well as a boolean indicating whether it was evicted due to
+	* limited capacity. Return value is null if nothing was evicted or overwritten
+	* during the set operation.
+	*/
+	LRUCache.prototype.setpop = function(key, value) {
+		var oldValue = null;
+		var oldKey = null;
+		var pointer = this.items[key];
+		if (typeof pointer !== "undefined") {
+			this.splayOnTop(pointer);
+			oldValue = this.V[pointer];
+			this.V[pointer] = value;
+			return {
+				evicted: false,
+				key,
+				value: oldValue
+			};
+		}
+		if (this.size < this.capacity) pointer = this.size++;
+		else {
+			pointer = this.tail;
+			this.tail = this.backward[pointer];
+			oldValue = this.V[pointer];
+			oldKey = this.K[pointer];
+			delete this.items[this.K[pointer]];
+		}
+		this.items[key] = pointer;
+		this.K[pointer] = key;
+		this.V[pointer] = value;
+		this.forward[pointer] = this.head;
+		this.backward[this.head] = pointer;
+		this.head = pointer;
+		if (oldKey) return {
+			evicted: true,
+			key: oldKey,
+			value: oldValue
+		};
+		else return null;
+	};
+	/**
+	* Method used to check whether the key exists in the cache.
+	*
+	* @param  {any} key   - Key.
+	* @return {boolean}
+	*/
+	LRUCache.prototype.has = function(key) {
+		return key in this.items;
+	};
+	/**
+	* Method used to get the value attached to the given key. Will move the
+	* related key to the front of the underlying linked list.
+	*
+	* @param  {any} key   - Key.
+	* @return {any}
+	*/
+	LRUCache.prototype.get = function(key) {
+		var pointer = this.items[key];
+		if (typeof pointer === "undefined") return;
+		this.splayOnTop(pointer);
+		return this.V[pointer];
+	};
+	/**
+	* Method used to get the value attached to the given key. Does not modify
+	* the ordering of the underlying linked list.
+	*
+	* @param  {any} key   - Key.
+	* @return {any}
+	*/
+	LRUCache.prototype.peek = function(key) {
+		var pointer = this.items[key];
+		if (typeof pointer === "undefined") return;
+		return this.V[pointer];
+	};
+	/**
+	* Method used to iterate over the cache's entries using a callback.
+	*
+	* @param  {function}  callback - Function to call for each item.
+	* @param  {object}    scope    - Optional scope.
+	* @return {undefined}
+	*/
+	LRUCache.prototype.forEach = function(callback, scope) {
+		scope = arguments.length > 1 ? scope : this;
+		var i = 0, l = this.size;
+		var pointer = this.head, keys = this.K, values = this.V, forward = this.forward;
+		while (i < l) {
+			callback.call(scope, values[pointer], keys[pointer], this);
+			pointer = forward[pointer];
+			i++;
+		}
+	};
+	/**
+	* Method used to create an iterator over the cache's keys from most
+	* recently used to least recently used.
+	*
+	* @return {Iterator}
+	*/
+	LRUCache.prototype.keys = function() {
+		var i = 0, l = this.size;
+		var pointer = this.head, keys = this.K, forward = this.forward;
+		return new Iterator(function() {
+			if (i >= l) return { done: true };
+			var key = keys[pointer];
+			i++;
+			if (i < l) pointer = forward[pointer];
+			return {
+				done: false,
+				value: key
+			};
+		});
+	};
+	/**
+	* Method used to create an iterator over the cache's values from most
+	* recently used to least recently used.
+	*
+	* @return {Iterator}
+	*/
+	LRUCache.prototype.values = function() {
+		var i = 0, l = this.size;
+		var pointer = this.head, values = this.V, forward = this.forward;
+		return new Iterator(function() {
+			if (i >= l) return { done: true };
+			var value = values[pointer];
+			i++;
+			if (i < l) pointer = forward[pointer];
+			return {
+				done: false,
+				value
+			};
+		});
+	};
+	/**
+	* Method used to create an iterator over the cache's entries from most
+	* recently used to least recently used.
+	*
+	* @return {Iterator}
+	*/
+	LRUCache.prototype.entries = function() {
+		var i = 0, l = this.size;
+		var pointer = this.head, keys = this.K, values = this.V, forward = this.forward;
+		return new Iterator(function() {
+			if (i >= l) return { done: true };
+			var key = keys[pointer], value = values[pointer];
+			i++;
+			if (i < l) pointer = forward[pointer];
+			return {
+				done: false,
+				value: [key, value]
+			};
+		});
+	};
+	/**
+	* Attaching the #.entries method to Symbol.iterator if possible.
+	*/
+	if (typeof Symbol !== "undefined") LRUCache.prototype[Symbol.iterator] = LRUCache.prototype.entries;
+	/**
+	* Convenience known methods.
+	*/
+	LRUCache.prototype.inspect = function() {
+		var proxy = /* @__PURE__ */ new Map();
+		var iterator = this.entries(), step;
+		while (step = iterator.next(), !step.done) proxy.set(step.value[0], step.value[1]);
+		Object.defineProperty(proxy, "constructor", {
+			value: LRUCache,
+			enumerable: false
+		});
+		return proxy;
+	};
+	if (typeof Symbol !== "undefined") LRUCache.prototype[Symbol.for("nodejs.util.inspect.custom")] = LRUCache.prototype.inspect;
+	/**
+	* Static @.from function taking an arbitrary iterable & converting it into
+	* a structure.
+	*
+	* @param  {Iterable} iterable - Target iterable.
+	* @param  {function} Keys     - Array class for storing keys.
+	* @param  {function} Values   - Array class for storing values.
+	* @param  {number}   capacity - Cache's capacity.
+	* @return {LRUCache}
+	*/
+	LRUCache.from = function(iterable, Keys, Values, capacity) {
+		if (arguments.length < 2) {
+			capacity = iterables.guessLength(iterable);
+			if (typeof capacity !== "number") throw new Error("mnemonist/lru-cache.from: could not guess iterable length. Please provide desired capacity as last argument.");
+		} else if (arguments.length === 2) {
+			capacity = Keys;
+			Keys = null;
+			Values = null;
+		}
+		var cache = new LRUCache(Keys, Values, capacity);
+		forEach(iterable, function(value, key) {
+			cache.set(key, value);
+		});
+		return cache;
+	};
+	/**
+	* Exporting.
+	*/
+	module.exports = LRUCache;
+}));
+// node_modules/@aws-sdk/endpoint-cache/dist-cjs/index.js
+var require_dist_cjs$5 = /* @__PURE__ */ __commonJSMin(((exports) => {
+	const LRUCache = require_lru_cache();
+	var EndpointCache = class {
+		cache;
+		constructor(capacity) {
+			this.cache = new LRUCache(capacity);
+		}
+		getEndpoint(key) {
+			const endpointsWithExpiry = this.get(key);
+			if (!endpointsWithExpiry || endpointsWithExpiry.length === 0) return;
+			const endpoints = endpointsWithExpiry.map((endpoint) => endpoint.Address);
+			return endpoints[Math.floor(Math.random() * endpoints.length)];
+		}
+		get(key) {
+			if (!this.has(key)) return;
+			const value = this.cache.get(key);
+			if (!value) return;
+			const now = Date.now();
+			const endpointsWithExpiry = value.filter((endpoint) => now < endpoint.Expires);
+			if (endpointsWithExpiry.length === 0) {
+				this.delete(key);
+				return;
+			}
+			return endpointsWithExpiry;
+		}
+		set(key, endpoints) {
+			const now = Date.now();
+			this.cache.set(key, endpoints.map(({ Address, CachePeriodInMinutes }) => ({
+				Address,
+				Expires: now + CachePeriodInMinutes * 60 * 1e3
+			})));
+		}
+		delete(key) {
+			this.cache.set(key, []);
+		}
+		has(key) {
+			if (!this.cache.has(key)) return false;
+			const endpoints = this.cache.peek(key);
+			if (!endpoints) return false;
+			return endpoints.length > 0;
+		}
+		clear() {
+			this.cache.clear();
+		}
+	};
+	exports.EndpointCache = EndpointCache;
+}));
+// node_modules/@aws-sdk/middleware-endpoint-discovery/dist-cjs/index.js
+var require_dist_cjs$4 = /* @__PURE__ */ __commonJSMin(((exports) => {
+	const { HttpRequest } = (init_protocols$1(), __toCommonJS(protocols_exports$1));
+	const { EndpointCache } = require_dist_cjs$5();
+	const ENV_ENDPOINT_DISCOVERY = ["AWS_ENABLE_ENDPOINT_DISCOVERY", "AWS_ENDPOINT_DISCOVERY_ENABLED"];
+	const CONFIG_ENDPOINT_DISCOVERY = "endpoint_discovery_enabled";
+	const isFalsy = (value) => ["false", "0"].indexOf(value) >= 0;
+	const NODE_ENDPOINT_DISCOVERY_CONFIG_OPTIONS = {
+		environmentVariableSelector: (env) => {
+			for (let i = 0; i < ENV_ENDPOINT_DISCOVERY.length; i++) {
+				const envKey = ENV_ENDPOINT_DISCOVERY[i];
+				if (envKey in env) {
+					const value = env[envKey];
+					if (value === "") throw Error(`Environment variable ${envKey} can't be empty of undefined, got "${value}"`);
+					return !isFalsy(value);
+				}
+			}
+		},
+		configFileSelector: (profile) => {
+			if (CONFIG_ENDPOINT_DISCOVERY in profile) {
+				const value = profile[CONFIG_ENDPOINT_DISCOVERY];
+				if (value === void 0) throw Error(`Shared config entry ${CONFIG_ENDPOINT_DISCOVERY} can't be undefined, got "${value}"`);
+				return !isFalsy(value);
+			}
+		},
+		default: void 0
+	};
+	const getCacheKey = async (commandName, config, options) => {
+		const { accessKeyId } = await config.credentials();
+		const { identifiers } = options;
+		return JSON.stringify({
+			...accessKeyId && { accessKeyId },
+			...identifiers && {
+				commandName,
+				identifiers: Object.entries(identifiers).sort().reduce((acc, [key, value]) => ({
+					...acc,
+					[key]: value
+				}), {})
+			}
+		});
+	};
+	const requestQueue = {};
+	const updateDiscoveredEndpointInCache = async (config, options) => new Promise((resolve, reject) => {
+		const { endpointCache } = config;
+		const { cacheKey, commandName, identifiers } = options;
+		const endpoints = endpointCache.get(cacheKey);
+		if (endpoints && endpoints.length === 1 && endpoints[0].Address === "") {
+			if (options.isDiscoveredEndpointRequired) {
+				if (!requestQueue[cacheKey]) requestQueue[cacheKey] = [];
+				requestQueue[cacheKey].push({
+					resolve,
+					reject
+				});
+			} else resolve();
+		} else if (endpoints && endpoints.length > 0) resolve();
+		else {
+			const placeholderEndpoints = [{
+				Address: "",
+				CachePeriodInMinutes: 1
+			}];
+			endpointCache.set(cacheKey, placeholderEndpoints);
+			const command = new options.endpointDiscoveryCommandCtor({
+				Operation: commandName.slice(0, -7),
+				Identifiers: identifiers
+			});
+			command.resolveMiddleware(options.clientStack, config, options.options)(command).then((result) => {
+				endpointCache.set(cacheKey, result.output.Endpoints);
+				if (requestQueue[cacheKey]) {
+					requestQueue[cacheKey].forEach(({ resolve }) => {
+						resolve();
+					});
+					delete requestQueue[cacheKey];
+				}
+				resolve();
+			}).catch((error) => {
+				endpointCache.delete(cacheKey);
+				const errorToThrow = Object.assign(/* @__PURE__ */ new Error("The operation to discover endpoint failed. Please retry, or provide a custom endpoint and disable endpoint discovery to proceed."), { reason: error });
+				if (requestQueue[cacheKey]) {
+					requestQueue[cacheKey].forEach(({ reject }) => {
+						reject(errorToThrow);
+					});
+					delete requestQueue[cacheKey];
+				}
+				if (options.isDiscoveredEndpointRequired) reject(errorToThrow);
+				else {
+					endpointCache.set(cacheKey, placeholderEndpoints);
+					resolve();
+				}
+			});
+		}
+	});
+	const endpointDiscoveryMiddleware = (config, middlewareConfig) => (next, context) => async (args) => {
+		if (config.isCustomEndpoint) {
+			if (config.isClientEndpointDiscoveryEnabled) throw new Error(`Custom endpoint is supplied; endpointDiscoveryEnabled must not be true.`);
+			return next(args);
+		}
+		const { endpointDiscoveryCommandCtor } = config;
+		const { isDiscoveredEndpointRequired, identifiers } = middlewareConfig;
+		const clientName = context.clientName;
+		const commandName = context.commandName;
+		const isEndpointDiscoveryEnabled = await config.endpointDiscoveryEnabled();
+		const cacheKey = await getCacheKey(commandName, config, { identifiers });
+		if (isDiscoveredEndpointRequired) {
+			if (isEndpointDiscoveryEnabled === false) throw new Error(`Endpoint Discovery is disabled but ${commandName} on ${clientName} requires it. Please check your configurations.`);
+			await updateDiscoveredEndpointInCache(config, {
+				...middlewareConfig,
+				commandName,
+				cacheKey,
+				endpointDiscoveryCommandCtor
+			});
+		} else if (isEndpointDiscoveryEnabled) updateDiscoveredEndpointInCache(config, {
+			...middlewareConfig,
+			commandName,
+			cacheKey,
+			endpointDiscoveryCommandCtor
+		});
+		const { request } = args;
+		if (cacheKey && HttpRequest.isInstance(request)) {
+			const endpoint = config.endpointCache.getEndpoint(cacheKey);
+			if (endpoint) request.hostname = endpoint;
+		}
+		return next(args);
+	};
+	const endpointDiscoveryMiddlewareOptions = {
+		name: "endpointDiscoveryMiddleware",
+		step: "build",
+		tags: ["ENDPOINT_DISCOVERY"],
+		override: true
+	};
+	const getEndpointDiscoveryPlugin = (pluginConfig, middlewareConfig) => ({ applyToStack: (commandStack) => {
+		commandStack.add(endpointDiscoveryMiddleware(pluginConfig, middlewareConfig), endpointDiscoveryMiddlewareOptions);
+	} });
+	const getEndpointDiscoveryRequiredPlugin = (pluginConfig, middlewareConfig) => ({ applyToStack: (commandStack) => {
+		commandStack.add(endpointDiscoveryMiddleware(pluginConfig, {
+			...middlewareConfig,
+			isDiscoveredEndpointRequired: true
+		}), endpointDiscoveryMiddlewareOptions);
+	} });
+	const getEndpointDiscoveryOptionalPlugin = (pluginConfig, middlewareConfig) => ({ applyToStack: (commandStack) => {
+		commandStack.add(endpointDiscoveryMiddleware(pluginConfig, {
+			...middlewareConfig,
+			isDiscoveredEndpointRequired: false
+		}), endpointDiscoveryMiddlewareOptions);
+	} });
+	const resolveEndpointDiscoveryConfig = (input, { endpointDiscoveryCommandCtor }) => {
+		const { endpointCacheSize, endpointDiscoveryEnabled, endpointDiscoveryEnabledProvider } = input;
+		return Object.assign(input, {
+			endpointDiscoveryCommandCtor,
+			endpointCache: new EndpointCache(endpointCacheSize ?? 1e3),
+			endpointDiscoveryEnabled: endpointDiscoveryEnabled !== void 0 ? () => Promise.resolve(endpointDiscoveryEnabled) : endpointDiscoveryEnabledProvider,
+			isClientEndpointDiscoveryEnabled: endpointDiscoveryEnabled !== void 0
+		});
+	};
+	exports.NODE_ENDPOINT_DISCOVERY_CONFIG_OPTIONS = NODE_ENDPOINT_DISCOVERY_CONFIG_OPTIONS;
+	exports.endpointDiscoveryMiddlewareOptions = endpointDiscoveryMiddlewareOptions;
+	exports.getEndpointDiscoveryOptionalPlugin = getEndpointDiscoveryOptionalPlugin;
+	exports.getEndpointDiscoveryPlugin = getEndpointDiscoveryPlugin;
+	exports.getEndpointDiscoveryRequiredPlugin = getEndpointDiscoveryRequiredPlugin;
+	exports.resolveEndpointDiscoveryConfig = resolveEndpointDiscoveryConfig;
+}));
+// node_modules/@aws-sdk/dynamodb-codec/dist-cjs/index.js
+var require_dist_cjs$3 = /* @__PURE__ */ __commonJSMin(((exports) => {
+	const { JsonCodec, JsonShapeSerializer, JsonShapeDeserializer, JsonCodec2, JsonShapeSerializer2, JsonShapeDeserializer2 } = (init_protocols(), __toCommonJS(protocols_exports));
+	const { NormalizedSchema } = (init_schema(), __toCommonJS(schema_exports));
+	const { toBase64, fromBase64 } = (init_serde(), __toCommonJS(serde_exports));
+	var DynamoDBJsonCodec = class extends JsonCodec {
+		constructor() {
+			super({
+				timestampFormat: {
+					useTrait: true,
+					default: 7
+				},
+				jsonName: false
+			});
+		}
+		createSerializer() {
+			const serializer = new DynamoDBJsonShapeSerializer(this.settings);
+			serializer.setSerdeContext(this.serdeContext);
+			return serializer;
+		}
+		createDeserializer() {
+			const deserializer = new DynamoDBJsonShapeDeserializer(this.settings);
+			deserializer.setSerdeContext(this.serdeContext);
+			return deserializer;
+		}
+	};
+	const ATTRIBUTE_VALUE$1 = "com.amazonaws.dynamodb#AttributeValue";
+	var DynamoDBJsonShapeSerializer = class extends JsonShapeSerializer {
+		_write(schema, value, container) {
+			const ns = NormalizedSchema.of(schema);
+			if (ns.isStructSchema() && ns.getName(true) === ATTRIBUTE_VALUE$1) {
+				if (value && typeof value === "object") {
+					const av = value;
+					const out = this.copyRemoveNulls(av);
+					const base64Encode = this.serdeContext?.base64Encoder ?? toBase64;
+					if (av.B instanceof Uint8Array) out.B = base64Encode(av.B);
+					if (Array.isArray(av.BS)) out.BS = av.BS.map(base64Encode);
+					if (Array.isArray(av.L)) {
+						const list = [];
+						for (const v of av.L) if (v != null) list.push(this._write(ns, v, container));
+						out.L = list;
+					}
+					if (av.M && typeof av.M === "object") {
+						out.M = {};
+						for (const [k, v] of Object.entries(av.M)) if (v != null) out.M[k] = this._write(ns, v, container);
+					}
+					return out;
+				}
+			}
+			return super._write(ns, value, container);
+		}
+		copyRemoveNulls(v) {
+			if (typeof v !== "object") return v;
+			if (v === null) return {};
+			if (Array.isArray(v)) {
+				const out = [];
+				for (const item of v) if (item != null) out.push(this.copyRemoveNulls(item));
+				return out;
+			}
+			const out = {};
+			for (const [k, _v] of Object.entries(v)) if (_v != null) {
+				if ([
+					"B",
+					"BS",
+					"L",
+					"M"
+				].includes(k)) continue;
+				out[k] = this.copyRemoveNulls(_v);
+			}
+			return out;
+		}
+	};
+	var DynamoDBJsonShapeDeserializer = class extends JsonShapeDeserializer {
+		_read(schema, value) {
+			const ns = NormalizedSchema.of(schema);
+			if (ns.isStructSchema() && ns.getName(true) === ATTRIBUTE_VALUE$1) {
+				if (value && typeof value === "object") {
+					const av = value;
+					const out = av;
+					const base64Decoder = this.serdeContext?.base64Decoder ?? fromBase64;
+					if (typeof av.B === "string") out.B = base64Decoder(av.B);
+					if (Array.isArray(av.BS)) out.BS = av.BS.map(base64Decoder);
+					if (Array.isArray(av.L)) out.L = av.L.map((v) => this._read(ns, v));
+					if (av.M && typeof av.M === "object") for (const [k, v] of Object.entries(av.M)) out.M[k] = this._read(ns, v);
+					return out;
+				}
+			}
+			return super._read(ns, value);
+		}
+	};
+	const ATTRIBUTE_VALUE = "com.amazonaws.dynamodb#AttributeValue";
+	var DynamoDBJsonShapeSerializer2 = class extends JsonShapeSerializer2 {
+		writeValue(schema, value, container) {
+			if (value != null && typeof value === "object") {
+				const ns = NormalizedSchema.of(schema);
+				if (ns.isStructSchema() && ns.getName(true) === ATTRIBUTE_VALUE) {
+					this.writeAttributeValue(value);
+					return;
+				}
+			}
+			super.writeValue(schema, value, container);
+		}
+		writeAttributeValue(av) {
+			const base64Encode = this.serdeContext?.base64Encoder ?? toBase64;
+			this.writeAscii("{");
+			let first = true;
+			for (const key in av) {
+				const val = av[key];
+				if (val == null) continue;
+				if (!first) this.writeAscii(",");
+				first = false;
+				this.writeJsonString(key);
+				this.writeAscii(":");
+				switch (key) {
+					case "B":
+						if (val instanceof Uint8Array) this.writeBase64(val);
+						else this.writeJsonString(val);
+						break;
+					case "BS":
+						this.writeAscii("[");
+						{
+							const arr = val;
+							for (let i = 0; i < arr.length; i++) {
+								if (i > 0) this.writeAscii(",");
+								const item = arr[i];
+								if (item instanceof Uint8Array) this.writeBase64(item);
+								else this.writeJsonString(base64Encode(item));
+							}
+						}
+						this.writeAscii("]");
+						break;
+					case "L":
+						this.writeAscii("[");
+						{
+							const arr = val;
+							for (let i = 0; i < arr.length; i++) {
+								if (i > 0) this.writeAscii(",");
+								if (arr[i] != null) this.writeAttributeValue(arr[i]);
+								else this.writeAscii("null");
+							}
+						}
+						this.writeAscii("]");
+						break;
+					case "M":
+						this.writeAscii("{");
+						{
+							const map = val;
+							let mapFirst = true;
+							for (const k in map) {
+								if (map[k] == null) continue;
+								if (!mapFirst) this.writeAscii(",");
+								mapFirst = false;
+								this.writeJsonString(k);
+								this.writeAscii(":");
+								this.writeAttributeValue(map[k]);
+							}
+						}
+						this.writeAscii("}");
+						break;
+					case "SS":
+					case "NS":
+						this.writeAscii("[");
+						{
+							const arr = val;
+							for (let i = 0; i < arr.length; i++) {
+								if (i > 0) this.writeAscii(",");
+								this.writeJsonString(arr[i]);
+							}
+						}
+						this.writeAscii("]");
+						break;
+					case "S":
+					case "N":
+						this.writeJsonString(val);
+						break;
+					case "BOOL":
+						this.writeAscii(val ? "true" : "false");
+						break;
+					case "NULL":
+						this.writeAscii(val ? "true" : "false");
+						break;
+					default: this.writeAscii(JSON.stringify(val));
+				}
+			}
+			this.writeAscii("}");
+		}
+	};
+	var DynamoDBJsonShapeDeserializer2 = class extends JsonShapeDeserializer2 {
+		_read(schema, value) {
+			const ns = NormalizedSchema.of(schema);
+			if (ns.isStructSchema() && ns.getName(true) === ATTRIBUTE_VALUE) {
+				if (value && typeof value === "object") return this.readAttributeValue(value);
+			}
+			return super._read(ns, value);
+		}
+		readAttributeValue(av) {
+			const base64Decode = this.serdeContext?.base64Decoder ?? fromBase64;
+			const out = av;
+			if (typeof av.B === "string") out.B = base64Decode(av.B);
+			if (Array.isArray(av.BS)) out.BS = av.BS.map(base64Decode);
+			if (Array.isArray(av.L)) out.L = av.L.map((v) => this.readAttributeValue(v));
+			if (av.M && typeof av.M === "object") {
+				const m = av.M;
+				for (const k in m) m[k] = this.readAttributeValue(m[k]);
+			}
+			return out;
+		}
+	};
+	var DynamoDBJsonCodec2 = class extends JsonCodec2 {
+		constructor() {
+			super({
+				timestampFormat: {
+					useTrait: true,
+					default: 7
+				},
+				jsonName: false
+			});
+		}
+		createSerializer() {
+			const serializer = new DynamoDBJsonShapeSerializer2(this.settings);
+			serializer.setSerdeContext(this.serdeContext);
+			return serializer;
+		}
+		createDeserializer() {
+			const deserializer = new DynamoDBJsonShapeDeserializer2(this.settings);
+			deserializer.setSerdeContext(this.serdeContext);
+			return deserializer;
+		}
+	};
+	exports.DynamoDBJsonCodec = DynamoDBJsonCodec;
+	exports.DynamoDBJsonCodec2 = DynamoDBJsonCodec2;
+}));
+// node_modules/@aws-sdk/client-dynamodb/dist-cjs/index.js
+var require_dist_cjs$2 = /* @__PURE__ */ __commonJSMin(((exports) => {
+	const { NODE_ACCOUNT_ID_ENDPOINT_MODE_CONFIG_OPTIONS, resolveAccountIdEndpointModeConfig } = (init_account_id_endpoint(), __toCommonJS(account_id_endpoint_exports));
+	const { awsEndpointFunctions, emitWarningIfUnsupportedVersion: emitWarningIfUnsupportedVersion$1, createDefaultUserAgentProvider, getDefaultSocketTimeout, NODE_APP_ID_CONFIG_OPTIONS, getAwsRegionExtensionConfiguration, resolveAwsRegionExtensionConfiguration, resolveUserAgentConfig, resolveHostHeaderConfig, getUserAgentPlugin, getHostHeaderPlugin, getLoggerPlugin, getRecursionDetectionPlugin } = (init_client(), __toCommonJS(client_exports));
+	const { NODE_ENDPOINT_DISCOVERY_CONFIG_OPTIONS, resolveEndpointDiscoveryConfig } = require_dist_cjs$4();
+	const { getHttpAuthSchemeEndpointRuleSetPlugin, DefaultIdentityProviderConfig, getHttpSigningPlugin, createPaginator } = (init_dist_es(), __toCommonJS(dist_es_exports));
+	const { normalizeProvider, getSmithyContext, makeBuilder, ServiceException, NoOpLogger, emitWarningIfUnsupportedVersion, loadConfigsForDefaultMode, getDefaultExtensionConfiguration, resolveDefaultRuntimeConfig, Client, createWaiter, checkExceptions, WaiterState, createAggregatedClient } = (init_client$1(), __toCommonJS(client_exports$1));
+	const { Command: $Command } = (init_client$1(), __toCommonJS(client_exports$1));
+	exports.$Command = $Command;
+	exports.__Client = Client;
+	const { resolveDefaultsModeConfig, loadConfig, NODE_USE_FIPS_ENDPOINT_CONFIG_OPTIONS, NODE_USE_DUALSTACK_ENDPOINT_CONFIG_OPTIONS, NODE_REGION_CONFIG_OPTIONS, NODE_REGION_CONFIG_FILE_OPTIONS, resolveRegionConfig } = (init_config$1(), __toCommonJS(config_exports));
+	const { getEndpointPlugin, BinaryDecisionDiagram, EndpointCache, decideEndpoint, customEndpointFunctions, resolveEndpointConfig } = (init_endpoints(), __toCommonJS(endpoints_exports));
+	const { parseUrl, getHttpHandlerExtensionConfiguration, resolveHttpHandlerRuntimeConfig, getContentLengthPlugin } = (init_protocols$1(), __toCommonJS(protocols_exports$1));
+	const { DEFAULT_RETRY_MODE, NODE_RETRY_MODE_CONFIG_OPTIONS, NODE_MAX_ATTEMPT_CONFIG_OPTIONS, resolveRetryConfig, getRetryPlugin } = (init_retry(), __toCommonJS(retry_exports));
+	const { TypeRegistry, getSchemaSerdePlugin } = (init_schema(), __toCommonJS(schema_exports));
+	const { resolveAwsSdkSigV4Config, AwsSdkSigV4Signer, NODE_AUTH_SCHEME_PREFERENCE_OPTIONS } = (init_httpAuthSchemes(), __toCommonJS(httpAuthSchemes_exports));
+	const { defaultProvider } = require_dist_cjs$9();
+	const { toUtf8, fromUtf8, toBase64, fromBase64, calculateBodyLength } = (init_serde(), __toCommonJS(serde_exports));
+	const { streamCollector, NodeHttpHandler } = require_dist_cjs$17();
+	const { AwsJson1_0Protocol } = (init_protocols(), __toCommonJS(protocols_exports));
+	const { DynamoDBJsonCodec2 } = require_dist_cjs$3();
+	const { Sha256 } = (init_checksum(), __toCommonJS(checksum_exports));
+	const defaultDynamoDBHttpAuthSchemeParametersProvider = async (config, context, input) => {
+		return {
+			operation: getSmithyContext(context).operation,
+			region: await normalizeProvider(config.region)() || (() => {
+				throw new Error("expected `region` to be configured for `aws.auth#sigv4`");
+			})()
+		};
+	};
+	function createAwsAuthSigv4HttpAuthOption(authParameters) {
+		return {
+			schemeId: "aws.auth#sigv4",
+			signingProperties: {
+				name: "dynamodb",
+				region: authParameters.region
+			},
+			propertiesExtractor: (config, context) => ({ signingProperties: {
+				config,
+				context
+			} })
+		};
+	}
+	const defaultDynamoDBHttpAuthSchemeProvider = (authParameters) => {
+		const options = [];
+		switch (authParameters.operation) {
+			default: options.push(createAwsAuthSigv4HttpAuthOption(authParameters));
+		}
+		return options;
+	};
+	const resolveHttpAuthSchemeConfig = (config) => {
+		const config_0 = resolveAwsSdkSigV4Config(config);
+		return Object.assign(config_0, { authSchemePreference: normalizeProvider(config.authSchemePreference ?? []) });
+	};
+	const resolveClientEndpointParameters = (options) => {
+		return Object.assign(options, {
+			useDualstackEndpoint: options.useDualstackEndpoint ?? false,
+			useFipsEndpoint: options.useFipsEndpoint ?? false,
+			defaultSigningName: "dynamodb"
+		});
+	};
+	const command = makeBuilder({
+		UseFIPS: {
+			type: "builtInParams",
+			name: "useFipsEndpoint"
+		},
+		AccountId: {
+			type: "builtInParams",
+			name: "accountId"
+		},
+		Endpoint: {
+			type: "builtInParams",
+			name: "endpoint"
+		},
+		Region: {
+			type: "builtInParams",
+			name: "region"
+		},
+		UseDualStack: {
+			type: "builtInParams",
+			name: "useDualstackEndpoint"
+		},
+		AccountIdEndpointMode: {
+			type: "builtInParams",
+			name: "accountIdEndpointMode"
+		}
+	}, "DynamoDB_20120810", "DynamoDBClient", getEndpointPlugin);
+	const _ep0 = {};
+	const _ep1 = { ResourceArnList: {
+		type: "operationContextParams",
+		get: (input) => Object.keys(input?.RequestItems ?? {})
+	} };
+	const _ep2 = { ResourceArn: {
+		type: "contextParams",
+		name: "BulkOperationArn"
+	} };
+	const _ep3 = { ResourceArn: {
+		type: "contextParams",
+		name: "TableName"
+	} };
+	const _ep4 = { ResourceArn: {
+		type: "contextParams",
+		name: "GlobalTableName"
+	} };
+	const _ep5 = { ResourceArn: {
+		type: "contextParams",
+		name: "BackupArn"
+	} };
+	const _ep6 = { ResourceArn: {
+		type: "contextParams",
+		name: "ResourceArn"
+	} };
+	const _ep7 = { ResourceArn: {
+		type: "contextParams",
+		name: "ExportArn"
+	} };
+	const _ep8 = { ResourceArn: {
+		type: "contextParams",
+		name: "ImportArn"
+	} };
+	const _ep9 = { ResourceArn: {
+		type: "contextParams",
+		name: "TableArn"
+	} };
+	const _ep10 = { ResourceArn: {
+		type: "operationContextParams",
+		get: (input) => input?.TableCreationParameters?.TableName
+	} };
+	const _ep11 = { ResourceArn: {
+		type: "contextParams",
+		name: "TargetTableName"
+	} };
+	const _ep12 = {
+		IsSearchOperation: {
+			type: "staticContextParams",
+			value: true
+		},
+		ResourceArn: {
+			type: "contextParams",
+			name: "TableName"
+		}
+	};
+	const _ep13 = { ResourceArnList: {
+		type: "operationContextParams",
+		get: (input) => input?.TransactItems?.map((obj) => obj?.Get?.TableName)
+	} };
+	const _ep14 = { ResourceArnList: {
+		type: "operationContextParams",
+		get: (input) => input?.TransactItems?.map((obj) => [
+			obj?.ConditionCheck?.TableName,
+			obj?.Put?.TableName,
+			obj?.Delete?.TableName,
+			obj?.Update?.TableName
+		].filter((i) => i)).flat()
+	} };
+	const _mw0 = (Command, cs, config, o) => [];
+	var DynamoDBServiceException = class DynamoDBServiceException extends ServiceException {
+		static shapeId = "smithy.ts.sdk.synthetic.com.amazonaws.dynamodb#DynamoDBServiceException";
+		constructor(options) {
+			super(options);
+			Object.setPrototypeOf(this, DynamoDBServiceException.prototype);
+		}
+	};
+	var BackupInUseException = class BackupInUseException extends DynamoDBServiceException {
+		static shapeId = "com.amazonaws.dynamodb#BackupInUseException";
+		name = "BackupInUseException";
+		$fault = "client";
+		constructor(opts) {
+			super({
+				name: "BackupInUseException",
+				$fault: "client",
+				...opts
+			});
+			Object.setPrototypeOf(this, BackupInUseException.prototype);
+		}
+	};
+	var BackupNotFoundException = class BackupNotFoundException extends DynamoDBServiceException {
+		static shapeId = "com.amazonaws.dynamodb#BackupNotFoundException";
+		name = "BackupNotFoundException";
+		$fault = "client";
+		constructor(opts) {
+			super({
+				name: "BackupNotFoundException",
+				$fault: "client",
+				...opts
+			});
+			Object.setPrototypeOf(this, BackupNotFoundException.prototype);
+		}
+	};
+	var InternalServerError = class InternalServerError extends DynamoDBServiceException {
+		static shapeId = "com.amazonaws.dynamodb#InternalServerError";
+		name = "InternalServerError";
+		$fault = "server";
+		constructor(opts) {
+			super({
+				name: "InternalServerError",
+				$fault: "server",
+				...opts
+			});
+			Object.setPrototypeOf(this, InternalServerError.prototype);
+		}
+	};
+	var RequestLimitExceeded = class RequestLimitExceeded extends DynamoDBServiceException {
+		static shapeId = "com.amazonaws.dynamodb#RequestLimitExceeded";
+		name = "RequestLimitExceeded";
+		$fault = "client";
+		ThrottlingReasons;
+		constructor(opts) {
+			super({
+				name: "RequestLimitExceeded",
+				$fault: "client",
+				...opts
+			});
+			Object.setPrototypeOf(this, RequestLimitExceeded.prototype);
+			this.ThrottlingReasons = opts.ThrottlingReasons;
+		}
+	};
+	var ThrottlingException = class ThrottlingException extends DynamoDBServiceException {
+		static shapeId = "com.amazonaws.dynamodb#ThrottlingException";
+		name = "ThrottlingException";
+		$fault = "client";
+		throttlingReasons;
+		constructor(opts) {
+			super({
+				name: "ThrottlingException",
+				$fault: "client",
+				...opts
+			});
+			Object.setPrototypeOf(this, ThrottlingException.prototype);
+			this.throttlingReasons = opts.throttlingReasons;
+		}
+	};
+	var InvalidEndpointException = class InvalidEndpointException extends DynamoDBServiceException {
+		static shapeId = "com.amazonaws.dynamodb#InvalidEndpointException";
+		name = "InvalidEndpointException";
+		$fault = "client";
+		Message;
+		constructor(opts) {
+			super({
+				name: "InvalidEndpointException",
+				$fault: "client",
+				...opts
+			});
+			Object.setPrototypeOf(this, InvalidEndpointException.prototype);
+			this.Message = opts.Message;
+		}
+	};
+	var ProvisionedThroughputExceededException = class ProvisionedThroughputExceededException extends DynamoDBServiceException {
+		static shapeId = "com.amazonaws.dynamodb#ProvisionedThroughputExceededException";
+		name = "ProvisionedThroughputExceededException";
+		$fault = "client";
+		ThrottlingReasons;
+		constructor(opts) {
+			super({
+				name: "ProvisionedThroughputExceededException",
+				$fault: "client",
+				...opts
+			});
+			Object.setPrototypeOf(this, ProvisionedThroughputExceededException.prototype);
+			this.ThrottlingReasons = opts.ThrottlingReasons;
+		}
+	};
+	var ResourceNotFoundException = class ResourceNotFoundException extends DynamoDBServiceException {
+		static shapeId = "com.amazonaws.dynamodb#ResourceNotFoundException";
+		name = "ResourceNotFoundException";
+		$fault = "client";
+		constructor(opts) {
+			super({
+				name: "ResourceNotFoundException",
+				$fault: "client",
+				...opts
+			});
+			Object.setPrototypeOf(this, ResourceNotFoundException.prototype);
+		}
+	};
+	var ItemCollectionSizeLimitExceededException = class ItemCollectionSizeLimitExceededException extends DynamoDBServiceException {
+		static shapeId = "com.amazonaws.dynamodb#ItemCollectionSizeLimitExceededException";
+		name = "ItemCollectionSizeLimitExceededException";
+		$fault = "client";
+		constructor(opts) {
+			super({
+				name: "ItemCollectionSizeLimitExceededException",
+				$fault: "client",
+				...opts
+			});
+			Object.setPrototypeOf(this, ItemCollectionSizeLimitExceededException.prototype);
+		}
+	};
+	var ReplicatedWriteConflictException = class ReplicatedWriteConflictException extends DynamoDBServiceException {
+		static shapeId = "com.amazonaws.dynamodb#ReplicatedWriteConflictException";
+		name = "ReplicatedWriteConflictException";
+		$fault = "client";
+		$retryable = {};
+		constructor(opts) {
+			super({
+				name: "ReplicatedWriteConflictException",
+				$fault: "client",
+				...opts
+			});
+			Object.setPrototypeOf(this, ReplicatedWriteConflictException.prototype);
+		}
+	};
+	var ContinuousBackupsUnavailableException = class ContinuousBackupsUnavailableException extends DynamoDBServiceException {
+		static shapeId = "com.amazonaws.dynamodb#ContinuousBackupsUnavailableException";
+		name = "ContinuousBackupsUnavailableException";
+		$fault = "client";
+		constructor(opts) {
+			super({
+				name: "ContinuousBackupsUnavailableException",
+				$fault: "client",
+				...opts
+			});
+			Object.setPrototypeOf(this, ContinuousBackupsUnavailableException.prototype);
+		}
+	};
+	var LimitExceededException = class LimitExceededException extends DynamoDBServiceException {
+		static shapeId = "com.amazonaws.dynamodb#LimitExceededException";
+		name = "LimitExceededException";
+		$fault = "client";
+		constructor(opts) {
+			super({
+				name: "LimitExceededException",
+				$fault: "client",
+				...opts
+			});
+			Object.setPrototypeOf(this, LimitExceededException.prototype);
+		}
+	};
+	var TableInUseException = class TableInUseException extends DynamoDBServiceException {
+		static shapeId = "com.amazonaws.dynamodb#TableInUseException";
+		name = "TableInUseException";
+		$fault = "client";
+		constructor(opts) {
+			super({
+				name: "TableInUseException",
+				$fault: "client",
+				...opts
+			});
+			Object.setPrototypeOf(this, TableInUseException.prototype);
+		}
+	};
+	var TableNotFoundException = class TableNotFoundException extends DynamoDBServiceException {
+		static shapeId = "com.amazonaws.dynamodb#TableNotFoundException";
+		name = "TableNotFoundException";
+		$fault = "client";
+		constructor(opts) {
+			super({
+				name: "TableNotFoundException",
+				$fault: "client",
+				...opts
+			});
+			Object.setPrototypeOf(this, TableNotFoundException.prototype);
+		}
+	};
+	var GlobalTableAlreadyExistsException = class GlobalTableAlreadyExistsException extends DynamoDBServiceException {
+		static shapeId = "com.amazonaws.dynamodb#GlobalTableAlreadyExistsException";
+		name = "GlobalTableAlreadyExistsException";
+		$fault = "client";
+		constructor(opts) {
+			super({
+				name: "GlobalTableAlreadyExistsException",
+				$fault: "client",
+				...opts
+			});
+			Object.setPrototypeOf(this, GlobalTableAlreadyExistsException.prototype);
+		}
+	};
+	var ResourceInUseException = class ResourceInUseException extends DynamoDBServiceException {
+		static shapeId = "com.amazonaws.dynamodb#ResourceInUseException";
+		name = "ResourceInUseException";
+		$fault = "client";
+		constructor(opts) {
+			super({
+				name: "ResourceInUseException",
+				$fault: "client",
+				...opts
+			});
+			Object.setPrototypeOf(this, ResourceInUseException.prototype);
+		}
+	};
+	var TransactionConflictException = class TransactionConflictException extends DynamoDBServiceException {
+		static shapeId = "com.amazonaws.dynamodb#TransactionConflictException";
+		name = "TransactionConflictException";
+		$fault = "client";
+		constructor(opts) {
+			super({
+				name: "TransactionConflictException",
+				$fault: "client",
+				...opts
+			});
+			Object.setPrototypeOf(this, TransactionConflictException.prototype);
+		}
+	};
+	var PolicyNotFoundException = class PolicyNotFoundException extends DynamoDBServiceException {
+		static shapeId = "com.amazonaws.dynamodb#PolicyNotFoundException";
+		name = "PolicyNotFoundException";
+		$fault = "client";
+		constructor(opts) {
+			super({
+				name: "PolicyNotFoundException",
+				$fault: "client",
+				...opts
+			});
+			Object.setPrototypeOf(this, PolicyNotFoundException.prototype);
+		}
+	};
+	var ExportNotFoundException = class ExportNotFoundException extends DynamoDBServiceException {
+		static shapeId = "com.amazonaws.dynamodb#ExportNotFoundException";
+		name = "ExportNotFoundException";
+		$fault = "client";
+		constructor(opts) {
+			super({
+				name: "ExportNotFoundException",
+				$fault: "client",
+				...opts
+			});
+			Object.setPrototypeOf(this, ExportNotFoundException.prototype);
+		}
+	};
+	var GlobalTableNotFoundException = class GlobalTableNotFoundException extends DynamoDBServiceException {
+		static shapeId = "com.amazonaws.dynamodb#GlobalTableNotFoundException";
+		name = "GlobalTableNotFoundException";
+		$fault = "client";
+		constructor(opts) {
+			super({
+				name: "GlobalTableNotFoundException",
+				$fault: "client",
+				...opts
+			});
+			Object.setPrototypeOf(this, GlobalTableNotFoundException.prototype);
+		}
+	};
+	var ImportNotFoundException = class ImportNotFoundException extends DynamoDBServiceException {
+		static shapeId = "com.amazonaws.dynamodb#ImportNotFoundException";
+		name = "ImportNotFoundException";
+		$fault = "client";
+		constructor(opts) {
+			super({
+				name: "ImportNotFoundException",
+				$fault: "client",
+				...opts
+			});
+			Object.setPrototypeOf(this, ImportNotFoundException.prototype);
+		}
+	};
+	var DuplicateItemException = class DuplicateItemException extends DynamoDBServiceException {
+		static shapeId = "com.amazonaws.dynamodb#DuplicateItemException";
+		name = "DuplicateItemException";
+		$fault = "client";
+		constructor(opts) {
+			super({
+				name: "DuplicateItemException",
+				$fault: "client",
+				...opts
+			});
+			Object.setPrototypeOf(this, DuplicateItemException.prototype);
+		}
+	};
+	var IdempotentParameterMismatchException = class IdempotentParameterMismatchException extends DynamoDBServiceException {
+		static shapeId = "com.amazonaws.dynamodb#IdempotentParameterMismatchException";
+		name = "IdempotentParameterMismatchException";
+		$fault = "client";
+		Message;
+		constructor(opts) {
+			super({
+				name: "IdempotentParameterMismatchException",
+				$fault: "client",
+				...opts
+			});
+			Object.setPrototypeOf(this, IdempotentParameterMismatchException.prototype);
+			this.Message = opts.Message;
+		}
+	};
+	var TransactionInProgressException = class TransactionInProgressException extends DynamoDBServiceException {
+		static shapeId = "com.amazonaws.dynamodb#TransactionInProgressException";
+		name = "TransactionInProgressException";
+		$fault = "client";
+		Message;
+		constructor(opts) {
+			super({
+				name: "TransactionInProgressException",
+				$fault: "client",
+				...opts
+			});
+			Object.setPrototypeOf(this, TransactionInProgressException.prototype);
+			this.Message = opts.Message;
+		}
+	};
+	var ExportConflictException = class ExportConflictException extends DynamoDBServiceException {
+		static shapeId = "com.amazonaws.dynamodb#ExportConflictException";
+		name = "ExportConflictException";
+		$fault = "client";
+		constructor(opts) {
+			super({
+				name: "ExportConflictException",
+				$fault: "client",
+				...opts
+			});
+			Object.setPrototypeOf(this, ExportConflictException.prototype);
+		}
+	};
+	var InvalidExportTimeException = class InvalidExportTimeException extends DynamoDBServiceException {
+		static shapeId = "com.amazonaws.dynamodb#InvalidExportTimeException";
+		name = "InvalidExportTimeException";
+		$fault = "client";
+		constructor(opts) {
+			super({
+				name: "InvalidExportTimeException",
+				$fault: "client",
+				...opts
+			});
+			Object.setPrototypeOf(this, InvalidExportTimeException.prototype);
+		}
+	};
+	var PointInTimeRecoveryUnavailableException = class PointInTimeRecoveryUnavailableException extends DynamoDBServiceException {
+		static shapeId = "com.amazonaws.dynamodb#PointInTimeRecoveryUnavailableException";
+		name = "PointInTimeRecoveryUnavailableException";
+		$fault = "client";
+		constructor(opts) {
+			super({
+				name: "PointInTimeRecoveryUnavailableException",
+				$fault: "client",
+				...opts
+			});
+			Object.setPrototypeOf(this, PointInTimeRecoveryUnavailableException.prototype);
+		}
+	};
+	var ImportConflictException = class ImportConflictException extends DynamoDBServiceException {
+		static shapeId = "com.amazonaws.dynamodb#ImportConflictException";
+		name = "ImportConflictException";
+		$fault = "client";
+		constructor(opts) {
+			super({
+				name: "ImportConflictException",
+				$fault: "client",
+				...opts
+			});
+			Object.setPrototypeOf(this, ImportConflictException.prototype);
+		}
+	};
+	var TableAlreadyExistsException = class TableAlreadyExistsException extends DynamoDBServiceException {
+		static shapeId = "com.amazonaws.dynamodb#TableAlreadyExistsException";
+		name = "TableAlreadyExistsException";
+		$fault = "client";
+		constructor(opts) {
+			super({
+				name: "TableAlreadyExistsException",
+				$fault: "client",
+				...opts
+			});
+			Object.setPrototypeOf(this, TableAlreadyExistsException.prototype);
+		}
+	};
+	var InvalidRestoreTimeException = class InvalidRestoreTimeException extends DynamoDBServiceException {
+		static shapeId = "com.amazonaws.dynamodb#InvalidRestoreTimeException";
+		name = "InvalidRestoreTimeException";
+		$fault = "client";
+		constructor(opts) {
+			super({
+				name: "InvalidRestoreTimeException",
+				$fault: "client",
+				...opts
+			});
+			Object.setPrototypeOf(this, InvalidRestoreTimeException.prototype);
+		}
+	};
+	var ReplicaAlreadyExistsException = class ReplicaAlreadyExistsException extends DynamoDBServiceException {
+		static shapeId = "com.amazonaws.dynamodb#ReplicaAlreadyExistsException";
+		name = "ReplicaAlreadyExistsException";
+		$fault = "client";
+		constructor(opts) {
+			super({
+				name: "ReplicaAlreadyExistsException",
+				$fault: "client",
+				...opts
+			});
+			Object.setPrototypeOf(this, ReplicaAlreadyExistsException.prototype);
+		}
+	};
+	var ReplicaNotFoundException = class ReplicaNotFoundException extends DynamoDBServiceException {
+		static shapeId = "com.amazonaws.dynamodb#ReplicaNotFoundException";
+		name = "ReplicaNotFoundException";
+		$fault = "client";
+		constructor(opts) {
+			super({
+				name: "ReplicaNotFoundException",
+				$fault: "client",
+				...opts
+			});
+			Object.setPrototypeOf(this, ReplicaNotFoundException.prototype);
+		}
+	};
+	var IndexNotFoundException = class IndexNotFoundException extends DynamoDBServiceException {
+		static shapeId = "com.amazonaws.dynamodb#IndexNotFoundException";
+		name = "IndexNotFoundException";
+		$fault = "client";
+		constructor(opts) {
+			super({
+				name: "IndexNotFoundException",
+				$fault: "client",
+				...opts
+			});
+			Object.setPrototypeOf(this, IndexNotFoundException.prototype);
+		}
+	};
+	var ConditionalCheckFailedException = class ConditionalCheckFailedException extends DynamoDBServiceException {
+		static shapeId = "com.amazonaws.dynamodb#ConditionalCheckFailedException";
+		name = "ConditionalCheckFailedException";
+		$fault = "client";
+		Item;
+		constructor(opts) {
+			super({
+				name: "ConditionalCheckFailedException",
+				$fault: "client",
+				...opts
+			});
+			Object.setPrototypeOf(this, ConditionalCheckFailedException.prototype);
+			this.Item = opts.Item;
+		}
+	};
+	var TransactionCanceledException = class TransactionCanceledException extends DynamoDBServiceException {
+		static shapeId = "com.amazonaws.dynamodb#TransactionCanceledException";
+		name = "TransactionCanceledException";
+		$fault = "client";
+		Message;
+		CancellationReasons;
+		constructor(opts) {
+			super({
+				name: "TransactionCanceledException",
+				$fault: "client",
+				...opts
+			});
+			Object.setPrototypeOf(this, TransactionCanceledException.prototype);
+			this.Message = opts.Message;
+			this.CancellationReasons = opts.CancellationReasons;
+		}
+	};
+	const _A = "Action";
+	const _ABA = "ArchivalBackupArn";
+	const _ACDTP = "ApproximateCreationDateTimePrecision";
+	const _AD = "AttributeDefinition";
+	const _ADT = "ArchivalDateTime";
+	const _ADt = "AttributeDefinitions";
+	const _AM = "AttributeMap";
+	const _AMRCU = "AccountMaxReadCapacityUnits";
+	const _AMWCU = "AccountMaxWriteCapacityUnits";
+	const _AN = "AttributeName";
+	const _AR = "ArchivalReason";
+	const _AS = "ArchivalSummary";
+	const _ASD = "AutoScalingDisabled";
+	const _ASPD = "AutoScalingPolicyDescription";
+	const _ASPDL = "AutoScalingPolicyDescriptionList";
+	const _ASPU = "AutoScalingPolicyUpdate";
+	const _ASRA = "AutoScalingRoleArn";
+	const _ASSD = "AutoScalingSettingsDescription";
+	const _ASSU = "AutoScalingSettingsUpdate";
+	const _ASTTSPCD = "AutoScalingTargetTrackingScalingPolicyConfigurationDescription";
+	const _ASTTSPCU = "AutoScalingTargetTrackingScalingPolicyConfigurationUpdate";
+	const _AT = "AttributeType";
+	const _ATG = "AttributesToGet";
+	const _AU = "AttributeUpdates";
+	const _AV = "AttributeValue";
+	const _AVL = "AttributeValueList";
+	const _AVU = "AttributeValueUpdate";
+	const _Ad = "Address";
+	const _At = "Attributes";
+	const _B = "Backfilling";
+	const _BA = "BackupArn";
+	const _BCDT = "BackupCreationDateTime";
+	const _BD = "BackupDescription";
+	const _BDa = "BackupDetails";
+	const _BEDT = "BackupExpiryDateTime";
+	const _BES = "BatchExecuteStatement";
+	const _BESI = "BatchExecuteStatementInput";
+	const _BESO = "BatchExecuteStatementOutput";
+	const _BGI = "BatchGetItem";
+	const _BGII = "BatchGetItemInput";
+	const _BGIO = "BatchGetItemOutput";
+	const _BGRM = "BatchGetResponseMap";
+	const _BGRMa = "BatchGetRequestMap";
+	const _BIUE = "BackupInUseException";
+	const _BM = "BillingMode";
+	const _BMO = "BillingModeOverride";
+	const _BMS = "BillingModeSummary";
+	const _BN = "BackupName";
+	const _BNFE = "BackupNotFoundException";
+	const _BOA = "BulkOperationArn";
+	const _BOB = "BulkOperationBytes";
+	const _BOD = "BulkOperationDescription";
+	const _BOOL = "BOOL";
+	const _BOS = "BulkOperationStatus";
+	const _BOSL = "BulkOperationsSummaryList";
+	const _BOSu = "BulkOperationSummary";
+	const _BOTD = "BulkOperationTableDetail";
+	const _BOTDu = "BulkOperationTableDetails";
+	const _BOU = "BulkOperationUsage";
+	const _BOUM = "BulkOperationUsageMultiple";
+	const _BOVB = "BulkOperationVectorBytes";
+	const _BPB = "BulkPutBytes";
+	const _BPVB = "BulkPutVectorBytes";
+	const _BS = "BackupStatus";
+	const _BSB = "BackupSizeBytes";
+	const _BSBi = "BilledSizeBytes";
+	const _BSE = "BatchStatementError";
+	const _BSR = "BatchStatementRequest";
+	const _BSRa = "BatchStatementResponse";
+	const _BS_ = "BS";
+	const _BSa = "BackupSummary";
+	const _BSac = "BackupSummaries";
+	const _BT = "BackupType";
+	const _BWI = "BatchWriteItem";
+	const _BWII = "BatchWriteItemInput";
+	const _BWIO = "BatchWriteItemOutput";
+	const _BWIRM = "BatchWriteItemRequestMap";
+	const _B_ = "B";
+	const _C = "Code";
+	const _CB = "CreateBackup";
+	const _CBD = "ContinuousBackupsDescription";
+	const _CBI = "CreateBackupInput";
+	const _CBO = "CreateBackupOutput";
+	const _CBOI = "CancelBulkOperationInput";
+	const _CBOO = "CancelBulkOperationOutput";
+	const _CBOa = "CancelBulkOperation";
+	const _CBS = "ContinuousBackupsStatus";
+	const _CBUE = "ContinuousBackupsUnavailableException";
+	const _CC = "ConsumedCapacity";
+	const _CCFE = "ConditionalCheckFailedException";
+	const _CCM = "ConsumedCapacityMultiple";
+	const _CCo = "ConditionCheck";
+	const _CDT = "CreationDateTime";
+	const _CE = "ConditionExpression";
+	const _CGSIA = "CreateGlobalSecondaryIndexAction";
+	const _CGT = "CreateGlobalTable";
+	const _CGTI = "CreateGlobalTableInput";
+	const _CGTO = "CreateGlobalTableOutput";
+	const _CGTWGMA = "CreateGlobalTableWitnessGroupMemberAction";
+	const _CIA = "ContributorInsightsAction";
+	const _CIM = "ContributorInsightsMode";
+	const _CIRL = "ContributorInsightsRuleList";
+	const _CIS = "ContributorInsightsSummary";
+	const _CISo = "ContributorInsightsStatus";
+	const _CISon = "ContributorInsightsSummaries";
+	const _CO = "ComparisonOperator";
+	const _COo = "ConditionalOperator";
+	const _COs = "CsvOptions";
+	const _CPIM = "CachePeriodInMinutes";
+	const _CR = "CancellationReasons";
+	const _CRA = "CreateReplicaAction";
+	const _CRGMA = "CreateReplicationGroupMemberAction";
+	const _CRL = "CancellationReasonList";
+	const _CRSRA = "ConfirmRemoveSelfResourceAccess";
+	const _CRT = "ClientRequestToken";
+	const _CRa = "CancellationReason";
+	const _CRo = "ConsistentRead";
+	const _CT = "ClientToken";
+	const _CTI = "CreateTableInput";
+	const _CTO = "CreateTableOutput";
+	const _CTr = "CreateTable";
+	const _CU = "CapacityUnits";
+	const _CVIA = "CreateVectorIndexAction";
+	const _CWLGA = "CloudWatchLogGroupArn";
+	const _Ca = "Capacity";
+	const _Co = "Condition";
+	const _Cou = "Count";
+	const _Cr = "Create";
+	const _Cs = "Csv";
+	const _D = "Dimensions";
+	const _DB = "DeleteBackup";
+	const _DBI = "DeleteBackupInput";
+	const _DBIe = "DescribeBackupInput";
+	const _DBO = "DeleteBackupOutput";
+	const _DBOI = "DescribeBulkOperationInput";
+	const _DBOO = "DescribeBulkOperationOutput";
+	const _DBOe = "DescribeBackupOutput";
+	const _DBOes = "DescribeBulkOperation";
+	const _DBe = "DescribeBackup";
+	const _DCB = "DescribeContinuousBackups";
+	const _DCBI = "DescribeContinuousBackupsInput";
+	const _DCBO = "DescribeContinuousBackupsOutput";
+	const _DCI = "DescribeContributorInsights";
+	const _DCII = "DescribeContributorInsightsInput";
+	const _DCIO = "DescribeContributorInsightsOutput";
+	const _DE = "DescribeEndpoints";
+	const _DEI = "DescribeExportInput";
+	const _DEO = "DescribeExportOutput";
+	const _DER = "DescribeEndpointsRequest";
+	const _DERe = "DescribeEndpointsResponse";
+	const _DEe = "DescribeExport";
+	const _DF = "DistanceFunction";
+	const _DGSIA = "DeleteGlobalSecondaryIndexAction";
+	const _DGT = "DescribeGlobalTable";
+	const _DGTI = "DescribeGlobalTableInput";
+	const _DGTO = "DescribeGlobalTableOutput";
+	const _DGTS = "DescribeGlobalTableSettings";
+	const _DGTSI = "DescribeGlobalTableSettingsInput";
+	const _DGTSO = "DescribeGlobalTableSettingsOutput";
+	const _DGTWGMA = "DeleteGlobalTableWitnessGroupMemberAction";
+	const _DI = "DeleteItem";
+	const _DIE = "DuplicateItemException";
+	const _DII = "DeleteItemInput";
+	const _DIIe = "DescribeImportInput";
+	const _DIO = "DeleteItemOutput";
+	const _DIOe = "DescribeImportOutput";
+	const _DIe = "DescribeImport";
+	const _DKSD = "DescribeKinesisStreamingDestination";
+	const _DKSDI = "DescribeKinesisStreamingDestinationInput";
+	const _DKSDO = "DescribeKinesisStreamingDestinationOutput";
+	const _DKSDi = "DisableKinesisStreamingDestination";
+	const _DL = "DescribeLimits";
+	const _DLI = "DescribeLimitsInput";
+	const _DLO = "DescribeLimitsOutput";
+	const _DM = "DisassociationMode";
+	const _DPE = "DeletionProtectionEnabled";
+	const _DPEi = "DisassociationProtectionEnabled";
+	const _DR = "DeleteRequest";
+	const _DRA = "DeleteReplicaAction";
+	const _DRGMA = "DeleteReplicationGroupMemberAction";
+	const _DRGMAi = "DisassociateReplicationGroupMemberAction";
+	const _DRP = "DeleteResourcePolicy";
+	const _DRPI = "DeleteResourcePolicyInput";
+	const _DRPO = "DeleteResourcePolicyOutput";
+	const _DS = "DestinationStatus";
+	const _DSD = "DestinationStatusDescription";
+	const _DSI = "DisableScaleIn";
+	const _DT = "DeleteTable";
+	const _DTI = "DeleteTableInput";
+	const _DTIe = "DescribeTableInput";
+	const _DTO = "DeleteTableOutput";
+	const _DTOe = "DescribeTableOutput";
+	const _DTRAS = "DescribeTableReplicaAutoScaling";
+	const _DTRASI = "DescribeTableReplicaAutoScalingInput";
+	const _DTRASO = "DescribeTableReplicaAutoScalingOutput";
+	const _DTTL = "DescribeTimeToLive";
+	const _DTTLI = "DescribeTimeToLiveInput";
+	const _DTTLO = "DescribeTimeToLiveOutput";
+	const _DTe = "DescribeTable";
+	const _DVIA = "DeleteVectorIndexAction";
+	const _De = "Delimiter";
+	const _Del = "Delete";
+	const _Di = "Disassociate";
+	const _E = "Error";
+	const _EA = "ExportArn";
+	const _EAM = "ExpectedAttributeMap";
+	const _EAN = "ExpressionAttributeNames";
+	const _EAV = "ExpressionAttributeValues";
+	const _EAVM = "ExpressionAttributeValueMap";
+	const _EAVx = "ExpectedAttributeValue";
+	const _EC = "ErrorCount";
+	const _ECE = "ExportConflictException";
+	const _ED = "ExportDescription";
+	const _EDx = "ExceptionDescription";
+	const _EF = "ExportFormat";
+	const _EFT = "ExportFromTime";
+	const _EKSC = "EnableKinesisStreamingConfiguration";
+	const _EKSD = "EnableKinesisStreamingDestination";
+	const _EM = "ExportManifest";
+	const _EN = "ExceptionName";
+	const _ENFE = "ExportNotFoundException";
+	const _ERDT = "EarliestRestorableDateTime";
+	const _ERI = "ExpectedRevisionId";
+	const _ES = "ExportStatus";
+	const _ESBA = "ExclusiveStartBackupArn";
+	const _ESGTN = "ExclusiveStartGlobalTableName";
+	const _ESI = "ExecuteStatementInput";
+	const _ESK = "ExclusiveStartKey";
+	const _ESO = "ExecuteStatementOutput";
+	const _ESTN = "ExclusiveStartTableName";
+	const _ESx = "ExportSummary";
+	const _ESxe = "ExecuteStatement";
+	const _ESxp = "ExportSummaries";
+	const _ET = "EndTime";
+	const _ETI = "ExecuteTransactionInput";
+	const _ETO = "ExecuteTransactionOutput";
+	const _ETT = "ExportToTime";
+	const _ETTPIT = "ExportTableToPointInTime";
+	const _ETTPITI = "ExportTableToPointInTimeInput";
+	const _ETTPITO = "ExportTableToPointInTimeOutput";
+	const _ETx = "ExportTime";
+	const _ETxe = "ExecuteTransaction";
+	const _ETxp = "ExportType";
+	const _EVT = "ExportViewType";
+	const _En = "Endpoints";
+	const _Ena = "Enabled";
+	const _End = "Endpoint";
+	const _Ex = "Expected";
+	const _Exi = "Exists";
+	const _FC = "FailureCode";
+	const _FCM = "FilterConditionMap";
+	const _FE = "FailureException";
+	const _FEi = "FilterExpression";
+	const _FIC = "FailedItemCount";
+	const _FM = "FailureMessage";
+	const _FS = "FilterSpecification";
+	const _G = "Get";
+	const _GI = "GetItem";
+	const _GII = "GetItemInput";
+	const _GIO = "GetItemOutput";
+	const _GRP = "GetResourcePolicy";
+	const _GRPI = "GetResourcePolicyInput";
+	const _GRPO = "GetResourcePolicyOutput";
+	const _GSI = "GlobalSecondaryIndexes";
+	const _GSIASU = "GlobalSecondaryIndexAutoScalingUpdate";
+	const _GSIASUL = "GlobalSecondaryIndexAutoScalingUpdateList";
+	const _GSID = "GlobalSecondaryIndexDescription";
+	const _GSIDL = "GlobalSecondaryIndexDescriptionList";
+	const _GSII = "GlobalSecondaryIndexInfo";
+	const _GSIL = "GlobalSecondaryIndexList";
+	const _GSIO = "GlobalSecondaryIndexOverride";
+	const _GSIU = "GlobalSecondaryIndexUpdate";
+	const _GSIUL = "GlobalSecondaryIndexUpdateList";
+	const _GSIUl = "GlobalSecondaryIndexUpdates";
+	const _GSIWTD = "GlobalSecondaryIndexWarmThroughputDescription";
+	const _GSIl = "GlobalSecondaryIndex";
+	const _GT = "GlobalTable";
+	const _GTA = "GlobalTableArn";
+	const _GTAEE = "GlobalTableAlreadyExistsException";
+	const _GTBM = "GlobalTableBillingMode";
+	const _GTD = "GlobalTableDescription";
+	const _GTGSISU = "GlobalTableGlobalSecondaryIndexSettingsUpdate";
+	const _GTGSISUL = "GlobalTableGlobalSecondaryIndexSettingsUpdateList";
+	const _GTL = "GlobalTableList";
+	const _GTN = "GlobalTableName";
+	const _GTNFE = "GlobalTableNotFoundException";
+	const _GTPWCASSU = "GlobalTableProvisionedWriteCapacityAutoScalingSettingsUpdate";
+	const _GTPWCU = "GlobalTableProvisionedWriteCapacityUnits";
+	const _GTS = "GlobalTableStatus";
+	const _GTSA = "GlobalTableSourceArn";
+	const _GTSRM = "GlobalTableSettingsReplicationMode";
+	const _GTV = "GlobalTableVersion";
+	const _GTW = "GlobalTableWitnesses";
+	const _GTWD = "GlobalTableWitnessDescription";
+	const _GTWDL = "GlobalTableWitnessDescriptionList";
+	const _GTWGU = "GlobalTableWitnessGroupUpdate";
+	const _GTWGUL = "GlobalTableWitnessGroupUpdateList";
+	const _GTWU = "GlobalTableWitnessUpdates";
+	const _GTl = "GlobalTables";
+	const _HL = "HeaderList";
+	const _I = "Item";
+	const _IA = "ImportArn";
+	const _IAn = "IndexArn";
+	const _IC = "ItemCount";
+	const _ICE = "ImportConflictException";
+	const _ICK = "ItemCollectionKey";
+	const _ICKAM = "ItemCollectionKeyAttributeMap";
+	const _ICM = "ItemCollectionMetrics";
+	const _ICMM = "ItemCollectionMetricsMultiple";
+	const _ICMPT = "ItemCollectionMetricsPerTable";
+	const _ICSLEE = "ItemCollectionSizeLimitExceededException";
+	const _ICT = "InputCompressionType";
+	const _IEDT = "InaccessibleEncryptionDateTime";
+	const _IEE = "InvalidEndpointException";
+	const _IES = "IncrementalExportSpecification";
+	const _IETE = "InvalidExportTimeException";
+	const _IF = "InputFormat";
+	const _IFO = "InputFormatOptions";
+	const _IIC = "ImportedItemCount";
+	const _IL = "ItemList";
+	const _IN = "IndexName";
+	const _INFE = "ImportNotFoundException";
+	const _INFEn = "IndexNotFoundException";
+	const _IPME = "IdempotentParameterMismatchException";
+	const _IR = "ItemResponse";
+	const _IRL = "ItemResponseList";
+	const _IRTE = "InvalidRestoreTimeException";
+	const _IS = "IndexStatus";
+	const _ISB = "IndexSizeBytes";
+	const _ISC = "InputS3Configuration";
+	const _ISE = "InternalServerError";
+	const _ISL = "ImportSummaryList";
+	const _ISm = "ImportSummary";
+	const _ISmp = "ImportStatus";
+	const _IT = "ImportTable";
+	const _ITD = "ImportTableDescription";
+	const _ITI = "ImportTableInput";
+	const _ITO = "ImportTableOutput";
+	const _It = "Items";
+	const _K = "Key";
+	const _KAA = "KeysAndAttributes";
+	const _KC = "KeyConditions";
+	const _KCE = "KeyConditionExpression";
+	const _KDSD = "KinesisDataStreamDestinations";
+	const _KDSDi = "KinesisDataStreamDestination";
+	const _KL = "KeyList";
+	const _KMSMKA = "KMSMasterKeyArn";
+	const _KMSMKI = "KMSMasterKeyId";
+	const _KS = "KeySchema";
+	const _KSDI = "KinesisStreamingDestinationInput";
+	const _KSDO = "KinesisStreamingDestinationOutput";
+	const _KSE = "KeySchemaElement";
+	const _KT = "KeyType";
+	const _Ke = "Keys";
+	const _L = "Limit";
+	const _LAV = "ListAttributeValue";
+	const _LB = "ListBackups";
+	const _LBI = "ListBackupsInput";
+	const _LBO = "ListBackupsOutput";
+	const _LBOI = "ListBulkOperationsInput";
+	const _LBOO = "ListBulkOperationsOutput";
+	const _LBOi = "ListBulkOperations";
+	const _LCI = "ListContributorInsights";
+	const _LCII = "ListContributorInsightsInput";
+	const _LCIO = "ListContributorInsightsOutput";
+	const _LDDT = "LastDecreaseDateTime";
+	const _LE = "ListExports";
+	const _LEBA = "LastEvaluatedBackupArn";
+	const _LEE = "LimitExceededException";
+	const _LEGTN = "LastEvaluatedGlobalTableName";
+	const _LEI = "ListExportsInput";
+	const _LEK = "LastEvaluatedKey";
+	const _LEO = "ListExportsOutput";
+	const _LETN = "LastEvaluatedTableName";
+	const _LGT = "ListGlobalTables";
+	const _LGTI = "ListGlobalTablesInput";
+	const _LGTO = "ListGlobalTablesOutput";
+	const _LI = "ListImports";
+	const _LIDT = "LastIncreaseDateTime";
+	const _LII = "ListImportsInput";
+	const _LIO = "ListImportsOutput";
+	const _LRDT = "LatestRestorableDateTime";
+	const _LSA = "LatestStreamArn";
+	const _LSI = "LocalSecondaryIndexes";
+	const _LSID = "LocalSecondaryIndexDescription";
+	const _LSIDL = "LocalSecondaryIndexDescriptionList";
+	const _LSII = "LocalSecondaryIndexInfo";
+	const _LSIL = "LocalSecondaryIndexList";
+	const _LSIO = "LocalSecondaryIndexOverride";
+	const _LSIo = "LocalSecondaryIndex";
+	const _LSL = "LatestStreamLabel";
+	const _LT = "ListTables";
+	const _LTI = "ListTablesInput";
+	const _LTO = "ListTablesOutput";
+	const _LTOR = "ListTagsOfResource";
+	const _LTORI = "ListTagsOfResourceInput";
+	const _LTORO = "ListTagsOfResourceOutput";
+	const _LUDT = "LastUpdateDateTime";
+	const _LUTPPRDT = "LastUpdateToPayPerRequestDateTime";
+	const _L_ = "L";
+	const _M = "Message";
+	const _MAV = "MapAttributeValue";
+	const _MR = "MaxResults";
+	const _MRC = "MultiRegionConsistency";
+	const _MRRU = "MaxReadRequestUnits";
+	const _MU = "MinimumUnits";
+	const _MUa = "MaximumUnits";
+	const _MWRU = "MaxWriteRequestUnits";
+	const _M_ = "M";
+	const _N = "N";
+	const _NKA = "NonKeyAttributes";
+	const _NODT = "NumberOfDecreasesToday";
+	const _NS = "NS";
+	const _NT = "NextToken";
+	const _NULL = "NULL";
+	const _ODT = "OnDemandThroughput";
+	const _ODTO = "OnDemandThroughputOverride";
+	const _OSC = "OutputS3Configuration";
+	const _OT = "OutputType";
+	const _P = "Parameters";
+	const _PE = "ProjectionExpression";
+	const _PI = "PutItem";
+	const _PIB = "ProcessedInputBytes";
+	const _PIC = "ProcessedItemCount";
+	const _PII = "PutItemInput";
+	const _PIIAM = "PutItemInputAttributeMap";
+	const _PIO = "PutItemOutput";
+	const _PITRD = "PointInTimeRecoveryDescription";
+	const _PITRE = "PointInTimeRecoveryEnabled";
+	const _PITRS = "PointInTimeRecoveryStatus";
+	const _PITRSo = "PointInTimeRecoverySpecification";
+	const _PITRUE = "PointInTimeRecoveryUnavailableException";
+	const _PN = "PolicyName";
+	const _PNFE = "PolicyNotFoundException";
+	const _PQLBR = "PartiQLBatchRequest";
+	const _PQLBRa = "PartiQLBatchResponse";
+	const _PR = "PutRequest";
+	const _PRCASS = "ProvisionedReadCapacityAutoScalingSettings";
+	const _PRCASSU = "ProvisionedReadCapacityAutoScalingSettingsUpdate";
+	const _PRCASU = "ProvisionedReadCapacityAutoScalingUpdate";
+	const _PRCU = "ProvisionedReadCapacityUnits";
+	const _PRP = "PutResourcePolicy";
+	const _PRPI = "PutResourcePolicyInput";
+	const _PRPO = "PutResourcePolicyOutput";
+	const _PS = "PageSize";
+	const _PSB = "ProcessedSizeBytes";
+	const _PSP = "PreparedStatementParameters";
+	const _PSa = "ParameterizedStatement";
+	const _PSar = "ParameterizedStatements";
+	const _PT = "PerformanceTier";
+	const _PTD = "ProvisionedThroughputDescription";
+	const _PTEE = "ProvisionedThroughputExceededException";
+	const _PTO = "ProvisionedThroughputOverride";
+	const _PTr = "ProvisionedThroughput";
+	const _PTro = "ProjectionType";
+	const _PWCASS = "ProvisionedWriteCapacityAutoScalingSettings";
+	const _PWCASSU = "ProvisionedWriteCapacityAutoScalingSettingsUpdate";
+	const _PWCASU = "ProvisionedWriteCapacityAutoScalingUpdate";
+	const _PWCU = "ProvisionedWriteCapacityUnits";
+	const _Po = "Policy";
+	const _Pr = "Projection";
+	const _Pu = "Put";
+	const _Q = "Query";
+	const _QF = "QueryFilter";
+	const _QI = "QueryInput";
+	const _QO = "QueryOutput";
+	const _R = "Responses";
+	const _RA = "ResourceArn";
+	const _RAEE = "ReplicaAlreadyExistsException";
+	const _RASD = "ReplicaAutoScalingDescription";
+	const _RASDL = "ReplicaAutoScalingDescriptionList";
+	const _RASU = "ReplicaAutoScalingUpdate";
+	const _RASUL = "ReplicaAutoScalingUpdateList";
+	const _RAe = "ReplicaArn";
+	const _RBMS = "ReplicaBillingModeSummary";
+	const _RCC = "ReturnConsumedCapacity";
+	const _RCU = "ReadCapacityUnits";
+	const _RD = "ReplicaDescription";
+	const _RDL = "ReplicaDescriptionList";
+	const _RDT = "RestoreDateTime";
+	const _RG = "ReplicationGroup";
+	const _RGSI = "ReplicaGlobalSecondaryIndex";
+	const _RGSIASD = "ReplicaGlobalSecondaryIndexAutoScalingDescription";
+	const _RGSIASDL = "ReplicaGlobalSecondaryIndexAutoScalingDescriptionList";
+	const _RGSIASU = "ReplicaGlobalSecondaryIndexAutoScalingUpdate";
+	const _RGSIASUL = "ReplicaGlobalSecondaryIndexAutoScalingUpdateList";
+	const _RGSID = "ReplicaGlobalSecondaryIndexDescription";
+	const _RGSIDL = "ReplicaGlobalSecondaryIndexDescriptionList";
+	const _RGSIL = "ReplicaGlobalSecondaryIndexList";
+	const _RGSIS = "ReplicaGlobalSecondaryIndexSettings";
+	const _RGSISD = "ReplicaGlobalSecondaryIndexSettingsDescription";
+	const _RGSISDL = "ReplicaGlobalSecondaryIndexSettingsDescriptionList";
+	const _RGSISU = "ReplicaGlobalSecondaryIndexSettingsUpdate";
+	const _RGSISUL = "ReplicaGlobalSecondaryIndexSettingsUpdateList";
+	const _RGSIU = "ReplicaGlobalSecondaryIndexUpdates";
+	const _RGU = "ReplicationGroupUpdate";
+	const _RGUL = "ReplicationGroupUpdateList";
+	const _RI = "RequestItems";
+	const _RICM = "ReturnItemCollectionMetrics";
+	const _RIDT = "ReplicaInaccessibleDateTime";
+	const _RIP = "RestoreInProgress";
+	const _RIUE = "ResourceInUseException";
+	const _RIe = "RevisionId";
+	const _RL = "ReplicaList";
+	const _RLE = "RequestLimitExceeded";
+	const _RN = "RegionName";
+	const _RNFE = "ReplicaNotFoundException";
+	const _RNFEe = "ResourceNotFoundException";
+	const _RP = "ResourcePolicy";
+	const _RPID = "RecoveryPeriodInDays";
+	const _RPRCASS = "ReplicaProvisionedReadCapacityAutoScalingSettings";
+	const _RPRCASSU = "ReplicaProvisionedReadCapacityAutoScalingSettingsUpdate";
+	const _RPRCASU = "ReplicaProvisionedReadCapacityAutoScalingUpdate";
+	const _RPRCU = "ReplicaProvisionedReadCapacityUnits";
+	const _RPWCASS = "ReplicaProvisionedWriteCapacityAutoScalingSettings";
+	const _RPWCU = "ReplicaProvisionedWriteCapacityUnits";
+	const _RS = "ReplicaSettings";
+	const _RSD = "ReplicaStatusDescription";
+	const _RSDL = "ReplicaSettingsDescriptionList";
+	const _RSDe = "ReplicaSettingsDescription";
+	const _RSPP = "ReplicaStatusPercentProgress";
+	const _RSU = "ReplicaSettingsUpdate";
+	const _RSUL = "ReplicaSettingsUpdateList";
+	const _RSe = "ReplicaStatus";
+	const _RSes = "RestoreSummary";
+	const _RTC = "ReplicaTableClass";
+	const _RTCS = "ReplicaTableClassSummary";
+	const _RTFB = "RestoreTableFromBackup";
+	const _RTFBI = "RestoreTableFromBackupInput";
+	const _RTFBO = "RestoreTableFromBackupOutput";
+	const _RTTPIT = "RestoreTableToPointInTime";
+	const _RTTPITI = "RestoreTableToPointInTimeInput";
+	const _RTTPITO = "RestoreTableToPointInTimeOutput";
+	const _RU = "ReplicaUpdate";
+	const _RUL = "ReplicaUpdateList";
+	const _RUPS = "ReadUnitsPerSecond";
+	const _RUe = "ReplicaUpdates";
+	const _RV = "ReturnValues";
+	const _RVOCCF = "ReturnValuesOnConditionCheckFailure";
+	const _RWCE = "ReplicatedWriteConflictException";
+	const _Re = "Replica";
+	const _Rep = "Replicas";
+	const _S = "Statements";
+	const _SA = "StreamArn";
+	const _SB = "S3Bucket";
+	const _SBA = "SourceBackupArn";
+	const _SBO = "S3BucketOwner";
+	const _SBPI = "StartBulkPutItems";
+	const _SBPII = "StartBulkPutItemsInput";
+	const _SBPIO = "StartBulkPutItemsOutput";
+	const _SBS = "S3BucketSource";
+	const _SC = "ScannedCount";
+	const _SCE = "SearchConditionExpression";
+	const _SD = "StreamDescription";
+	const _SE = "StreamEnabled";
+	const _SERGB = "SizeEstimateRangeGB";
+	const _SF = "ScanFilter";
+	const _SI = "ScanInput";
+	const _SIBBM = "SecondaryIndexesBulkBytesMap";
+	const _SIC = "ScaleInCooldown";
+	const _SICM = "SecondaryIndexesCapacityMap";
+	const _SIF = "ScanIndexForward";
+	const _SKP = "S3KeyPrefix";
+	const _SO = "ScanOutput";
+	const _SOC = "ScaleOutCooldown";
+	const _SP = "ScalingPolicies";
+	const _SPU = "ScalingPolicyUpdate";
+	const _SPr = "S3Prefix";
+	const _SR = "SearchResults";
+	const _SRI = "SearchResultItem";
+	const _SRL = "SearchResultList";
+	const _SS = "StreamSpecification";
+	const _SSA = "S3SseAlgorithm";
+	const _SSE = "SearchSchemaElement";
+	const _SSED = "SSEDescription";
+	const _SSES = "SSESpecification";
+	const _SSESO = "SSESpecificationOverride";
+	const _SSET = "SearchSchemaElementType";
+	const _SSETy = "SSEType";
+	const _SSKKI = "S3SseKmsKeyId";
+	const _SS_ = "SS";
+	const _SSe = "SearchSchema";
+	const _ST = "StartTime";
+	const _STA = "SourceTableArn";
+	const _STD = "SourceTableDetails";
+	const _STFD = "SourceTableFeatureDetails";
+	const _STN = "SourceTableName";
+	const _SV = "SearchVector";
+	const _SVI = "SearchVectorsInput";
+	const _SVL = "SearchVectorList";
+	const _SVO = "SearchVectorsOutput";
+	const _SVT = "StreamViewType";
+	const _SVe = "SearchVectors";
+	const _S_ = "S";
+	const _Sc = "Score";
+	const _Sca = "Scan";
+	const _Se = "Select";
+	const _Seg = "Segment";
+	const _St = "Statement";
+	const _Sta = "Status";
+	const _T = "Table";
+	const _TA = "TableArn";
+	const _TAEE = "TableAlreadyExistsException";
+	const _TASD = "TableAutoScalingDescription";
+	const _TC = "TableClass";
+	const _TCDT = "TableCreationDateTime";
+	const _TCE = "TransactionCanceledException";
+	const _TCEr = "TransactionConflictException";
+	const _TCO = "TableClassOverride";
+	const _TCP = "TableCreationParameters";
+	const _TCS = "TableClassSummary";
+	const _TD = "TableDetails";
+	const _TDa = "TableDescription";
+	const _TE = "ThrottlingException";
+	const _TGI = "TransactGetItem";
+	const _TGII = "TransactGetItemsInput";
+	const _TGIL = "TransactGetItemList";
+	const _TGIO = "TransactGetItemsOutput";
+	const _TGIr = "TransactGetItems";
+	const _TI = "TableId";
+	const _TIB = "TotalInputBytes";
+	const _TIPE = "TransactionInProgressException";
+	const _TIUE = "TableInUseException";
+	const _TIr = "TransactItems";
+	const _TK = "TopK";
+	const _TKa = "TagKeys";
+	const _TL = "TagList";
+	const _TMRCU = "TableMaxReadCapacityUnits";
+	const _TMWCU = "TableMaxWriteCapacityUnits";
+	const _TN = "TableName";
+	const _TNFE = "TableNotFoundException";
+	const _TNa = "TableNames";
+	const _TR = "ThrottlingReasons";
+	const _TRI = "TagResourceInput";
+	const _TRL = "ThrottlingReasonList";
+	const _TRLB = "TimeRangeLowerBound";
+	const _TRUB = "TimeRangeUpperBound";
+	const _TRa = "TagResource";
+	const _TRh = "ThrottlingReason";
+	const _TS = "TransactStatements";
+	const _TSB = "TableSizeBytes";
+	const _TSa = "TableStatus";
+	const _TSo = "TotalSegments";
+	const _TTLD = "TimeToLiveDescription";
+	const _TTLS = "TimeToLiveStatus";
+	const _TTLSi = "TimeToLiveSpecification";
+	const _TTN = "TargetTableName";
+	const _TTSPC = "TargetTrackingScalingPolicyConfiguration";
+	const _TV = "TargetValue";
+	const _TWI = "TransactWriteItem";
+	const _TWII = "TransactWriteItemsInput";
+	const _TWIL = "TransactWriteItemList";
+	const _TWIO = "TransactWriteItemsOutput";
+	const _TWIr = "TransactWriteItems";
+	const _TWTD = "TableWarmThroughputDescription";
+	const _Ta = "Tags";
+	const _Tag = "Tag";
+	const _U = "Update";
+	const _UCB = "UpdateContinuousBackups";
+	const _UCBI = "UpdateContinuousBackupsInput";
+	const _UCBO = "UpdateContinuousBackupsOutput";
+	const _UCI = "UpdateContributorInsights";
+	const _UCII = "UpdateContributorInsightsInput";
+	const _UCIO = "UpdateContributorInsightsOutput";
+	const _UE = "UpdateExpression";
+	const _UGSIA = "UpdateGlobalSecondaryIndexAction";
+	const _UGT = "UpdateGlobalTable";
+	const _UGTI = "UpdateGlobalTableInput";
+	const _UGTO = "UpdateGlobalTableOutput";
+	const _UGTS = "UpdateGlobalTableSettings";
+	const _UGTSI = "UpdateGlobalTableSettingsInput";
+	const _UGTSO = "UpdateGlobalTableSettingsOutput";
+	const _UI = "UnprocessedItems";
+	const _UII = "UpdateItemInput";
+	const _UIO = "UpdateItemOutput";
+	const _UIp = "UpdateItem";
+	const _UK = "UnprocessedKeys";
+	const _UKSC = "UpdateKinesisStreamingConfiguration";
+	const _UKSD = "UpdateKinesisStreamingDestination";
+	const _UKSDI = "UpdateKinesisStreamingDestinationInput";
+	const _UKSDO = "UpdateKinesisStreamingDestinationOutput";
+	const _ULRT = "UseLatestRestorableTime";
+	const _UR = "UntagResource";
+	const _URGMA = "UpdateReplicationGroupMemberAction";
+	const _URI = "UntagResourceInput";
+	const _UT = "UpdateTable";
+	const _UTI = "UpdateTableInput";
+	const _UTO = "UpdateTableOutput";
+	const _UTRAS = "UpdateTableReplicaAutoScaling";
+	const _UTRASI = "UpdateTableReplicaAutoScalingInput";
+	const _UTRASO = "UpdateTableReplicaAutoScalingOutput";
+	const _UTTL = "UpdateTimeToLive";
+	const _UTTLI = "UpdateTimeToLiveInput";
+	const _UTTLO = "UpdateTimeToLiveOutput";
+	const _V = "Value";
+	const _VA = "VectorAttribute";
+	const _VAD = "VectorAttributeDefinition";
+	const _VC = "VectorCapacity";
+	const _VI = "VectorIndexes";
+	const _VIBVBM = "VectorIndexesBulkVectorBytesMap";
+	const _VICM = "VectorIndexesCapacityMap";
+	const _VID = "VectorIndexDescription";
+	const _VIDL = "VectorIndexDescriptionList";
+	const _VII = "VectorIndexInfo";
+	const _VIL = "VectorIndexList";
+	const _VIO = "VectorIndexOverride";
+	const _VIU = "VectorIndexUpdates";
+	const _VIUL = "VectorIndexUpdateList";
+	const _VIUe = "VectorIndexUpdate";
+	const _VIe = "VectorIndex";
+	const _VSRB = "VectorSearchRequestBytes";
+	const _VWRB = "VectorWriteRequestBytes";
+	const _WCU = "WriteCapacityUnits";
+	const _WR = "WriteRequest";
+	const _WRr = "WriteRequests";
+	const _WS = "WitnessStatus";
+	const _WT = "WarmThroughput";
+	const _WUPS = "WriteUnitsPerSecond";
+	const _aQE = "awsQueryError";
+	const _c = "client";
+	const _e = "error";
+	const _hE = "httpError";
+	const _hH = "httpHeader";
+	const _m = "message";
+	const _r = "reason";
+	const _re = "resource";
+	const _s = "smithy.ts.sdk.synthetic.com.amazonaws.dynamodb";
+	const _se = "server";
+	const _tR = "throttlingReasons";
+	const _xacrsra = "x-amz-confirm-remove-self-resource-access";
+	const n0 = "com.amazonaws.dynamodb";
+	const _s_registry = new TypeRegistry(_s);
+	var DynamoDBServiceException$ = [
+		-3,
+		_s,
+		"DynamoDBServiceException",
+		0,
+		[],
+		[]
+	];
+	_s_registry.registerError(DynamoDBServiceException$, DynamoDBServiceException);
+	const n0_registry = new TypeRegistry(n0);
+	var BackupInUseException$ = [
+		-3,
+		n0,
+		_BIUE,
+		{ [_e]: _c },
+		[_m],
+		[0]
+	];
+	n0_registry.registerError(BackupInUseException$, BackupInUseException);
+	var BackupNotFoundException$ = [
+		-3,
+		n0,
+		_BNFE,
+		{ [_e]: _c },
+		[_m],
+		[0]
+	];
+	n0_registry.registerError(BackupNotFoundException$, BackupNotFoundException);
+	var ConditionalCheckFailedException$ = [
+		-3,
+		n0,
+		_CCFE,
+		{ [_e]: _c },
+		[_m, _I],
+		[0, () => AttributeMap]
+	];
+	n0_registry.registerError(ConditionalCheckFailedException$, ConditionalCheckFailedException);
+	var ContinuousBackupsUnavailableException$ = [
+		-3,
+		n0,
+		_CBUE,
+		{ [_e]: _c },
+		[_m],
+		[0]
+	];
+	n0_registry.registerError(ContinuousBackupsUnavailableException$, ContinuousBackupsUnavailableException);
+	var DuplicateItemException$ = [
+		-3,
+		n0,
+		_DIE,
+		{ [_e]: _c },
+		[_m],
+		[0]
+	];
+	n0_registry.registerError(DuplicateItemException$, DuplicateItemException);
+	var ExportConflictException$ = [
+		-3,
+		n0,
+		_ECE,
+		{ [_e]: _c },
+		[_m],
+		[0]
+	];
+	n0_registry.registerError(ExportConflictException$, ExportConflictException);
+	var ExportNotFoundException$ = [
+		-3,
+		n0,
+		_ENFE,
+		{ [_e]: _c },
+		[_m],
+		[0]
+	];
+	n0_registry.registerError(ExportNotFoundException$, ExportNotFoundException);
+	var GlobalTableAlreadyExistsException$ = [
+		-3,
+		n0,
+		_GTAEE,
+		{ [_e]: _c },
+		[_m],
+		[0]
+	];
+	n0_registry.registerError(GlobalTableAlreadyExistsException$, GlobalTableAlreadyExistsException);
+	var GlobalTableNotFoundException$ = [
+		-3,
+		n0,
+		_GTNFE,
+		{ [_e]: _c },
+		[_m],
+		[0]
+	];
+	n0_registry.registerError(GlobalTableNotFoundException$, GlobalTableNotFoundException);
+	var IdempotentParameterMismatchException$ = [
+		-3,
+		n0,
+		_IPME,
+		{ [_e]: _c },
+		[_M],
+		[0]
+	];
+	n0_registry.registerError(IdempotentParameterMismatchException$, IdempotentParameterMismatchException);
+	var ImportConflictException$ = [
+		-3,
+		n0,
+		_ICE,
+		{ [_e]: _c },
+		[_m],
+		[0]
+	];
+	n0_registry.registerError(ImportConflictException$, ImportConflictException);
+	var ImportNotFoundException$ = [
+		-3,
+		n0,
+		_INFE,
+		{ [_e]: _c },
+		[_m],
+		[0]
+	];
+	n0_registry.registerError(ImportNotFoundException$, ImportNotFoundException);
+	var IndexNotFoundException$ = [
+		-3,
+		n0,
+		_INFEn,
+		{ [_e]: _c },
+		[_m],
+		[0]
+	];
+	n0_registry.registerError(IndexNotFoundException$, IndexNotFoundException);
+	var InternalServerError$ = [
+		-3,
+		n0,
+		_ISE,
+		{ [_e]: _se },
+		[_m],
+		[0]
+	];
+	n0_registry.registerError(InternalServerError$, InternalServerError);
+	var InvalidEndpointException$ = [
+		-3,
+		n0,
+		_IEE,
+		{
+			[_e]: _c,
+			[_hE]: 421
+		},
+		[_M],
+		[0]
+	];
+	n0_registry.registerError(InvalidEndpointException$, InvalidEndpointException);
+	var InvalidExportTimeException$ = [
+		-3,
+		n0,
+		_IETE,
+		{ [_e]: _c },
+		[_m],
+		[0]
+	];
+	n0_registry.registerError(InvalidExportTimeException$, InvalidExportTimeException);
+	var InvalidRestoreTimeException$ = [
+		-3,
+		n0,
+		_IRTE,
+		{ [_e]: _c },
+		[_m],
+		[0]
+	];
+	n0_registry.registerError(InvalidRestoreTimeException$, InvalidRestoreTimeException);
+	var ItemCollectionSizeLimitExceededException$ = [
+		-3,
+		n0,
+		_ICSLEE,
+		{ [_e]: _c },
+		[_m],
+		[0]
+	];
+	n0_registry.registerError(ItemCollectionSizeLimitExceededException$, ItemCollectionSizeLimitExceededException);
+	var LimitExceededException$ = [
+		-3,
+		n0,
+		_LEE,
+		{ [_e]: _c },
+		[_m],
+		[0]
+	];
+	n0_registry.registerError(LimitExceededException$, LimitExceededException);
+	var PointInTimeRecoveryUnavailableException$ = [
+		-3,
+		n0,
+		_PITRUE,
+		{ [_e]: _c },
+		[_m],
+		[0]
+	];
+	n0_registry.registerError(PointInTimeRecoveryUnavailableException$, PointInTimeRecoveryUnavailableException);
+	var PolicyNotFoundException$ = [
+		-3,
+		n0,
+		_PNFE,
+		{ [_e]: _c },
+		[_m],
+		[0]
+	];
+	n0_registry.registerError(PolicyNotFoundException$, PolicyNotFoundException);
+	var ProvisionedThroughputExceededException$ = [
+		-3,
+		n0,
+		_PTEE,
+		{ [_e]: _c },
+		[_m, _TR],
+		[0, () => ThrottlingReasonList]
+	];
+	n0_registry.registerError(ProvisionedThroughputExceededException$, ProvisionedThroughputExceededException);
+	var ReplicaAlreadyExistsException$ = [
+		-3,
+		n0,
+		_RAEE,
+		{ [_e]: _c },
+		[_m],
+		[0]
+	];
+	n0_registry.registerError(ReplicaAlreadyExistsException$, ReplicaAlreadyExistsException);
+	var ReplicaNotFoundException$ = [
+		-3,
+		n0,
+		_RNFE,
+		{ [_e]: _c },
+		[_m],
+		[0]
+	];
+	n0_registry.registerError(ReplicaNotFoundException$, ReplicaNotFoundException);
+	var ReplicatedWriteConflictException$ = [
+		-3,
+		n0,
+		_RWCE,
+		{ [_e]: _c },
+		[_m],
+		[0]
+	];
+	n0_registry.registerError(ReplicatedWriteConflictException$, ReplicatedWriteConflictException);
+	var RequestLimitExceeded$ = [
+		-3,
+		n0,
+		_RLE,
+		{ [_e]: _c },
+		[_m, _TR],
+		[0, () => ThrottlingReasonList]
+	];
+	n0_registry.registerError(RequestLimitExceeded$, RequestLimitExceeded);
+	var ResourceInUseException$ = [
+		-3,
+		n0,
+		_RIUE,
+		{ [_e]: _c },
+		[_m],
+		[0]
+	];
+	n0_registry.registerError(ResourceInUseException$, ResourceInUseException);
+	var ResourceNotFoundException$ = [
+		-3,
+		n0,
+		_RNFEe,
+		{ [_e]: _c },
+		[_m],
+		[0]
+	];
+	n0_registry.registerError(ResourceNotFoundException$, ResourceNotFoundException);
+	var TableAlreadyExistsException$ = [
+		-3,
+		n0,
+		_TAEE,
+		{ [_e]: _c },
+		[_m],
+		[0]
+	];
+	n0_registry.registerError(TableAlreadyExistsException$, TableAlreadyExistsException);
+	var TableInUseException$ = [
+		-3,
+		n0,
+		_TIUE,
+		{ [_e]: _c },
+		[_m],
+		[0]
+	];
+	n0_registry.registerError(TableInUseException$, TableInUseException);
+	var TableNotFoundException$ = [
+		-3,
+		n0,
+		_TNFE,
+		{ [_e]: _c },
+		[_m],
+		[0]
+	];
+	n0_registry.registerError(TableNotFoundException$, TableNotFoundException);
+	var ThrottlingException$ = [
+		-3,
+		n0,
+		_TE,
+		{
+			[_aQE]: [`Throttling`, 400],
+			[_e]: _c,
+			[_hE]: 400
+		},
+		[_m, _tR],
+		[0, () => ThrottlingReasonList]
+	];
+	n0_registry.registerError(ThrottlingException$, ThrottlingException);
+	var TransactionCanceledException$ = [
+		-3,
+		n0,
+		_TCE,
+		{ [_e]: _c },
+		[_M, _CR],
+		[0, () => CancellationReasonList]
+	];
+	n0_registry.registerError(TransactionCanceledException$, TransactionCanceledException);
+	var TransactionConflictException$ = [
+		-3,
+		n0,
+		_TCEr,
+		{ [_e]: _c },
+		[_m],
+		[0]
+	];
+	n0_registry.registerError(TransactionConflictException$, TransactionConflictException);
+	var TransactionInProgressException$ = [
+		-3,
+		n0,
+		_TIPE,
+		{ [_e]: _c },
+		[_M],
+		[0]
+	];
+	n0_registry.registerError(TransactionInProgressException$, TransactionInProgressException);
+	const errorTypeRegistries = [_s_registry, n0_registry];
+	var ArchivalSummary$ = [
+		3,
+		n0,
+		_AS,
+		0,
+		[
+			_ADT,
+			_AR,
+			_ABA
+		],
+		[
+			4,
+			0,
+			0
+		]
+	];
+	var AttributeDefinition$ = [
+		3,
+		n0,
+		_AD,
+		0,
+		[_AN, _AT],
+		[0, 0],
+		2
+	];
+	var AttributeValueUpdate$ = [
+		3,
+		n0,
+		_AVU,
+		0,
+		[_V, _A],
+		[() => AttributeValue$, 0]
+	];
+	var AutoScalingPolicyDescription$ = [
+		3,
+		n0,
+		_ASPD,
+		0,
+		[_PN, _TTSPC],
+		[0, () => AutoScalingTargetTrackingScalingPolicyConfigurationDescription$]
+	];
+	var AutoScalingPolicyUpdate$ = [
+		3,
+		n0,
+		_ASPU,
+		0,
+		[_TTSPC, _PN],
+		[() => AutoScalingTargetTrackingScalingPolicyConfigurationUpdate$, 0],
+		1
+	];
+	var AutoScalingSettingsDescription$ = [
+		3,
+		n0,
+		_ASSD,
+		0,
+		[
+			_MU,
+			_MUa,
+			_ASD,
+			_ASRA,
+			_SP
+		],
+		[
+			1,
+			1,
+			2,
+			0,
+			() => AutoScalingPolicyDescriptionList
+		]
+	];
+	var AutoScalingSettingsUpdate$ = [
+		3,
+		n0,
+		_ASSU,
+		0,
+		[
+			_MU,
+			_MUa,
+			_ASD,
+			_ASRA,
+			_SPU
+		],
+		[
+			1,
+			1,
+			2,
+			0,
+			() => AutoScalingPolicyUpdate$
+		]
+	];
+	var AutoScalingTargetTrackingScalingPolicyConfigurationDescription$ = [
+		3,
+		n0,
+		_ASTTSPCD,
+		0,
+		[
+			_TV,
+			_DSI,
+			_SIC,
+			_SOC
+		],
+		[
+			1,
+			2,
+			1,
+			1
+		],
+		1
+	];
+	var AutoScalingTargetTrackingScalingPolicyConfigurationUpdate$ = [
+		3,
+		n0,
+		_ASTTSPCU,
+		0,
+		[
+			_TV,
+			_DSI,
+			_SIC,
+			_SOC
+		],
+		[
+			1,
+			2,
+			1,
+			1
+		],
+		1
+	];
+	var BackupDescription$ = [
+		3,
+		n0,
+		_BD,
+		0,
+		[
+			_BDa,
+			_STD,
+			_STFD
+		],
+		[
+			() => BackupDetails$,
+			() => SourceTableDetails$,
+			() => SourceTableFeatureDetails$
+		]
+	];
+	var BackupDetails$ = [
+		3,
+		n0,
+		_BDa,
+		0,
+		[
+			_BA,
+			_BN,
+			_BS,
+			_BT,
+			_BCDT,
+			_BSB,
+			_BEDT
+		],
+		[
+			0,
+			0,
+			0,
+			0,
+			4,
+			1,
+			4
+		],
+		5
+	];
+	var BackupSummary$ = [
+		3,
+		n0,
+		_BSa,
+		0,
+		[
+			_TN,
+			_TI,
+			_TA,
+			_BA,
+			_BN,
+			_BCDT,
+			_BEDT,
+			_BS,
+			_BT,
+			_BSB
+		],
+		[
+			0,
+			0,
+			0,
+			0,
+			0,
+			4,
+			4,
+			0,
+			0,
+			1
+		]
+	];
+	var BatchExecuteStatementInput$ = [
+		3,
+		n0,
+		_BESI,
+		0,
+		[_S, _RCC],
+		[() => PartiQLBatchRequest, 0],
+		1
+	];
+	var BatchExecuteStatementOutput$ = [
+		3,
+		n0,
+		_BESO,
+		0,
+		[_R, _CC],
+		[() => PartiQLBatchResponse, () => ConsumedCapacityMultiple]
+	];
+	var BatchGetItemInput$ = [
+		3,
+		n0,
+		_BGII,
+		0,
+		[_RI, _RCC],
+		[() => BatchGetRequestMap, 0],
+		1
+	];
+	var BatchGetItemOutput$ = [
+		3,
+		n0,
+		_BGIO,
+		0,
+		[
+			_R,
+			_UK,
+			_CC
+		],
+		[
+			() => BatchGetResponseMap,
+			() => BatchGetRequestMap,
+			() => ConsumedCapacityMultiple
+		]
+	];
+	var BatchStatementError$ = [
+		3,
+		n0,
+		_BSE,
+		0,
+		[
+			_C,
+			_M,
+			_I
+		],
+		[
+			0,
+			0,
+			() => AttributeMap
+		]
+	];
+	var BatchStatementRequest$ = [
+		3,
+		n0,
+		_BSR,
+		0,
+		[
+			_St,
+			_P,
+			_CRo,
+			_RVOCCF
+		],
+		[
+			0,
+			() => PreparedStatementParameters,
+			2,
+			0
+		],
+		1
+	];
+	var BatchStatementResponse$ = [
+		3,
+		n0,
+		_BSRa,
+		0,
+		[
+			_E,
+			_TN,
+			_I
+		],
+		[
+			() => BatchStatementError$,
+			0,
+			() => AttributeMap
+		]
+	];
+	var BatchWriteItemInput$ = [
+		3,
+		n0,
+		_BWII,
+		0,
+		[
+			_RI,
+			_RCC,
+			_RICM
+		],
+		[
+			() => BatchWriteItemRequestMap,
+			0,
+			0
+		],
+		1
+	];
+	var BatchWriteItemOutput$ = [
+		3,
+		n0,
+		_BWIO,
+		0,
+		[
+			_UI,
+			_ICM,
+			_CC
+		],
+		[
+			() => BatchWriteItemRequestMap,
+			() => ItemCollectionMetricsPerTable,
+			() => ConsumedCapacityMultiple
+		]
+	];
+	var BillingModeSummary$ = [
+		3,
+		n0,
+		_BMS,
+		0,
+		[_BM, _LUTPPRDT],
+		[0, 4]
+	];
+	var BulkOperationBytes$ = [
+		3,
+		n0,
+		_BOB,
+		0,
+		[_BPB],
+		[1]
+	];
+	var BulkOperationDescription$ = [
+		3,
+		n0,
+		_BOD,
+		0,
+		[
+			_BOA,
+			_BOS,
+			_TD,
+			_CT,
+			_ISC,
+			_OSC,
+			_ST,
+			_ET,
+			_PIC,
+			_PIB,
+			_TIB,
+			_BOU,
+			_FIC,
+			_FC,
+			_FM,
+			_MWRU,
+			_PT
+		],
+		[
+			0,
+			0,
+			() => BulkOperationTableDetails,
+			0,
+			() => InputS3Configuration$,
+			() => OutputS3Configuration$,
+			4,
+			4,
+			1,
+			1,
+			1,
+			() => BulkOperationUsageMultiple,
+			1,
+			0,
+			0,
+			1,
+			0
+		]
+	];
+	var BulkOperationSummary$ = [
+		3,
+		n0,
+		_BOSu,
+		0,
+		[
+			_BOA,
+			_BOS,
+			_ST,
+			_ET
+		],
+		[
+			0,
+			0,
+			4,
+			4
+		],
+		3
+	];
+	var BulkOperationTableDetail$ = [
+		3,
+		n0,
+		_BOTD,
+		0,
+		[_TN, _TI],
+		[0, 0]
+	];
+	var BulkOperationUsage$ = [
+		3,
+		n0,
+		_BOU,
+		0,
+		[
+			_TN,
+			_BPB,
+			_T,
+			_LSI,
+			_GSI,
+			_VI
+		],
+		[
+			0,
+			1,
+			() => BulkOperationBytes$,
+			() => SecondaryIndexesBulkBytesMap,
+			() => SecondaryIndexesBulkBytesMap,
+			() => VectorIndexesBulkVectorBytesMap
+		]
+	];
+	var BulkOperationVectorBytes$ = [
+		3,
+		n0,
+		_BOVB,
+		0,
+		[_BPVB],
+		[1]
+	];
+	var CancelBulkOperationInput$ = [
+		3,
+		n0,
+		_CBOI,
+		0,
+		[_BOA],
+		[0],
+		1
+	];
+	var CancelBulkOperationOutput$ = [
+		3,
+		n0,
+		_CBOO,
+		0,
+		[_BOA, _BOS],
+		[0, 0],
+		2
+	];
+	var CancellationReason$ = [
+		3,
+		n0,
+		_CRa,
+		0,
+		[
+			_I,
+			_C,
+			_M
+		],
+		[
+			() => AttributeMap,
+			0,
+			0
+		]
+	];
+	var Capacity$ = [
+		3,
+		n0,
+		_Ca,
+		0,
+		[
+			_RCU,
+			_WCU,
+			_CU
+		],
+		[
+			1,
+			1,
+			1
+		]
+	];
+	var Condition$ = [
+		3,
+		n0,
+		_Co,
+		0,
+		[_CO, _AVL],
+		[0, () => AttributeValueList],
+		1
+	];
+	var ConditionCheck$ = [
+		3,
+		n0,
+		_CCo,
+		0,
+		[
+			_K,
+			_TN,
+			_CE,
+			_EAN,
+			_EAV,
+			_RVOCCF
+		],
+		[
+			() => Key,
+			0,
+			0,
+			128,
+			() => ExpressionAttributeValueMap,
+			0
+		],
+		3
+	];
+	var ConsumedCapacity$ = [
+		3,
+		n0,
+		_CC,
+		0,
+		[
+			_TN,
+			_CU,
+			_RCU,
+			_WCU,
+			_T,
+			_LSI,
+			_GSI,
+			_VI
+		],
+		[
+			0,
+			1,
+			1,
+			1,
+			() => Capacity$,
+			() => SecondaryIndexesCapacityMap,
+			() => SecondaryIndexesCapacityMap,
+			() => VectorIndexesCapacityMap
+		]
+	];
+	var ContinuousBackupsDescription$ = [
+		3,
+		n0,
+		_CBD,
+		0,
+		[_CBS, _PITRD],
+		[0, () => PointInTimeRecoveryDescription$],
+		1
+	];
+	var ContributorInsightsSummary$ = [
+		3,
+		n0,
+		_CIS,
+		0,
+		[
+			_TN,
+			_IN,
+			_CISo,
+			_CIM
+		],
+		[
+			0,
+			0,
+			0,
+			0
+		]
+	];
+	var CreateBackupInput$ = [
+		3,
+		n0,
+		_CBI,
+		0,
+		[_TN, _BN],
+		[0, 0],
+		2
+	];
+	var CreateBackupOutput$ = [
+		3,
+		n0,
+		_CBO,
+		0,
+		[_BDa],
+		[() => BackupDetails$]
+	];
+	var CreateGlobalSecondaryIndexAction$ = [
+		3,
+		n0,
+		_CGSIA,
+		0,
+		[
+			_IN,
+			_KS,
+			_Pr,
+			_PTr,
+			_ODT,
+			_WT
+		],
+		[
+			0,
+			() => KeySchema,
+			() => Projection$,
+			() => ProvisionedThroughput$,
+			() => OnDemandThroughput$,
+			() => WarmThroughput$
+		],
+		3
+	];
+	var CreateGlobalTableInput$ = [
+		3,
+		n0,
+		_CGTI,
+		0,
+		[_GTN, _RG],
+		[0, () => ReplicaList],
+		2
+	];
+	var CreateGlobalTableOutput$ = [
+		3,
+		n0,
+		_CGTO,
+		0,
+		[_GTD],
+		[() => GlobalTableDescription$]
+	];
+	var CreateGlobalTableWitnessGroupMemberAction$ = [
+		3,
+		n0,
+		_CGTWGMA,
+		0,
+		[_RN],
+		[0],
+		1
+	];
+	var CreateReplicaAction$ = [
+		3,
+		n0,
+		_CRA,
+		0,
+		[_RN],
+		[0],
+		1
+	];
+	var CreateReplicationGroupMemberAction$ = [
+		3,
+		n0,
+		_CRGMA,
+		0,
+		[
+			_RN,
+			_KMSMKI,
+			_PTO,
+			_ODTO,
+			_GSI,
+			_TCO
+		],
+		[
+			0,
+			0,
+			() => ProvisionedThroughputOverride$,
+			() => OnDemandThroughputOverride$,
+			() => ReplicaGlobalSecondaryIndexList,
+			0
+		],
+		1
+	];
+	var CreateTableInput$ = [
+		3,
+		n0,
+		_CTI,
+		0,
+		[
+			_TN,
+			_ADt,
+			_KS,
+			_LSI,
+			_GSI,
+			_BM,
+			_PTr,
+			_SS,
+			_SSES,
+			_Ta,
+			_TC,
+			_DPE,
+			_WT,
+			_RP,
+			_ODT,
+			_GTSA,
+			_GTSRM,
+			_VI
+		],
+		[
+			0,
+			() => AttributeDefinitions,
+			() => KeySchema,
+			() => LocalSecondaryIndexList,
+			() => GlobalSecondaryIndexList,
+			0,
+			() => ProvisionedThroughput$,
+			() => StreamSpecification$,
+			() => SSESpecification$,
+			() => TagList,
+			0,
+			2,
+			() => WarmThroughput$,
+			0,
+			() => OnDemandThroughput$,
+			0,
+			0,
+			() => VectorIndexList
+		],
+		1
+	];
+	var CreateTableOutput$ = [
+		3,
+		n0,
+		_CTO,
+		0,
+		[_TDa],
+		[() => TableDescription$]
+	];
+	var CreateVectorIndexAction$ = [
+		3,
+		n0,
+		_CVIA,
+		0,
+		[
+			_IN,
+			_VA,
+			_Pr,
+			_D,
+			_DF,
+			_SSe
+		],
+		[
+			0,
+			() => VectorAttributeDefinition$,
+			() => Projection$,
+			1,
+			0,
+			() => SearchSchema
+		],
+		5
+	];
+	var CsvOptions$ = [
+		3,
+		n0,
+		_COs,
+		0,
+		[_De, _HL],
+		[0, 64]
+	];
+	var Delete$ = [
+		3,
+		n0,
+		_Del,
+		0,
+		[
+			_K,
+			_TN,
+			_CE,
+			_EAN,
+			_EAV,
+			_RVOCCF
+		],
+		[
+			() => Key,
+			0,
+			0,
+			128,
+			() => ExpressionAttributeValueMap,
+			0
+		],
+		2
+	];
+	var DeleteBackupInput$ = [
+		3,
+		n0,
+		_DBI,
+		0,
+		[_BA],
+		[0],
+		1
+	];
+	var DeleteBackupOutput$ = [
+		3,
+		n0,
+		_DBO,
+		0,
+		[_BD],
+		[() => BackupDescription$]
+	];
+	var DeleteGlobalSecondaryIndexAction$ = [
+		3,
+		n0,
+		_DGSIA,
+		0,
+		[_IN],
+		[0],
+		1
+	];
+	var DeleteGlobalTableWitnessGroupMemberAction$ = [
+		3,
+		n0,
+		_DGTWGMA,
+		0,
+		[_RN],
+		[0],
+		1
+	];
+	var DeleteItemInput$ = [
+		3,
+		n0,
+		_DII,
+		0,
+		[
+			_TN,
+			_K,
+			_Ex,
+			_COo,
+			_RV,
+			_RCC,
+			_RICM,
+			_CE,
+			_EAN,
+			_EAV,
+			_RVOCCF
+		],
+		[
+			0,
+			() => Key,
+			() => ExpectedAttributeMap,
+			0,
+			0,
+			0,
+			0,
+			0,
+			128,
+			() => ExpressionAttributeValueMap,
+			0
+		],
+		2
+	];
+	var DeleteItemOutput$ = [
+		3,
+		n0,
+		_DIO,
+		0,
+		[
+			_At,
+			_CC,
+			_ICM
+		],
+		[
+			() => AttributeMap,
+			() => ConsumedCapacity$,
+			() => ItemCollectionMetrics$
+		]
+	];
+	var DeleteReplicaAction$ = [
+		3,
+		n0,
+		_DRA,
+		0,
+		[_RN],
+		[0],
+		1
+	];
+	var DeleteReplicationGroupMemberAction$ = [
+		3,
+		n0,
+		_DRGMA,
+		0,
+		[_RN],
+		[0],
+		1
+	];
+	var DeleteRequest$ = [
+		3,
+		n0,
+		_DR,
+		0,
+		[_K],
+		[() => Key],
+		1
+	];
+	var DeleteResourcePolicyInput$ = [
+		3,
+		n0,
+		_DRPI,
+		0,
+		[_RA, _ERI],
+		[0, 0],
+		1
+	];
+	var DeleteResourcePolicyOutput$ = [
+		3,
+		n0,
+		_DRPO,
+		0,
+		[_RIe],
+		[0]
+	];
+	var DeleteTableInput$ = [
+		3,
+		n0,
+		_DTI,
+		0,
+		[_TN],
+		[0],
+		1
+	];
+	var DeleteTableOutput$ = [
+		3,
+		n0,
+		_DTO,
+		0,
+		[_TDa],
+		[() => TableDescription$]
+	];
+	var DeleteVectorIndexAction$ = [
+		3,
+		n0,
+		_DVIA,
+		0,
+		[_IN],
+		[0],
+		1
+	];
+	var DescribeBackupInput$ = [
+		3,
+		n0,
+		_DBIe,
+		0,
+		[_BA],
+		[0],
+		1
+	];
+	var DescribeBackupOutput$ = [
+		3,
+		n0,
+		_DBOe,
+		0,
+		[_BD],
+		[() => BackupDescription$]
+	];
+	var DescribeBulkOperationInput$ = [
+		3,
+		n0,
+		_DBOI,
+		0,
+		[_BOA],
+		[0],
+		1
+	];
+	var DescribeBulkOperationOutput$ = [
+		3,
+		n0,
+		_DBOO,
+		0,
+		[_BOD],
+		[() => BulkOperationDescription$],
+		1
+	];
+	var DescribeContinuousBackupsInput$ = [
+		3,
+		n0,
+		_DCBI,
+		0,
+		[_TN],
+		[0],
+		1
+	];
+	var DescribeContinuousBackupsOutput$ = [
+		3,
+		n0,
+		_DCBO,
+		0,
+		[_CBD],
+		[() => ContinuousBackupsDescription$]
+	];
+	var DescribeContributorInsightsInput$ = [
+		3,
+		n0,
+		_DCII,
+		0,
+		[_TN, _IN],
+		[0, 0],
+		1
+	];
+	var DescribeContributorInsightsOutput$ = [
+		3,
+		n0,
+		_DCIO,
+		0,
+		[
+			_TN,
+			_IN,
+			_CIRL,
+			_CISo,
+			_LUDT,
+			_FE,
+			_CIM
+		],
+		[
+			0,
+			0,
+			64,
+			0,
+			4,
+			() => FailureException$,
+			0
+		]
+	];
+	var DescribeEndpointsRequest$ = [
+		3,
+		n0,
+		_DER,
+		0,
+		[],
+		[]
+	];
+	var DescribeEndpointsResponse$ = [
+		3,
+		n0,
+		_DERe,
+		0,
+		[_En],
+		[() => Endpoints],
+		1
+	];
+	var DescribeExportInput$ = [
+		3,
+		n0,
+		_DEI,
+		0,
+		[_EA],
+		[0],
+		1
+	];
+	var DescribeExportOutput$ = [
+		3,
+		n0,
+		_DEO,
+		0,
+		[_ED],
+		[() => ExportDescription$]
+	];
+	var DescribeGlobalTableInput$ = [
+		3,
+		n0,
+		_DGTI,
+		0,
+		[_GTN],
+		[0],
+		1
+	];
+	var DescribeGlobalTableOutput$ = [
+		3,
+		n0,
+		_DGTO,
+		0,
+		[_GTD],
+		[() => GlobalTableDescription$]
+	];
+	var DescribeGlobalTableSettingsInput$ = [
+		3,
+		n0,
+		_DGTSI,
+		0,
+		[_GTN],
+		[0],
+		1
+	];
+	var DescribeGlobalTableSettingsOutput$ = [
+		3,
+		n0,
+		_DGTSO,
+		0,
+		[_GTN, _RS],
+		[0, () => ReplicaSettingsDescriptionList]
+	];
+	var DescribeImportInput$ = [
+		3,
+		n0,
+		_DIIe,
+		0,
+		[_IA],
+		[0],
+		1
+	];
+	var DescribeImportOutput$ = [
+		3,
+		n0,
+		_DIOe,
+		0,
+		[_ITD],
+		[() => ImportTableDescription$],
+		1
+	];
+	var DescribeKinesisStreamingDestinationInput$ = [
+		3,
+		n0,
+		_DKSDI,
+		0,
+		[_TN],
+		[0],
+		1
+	];
+	var DescribeKinesisStreamingDestinationOutput$ = [
+		3,
+		n0,
+		_DKSDO,
+		0,
+		[_TN, _KDSD],
+		[0, () => KinesisDataStreamDestinations]
+	];
+	var DescribeLimitsInput$ = [
+		3,
+		n0,
+		_DLI,
+		0,
+		[],
+		[]
+	];
+	var DescribeLimitsOutput$ = [
+		3,
+		n0,
+		_DLO,
+		0,
+		[
+			_AMRCU,
+			_AMWCU,
+			_TMRCU,
+			_TMWCU
+		],
+		[
+			1,
+			1,
+			1,
+			1
+		]
+	];
+	var DescribeTableInput$ = [
+		3,
+		n0,
+		_DTIe,
+		0,
+		[_TN],
+		[0],
+		1
+	];
+	var DescribeTableOutput$ = [
+		3,
+		n0,
+		_DTOe,
+		0,
+		[_T],
+		[() => TableDescription$]
+	];
+	var DescribeTableReplicaAutoScalingInput$ = [
+		3,
+		n0,
+		_DTRASI,
+		0,
+		[_TN],
+		[0],
+		1
+	];
+	var DescribeTableReplicaAutoScalingOutput$ = [
+		3,
+		n0,
+		_DTRASO,
+		0,
+		[_TASD],
+		[() => TableAutoScalingDescription$]
+	];
+	var DescribeTimeToLiveInput$ = [
+		3,
+		n0,
+		_DTTLI,
+		0,
+		[_TN],
+		[0],
+		1
+	];
+	var DescribeTimeToLiveOutput$ = [
+		3,
+		n0,
+		_DTTLO,
+		0,
+		[_TTLD],
+		[() => TimeToLiveDescription$]
+	];
+	var DisassociateReplicationGroupMemberAction$ = [
+		3,
+		n0,
+		_DRGMAi,
+		0,
+		[_RN, _DM],
+		[0, 0],
+		2
+	];
+	var EnableKinesisStreamingConfiguration$ = [
+		3,
+		n0,
+		_EKSC,
+		0,
+		[_ACDTP],
+		[0]
+	];
+	var Endpoint$ = [
+		3,
+		n0,
+		_End,
+		0,
+		[_Ad, _CPIM],
+		[0, 1],
+		2
+	];
+	var ExecuteStatementInput$ = [
+		3,
+		n0,
+		_ESI,
+		0,
+		[
+			_St,
+			_P,
+			_CRo,
+			_NT,
+			_RCC,
+			_L,
+			_RVOCCF
+		],
+		[
+			0,
+			() => PreparedStatementParameters,
+			2,
+			0,
+			0,
+			1,
+			0
+		],
+		1
+	];
+	var ExecuteStatementOutput$ = [
+		3,
+		n0,
+		_ESO,
+		0,
+		[
+			_It,
+			_NT,
+			_CC,
+			_LEK
+		],
+		[
+			() => ItemList,
+			0,
+			() => ConsumedCapacity$,
+			() => Key
+		]
+	];
+	var ExecuteTransactionInput$ = [
+		3,
+		n0,
+		_ETI,
+		0,
+		[
+			_TS,
+			_CRT,
+			_RCC
+		],
+		[
+			() => ParameterizedStatements,
+			[0, 4],
+			0
+		],
+		1
+	];
+	var ExecuteTransactionOutput$ = [
+		3,
+		n0,
+		_ETO,
+		0,
+		[_R, _CC],
+		[() => ItemResponseList, () => ConsumedCapacityMultiple]
+	];
+	var ExpectedAttributeValue$ = [
+		3,
+		n0,
+		_EAVx,
+		0,
+		[
+			_V,
+			_Exi,
+			_CO,
+			_AVL
+		],
+		[
+			() => AttributeValue$,
+			2,
+			0,
+			() => AttributeValueList
+		]
+	];
+	var ExportDescription$ = [
+		3,
+		n0,
+		_ED,
+		0,
+		[
+			_EA,
+			_ES,
+			_ST,
+			_ET,
+			_EM,
+			_TA,
+			_TI,
+			_ETx,
+			_CT,
+			_SB,
+			_SBO,
+			_SPr,
+			_SSA,
+			_SSKKI,
+			_FC,
+			_FM,
+			_EF,
+			_BSBi,
+			_IC,
+			_ETxp,
+			_IES,
+			_FS
+		],
+		[
+			0,
+			0,
+			4,
+			4,
+			0,
+			0,
+			0,
+			4,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			1,
+			1,
+			0,
+			() => IncrementalExportSpecification$,
+			() => FilterSpecification$
+		]
+	];
+	var ExportSummary$ = [
+		3,
+		n0,
+		_ESx,
+		0,
+		[
+			_EA,
+			_ES,
+			_ETxp
+		],
+		[
+			0,
+			0,
+			0
+		]
+	];
+	var ExportTableToPointInTimeInput$ = [
+		3,
+		n0,
+		_ETTPITI,
+		0,
+		[
+			_TA,
+			_SB,
+			_ETx,
+			_CT,
+			_SBO,
+			_SPr,
+			_SSA,
+			_SSKKI,
+			_EF,
+			_ETxp,
+			_IES,
+			_FS
+		],
+		[
+			0,
+			0,
+			4,
+			[0, 4],
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			() => IncrementalExportSpecification$,
+			() => FilterSpecification$
+		],
+		2
+	];
+	var ExportTableToPointInTimeOutput$ = [
+		3,
+		n0,
+		_ETTPITO,
+		0,
+		[_ED],
+		[() => ExportDescription$]
+	];
+	var FailureException$ = [
+		3,
+		n0,
+		_FE,
+		0,
+		[_EN, _EDx],
+		[0, 0]
+	];
+	var FilterSpecification$ = [
+		3,
+		n0,
+		_FS,
+		0,
+		[
+			_FEi,
+			_PE,
+			_KCE,
+			_EAN,
+			_EAV
+		],
+		[
+			0,
+			0,
+			0,
+			128,
+			() => ExpressionAttributeValueMap
+		]
+	];
+	var Get$ = [
+		3,
+		n0,
+		_G,
+		0,
+		[
+			_K,
+			_TN,
+			_PE,
+			_EAN
+		],
+		[
+			() => Key,
+			0,
+			0,
+			128
+		],
+		2
+	];
+	var GetItemInput$ = [
+		3,
+		n0,
+		_GII,
+		0,
+		[
+			_TN,
+			_K,
+			_ATG,
+			_CRo,
+			_RCC,
+			_PE,
+			_EAN
+		],
+		[
+			0,
+			() => Key,
+			64,
+			2,
+			0,
+			0,
+			128
+		],
+		2
+	];
+	var GetItemOutput$ = [
+		3,
+		n0,
+		_GIO,
+		0,
+		[_I, _CC],
+		[() => AttributeMap, () => ConsumedCapacity$]
+	];
+	var GetResourcePolicyInput$ = [
+		3,
+		n0,
+		_GRPI,
+		0,
+		[_RA],
+		[0],
+		1
+	];
+	var GetResourcePolicyOutput$ = [
+		3,
+		n0,
+		_GRPO,
+		0,
+		[_Po, _RIe],
+		[0, 0]
+	];
+	var GlobalSecondaryIndex$ = [
+		3,
+		n0,
+		_GSIl,
+		0,
+		[
+			_IN,
+			_KS,
+			_Pr,
+			_PTr,
+			_ODT,
+			_WT
+		],
+		[
+			0,
+			() => KeySchema,
+			() => Projection$,
+			() => ProvisionedThroughput$,
+			() => OnDemandThroughput$,
+			() => WarmThroughput$
+		],
+		3
+	];
+	var GlobalSecondaryIndexAutoScalingUpdate$ = [
+		3,
+		n0,
+		_GSIASU,
+		0,
+		[_IN, _PWCASU],
+		[0, () => AutoScalingSettingsUpdate$]
+	];
+	var GlobalSecondaryIndexDescription$ = [
+		3,
+		n0,
+		_GSID,
+		0,
+		[
+			_IN,
+			_KS,
+			_Pr,
+			_IS,
+			_B,
+			_PTr,
+			_ISB,
+			_IC,
+			_IAn,
+			_ODT,
+			_WT
+		],
+		[
+			0,
+			() => KeySchema,
+			() => Projection$,
+			0,
+			2,
+			() => ProvisionedThroughputDescription$,
+			1,
+			1,
+			0,
+			() => OnDemandThroughput$,
+			() => GlobalSecondaryIndexWarmThroughputDescription$
+		]
+	];
+	var GlobalSecondaryIndexInfo$ = [
+		3,
+		n0,
+		_GSII,
+		0,
+		[
+			_IN,
+			_KS,
+			_Pr,
+			_PTr,
+			_ODT
+		],
+		[
+			0,
+			() => KeySchema,
+			() => Projection$,
+			() => ProvisionedThroughput$,
+			() => OnDemandThroughput$
+		]
+	];
+	var GlobalSecondaryIndexUpdate$ = [
+		3,
+		n0,
+		_GSIU,
+		0,
+		[
+			_U,
+			_Cr,
+			_Del
+		],
+		[
+			() => UpdateGlobalSecondaryIndexAction$,
+			() => CreateGlobalSecondaryIndexAction$,
+			() => DeleteGlobalSecondaryIndexAction$
+		]
+	];
+	var GlobalSecondaryIndexWarmThroughputDescription$ = [
+		3,
+		n0,
+		_GSIWTD,
+		0,
+		[
+			_RUPS,
+			_WUPS,
+			_Sta
+		],
+		[
+			1,
+			1,
+			0
+		]
+	];
+	var GlobalTable$ = [
+		3,
+		n0,
+		_GT,
+		0,
+		[_GTN, _RG],
+		[0, () => ReplicaList]
+	];
+	var GlobalTableDescription$ = [
+		3,
+		n0,
+		_GTD,
+		0,
+		[
+			_RG,
+			_GTA,
+			_CDT,
+			_GTS,
+			_GTN
+		],
+		[
+			() => ReplicaDescriptionList,
+			0,
+			4,
+			0,
+			0
+		]
+	];
+	var GlobalTableGlobalSecondaryIndexSettingsUpdate$ = [
+		3,
+		n0,
+		_GTGSISU,
+		0,
+		[
+			_IN,
+			_PWCU,
+			_PWCASSU
+		],
+		[
+			0,
+			1,
+			() => AutoScalingSettingsUpdate$
+		],
+		1
+	];
+	var GlobalTableWitnessDescription$ = [
+		3,
+		n0,
+		_GTWD,
+		0,
+		[_RN, _WS],
+		[0, 0]
+	];
+	var GlobalTableWitnessGroupUpdate$ = [
+		3,
+		n0,
+		_GTWGU,
+		0,
+		[_Cr, _Del],
+		[() => CreateGlobalTableWitnessGroupMemberAction$, () => DeleteGlobalTableWitnessGroupMemberAction$]
+	];
+	var ImportSummary$ = [
+		3,
+		n0,
+		_ISm,
+		0,
+		[
+			_IA,
+			_ISmp,
+			_TA,
+			_SBS,
+			_CWLGA,
+			_IF,
+			_ST,
+			_ET
+		],
+		[
+			0,
+			0,
+			0,
+			() => S3BucketSource$,
+			0,
+			0,
+			4,
+			4
+		]
+	];
+	var ImportTableDescription$ = [
+		3,
+		n0,
+		_ITD,
+		0,
+		[
+			_IA,
+			_ISmp,
+			_TA,
+			_TI,
+			_CT,
+			_SBS,
+			_EC,
+			_CWLGA,
+			_IF,
+			_IFO,
+			_ICT,
+			_TCP,
+			_ST,
+			_ET,
+			_PSB,
+			_PIC,
+			_IIC,
+			_FC,
+			_FM
+		],
+		[
+			0,
+			0,
+			0,
+			0,
+			0,
+			() => S3BucketSource$,
+			1,
+			0,
+			0,
+			() => InputFormatOptions$,
+			0,
+			() => TableCreationParameters$,
+			4,
+			4,
+			1,
+			1,
+			1,
+			0,
+			0
+		]
+	];
+	var ImportTableInput$ = [
+		3,
+		n0,
+		_ITI,
+		0,
+		[
+			_SBS,
+			_IF,
+			_TCP,
+			_CT,
+			_IFO,
+			_ICT
+		],
+		[
+			() => S3BucketSource$,
+			0,
+			() => TableCreationParameters$,
+			[0, 4],
+			() => InputFormatOptions$,
+			0
+		],
+		3
+	];
+	var ImportTableOutput$ = [
+		3,
+		n0,
+		_ITO,
+		0,
+		[_ITD],
+		[() => ImportTableDescription$],
+		1
+	];
+	var IncrementalExportSpecification$ = [
+		3,
+		n0,
+		_IES,
+		0,
+		[
+			_EFT,
+			_ETT,
+			_EVT
+		],
+		[
+			4,
+			4,
+			0
+		]
+	];
+	var InputFormatOptions$ = [
+		3,
+		n0,
+		_IFO,
+		0,
+		[_Cs],
+		[() => CsvOptions$]
+	];
+	var InputS3Configuration$ = [
+		3,
+		n0,
+		_ISC,
+		0,
+		[
+			_SB,
+			_IF,
+			_SBO,
+			_SKP,
+			_ICT
+		],
+		[
+			0,
+			0,
+			0,
+			0,
+			0
+		],
+		2
+	];
+	var ItemCollectionMetrics$ = [
+		3,
+		n0,
+		_ICM,
+		0,
+		[_ICK, _SERGB],
+		[() => ItemCollectionKeyAttributeMap, 65]
+	];
+	var ItemResponse$ = [
+		3,
+		n0,
+		_IR,
+		0,
+		[_I],
+		[() => AttributeMap]
+	];
+	var KeysAndAttributes$ = [
+		3,
+		n0,
+		_KAA,
+		0,
+		[
+			_Ke,
+			_ATG,
+			_CRo,
+			_PE,
+			_EAN
+		],
+		[
+			() => KeyList,
+			64,
+			2,
+			0,
+			128
+		],
+		1
+	];
+	var KeySchemaElement$ = [
+		3,
+		n0,
+		_KSE,
+		0,
+		[_AN, _KT],
+		[0, 0],
+		2
+	];
+	var KinesisDataStreamDestination$ = [
+		3,
+		n0,
+		_KDSDi,
+		0,
+		[
+			_SA,
+			_DS,
+			_DSD,
+			_ACDTP
+		],
+		[
+			0,
+			0,
+			0,
+			0
+		]
+	];
+	var KinesisStreamingDestinationInput$ = [
+		3,
+		n0,
+		_KSDI,
+		0,
+		[
+			_TN,
+			_SA,
+			_EKSC
+		],
+		[
+			0,
+			0,
+			() => EnableKinesisStreamingConfiguration$
+		],
+		2
+	];
+	var KinesisStreamingDestinationOutput$ = [
+		3,
+		n0,
+		_KSDO,
+		0,
+		[
+			_TN,
+			_SA,
+			_DS,
+			_EKSC
+		],
+		[
+			0,
+			0,
+			0,
+			() => EnableKinesisStreamingConfiguration$
+		]
+	];
+	var ListBackupsInput$ = [
+		3,
+		n0,
+		_LBI,
+		0,
+		[
+			_TN,
+			_L,
+			_TRLB,
+			_TRUB,
+			_ESBA,
+			_BT
+		],
+		[
+			0,
+			1,
+			4,
+			4,
+			0,
+			0
+		]
+	];
+	var ListBackupsOutput$ = [
+		3,
+		n0,
+		_LBO,
+		0,
+		[_BSac, _LEBA],
+		[() => BackupSummaries, 0]
+	];
+	var ListBulkOperationsInput$ = [
+		3,
+		n0,
+		_LBOI,
+		0,
+		[_MR, _NT],
+		[1, 0]
+	];
+	var ListBulkOperationsOutput$ = [
+		3,
+		n0,
+		_LBOO,
+		0,
+		[_BOSL, _NT],
+		[() => BulkOperationsSummaryList, 0]
+	];
+	var ListContributorInsightsInput$ = [
+		3,
+		n0,
+		_LCII,
+		0,
+		[
+			_TN,
+			_NT,
+			_MR
+		],
+		[
+			0,
+			0,
+			1
+		]
+	];
+	var ListContributorInsightsOutput$ = [
+		3,
+		n0,
+		_LCIO,
+		0,
+		[_CISon, _NT],
+		[() => ContributorInsightsSummaries, 0]
+	];
+	var ListExportsInput$ = [
+		3,
+		n0,
+		_LEI,
+		0,
+		[
+			_TA,
+			_MR,
+			_NT
+		],
+		[
+			0,
+			1,
+			0
+		]
+	];
+	var ListExportsOutput$ = [
+		3,
+		n0,
+		_LEO,
+		0,
+		[_ESxp, _NT],
+		[() => ExportSummaries, 0]
+	];
+	var ListGlobalTablesInput$ = [
+		3,
+		n0,
+		_LGTI,
+		0,
+		[
+			_ESGTN,
+			_L,
+			_RN
+		],
+		[
+			0,
+			1,
+			0
+		]
+	];
+	var ListGlobalTablesOutput$ = [
+		3,
+		n0,
+		_LGTO,
+		0,
+		[_GTl, _LEGTN],
+		[() => GlobalTableList, 0]
+	];
+	var ListImportsInput$ = [
+		3,
+		n0,
+		_LII,
+		0,
+		[
+			_TA,
+			_PS,
+			_NT
+		],
+		[
+			0,
+			1,
+			0
+		]
+	];
+	var ListImportsOutput$ = [
+		3,
+		n0,
+		_LIO,
+		0,
+		[_ISL, _NT],
+		[() => ImportSummaryList, 0]
+	];
+	var ListTablesInput$ = [
+		3,
+		n0,
+		_LTI,
+		0,
+		[_ESTN, _L],
+		[0, 1]
+	];
+	var ListTablesOutput$ = [
+		3,
+		n0,
+		_LTO,
+		0,
+		[_TNa, _LETN],
+		[64, 0]
+	];
+	var ListTagsOfResourceInput$ = [
+		3,
+		n0,
+		_LTORI,
+		0,
+		[_RA, _NT],
+		[0, 0],
+		1
+	];
+	var ListTagsOfResourceOutput$ = [
+		3,
+		n0,
+		_LTORO,
+		0,
+		[_Ta, _NT],
+		[() => TagList, 0]
+	];
+	var LocalSecondaryIndex$ = [
+		3,
+		n0,
+		_LSIo,
+		0,
+		[
+			_IN,
+			_KS,
+			_Pr
+		],
+		[
+			0,
+			() => KeySchema,
+			() => Projection$
+		],
+		3
+	];
+	var LocalSecondaryIndexDescription$ = [
+		3,
+		n0,
+		_LSID,
+		0,
+		[
+			_IN,
+			_KS,
+			_Pr,
+			_ISB,
+			_IC,
+			_IAn
+		],
+		[
+			0,
+			() => KeySchema,
+			() => Projection$,
+			1,
+			1,
+			0
+		]
+	];
+	var LocalSecondaryIndexInfo$ = [
+		3,
+		n0,
+		_LSII,
+		0,
+		[
+			_IN,
+			_KS,
+			_Pr
+		],
+		[
+			0,
+			() => KeySchema,
+			() => Projection$
+		]
+	];
+	var OnDemandThroughput$ = [
+		3,
+		n0,
+		_ODT,
+		0,
+		[_MRRU, _MWRU],
+		[1, 1]
+	];
+	var OnDemandThroughputOverride$ = [
+		3,
+		n0,
+		_ODTO,
+		0,
+		[_MRRU],
+		[1]
+	];
+	var OutputS3Configuration$ = [
+		3,
+		n0,
+		_OSC,
+		0,
+		[
+			_OT,
+			_SBO,
+			_SB,
+			_SKP,
+			_SSA,
+			_SSKKI
+		],
+		[
+			64,
+			0,
+			0,
+			0,
+			0,
+			0
+		],
+		1
+	];
+	var ParameterizedStatement$ = [
+		3,
+		n0,
+		_PSa,
+		0,
+		[
+			_St,
+			_P,
+			_RVOCCF
+		],
+		[
+			0,
+			() => PreparedStatementParameters,
+			0
+		],
+		1
+	];
+	var PointInTimeRecoveryDescription$ = [
+		3,
+		n0,
+		_PITRD,
+		0,
+		[
+			_PITRS,
+			_RPID,
+			_ERDT,
+			_LRDT
+		],
+		[
+			0,
+			1,
+			4,
+			4
+		]
+	];
+	var PointInTimeRecoverySpecification$ = [
+		3,
+		n0,
+		_PITRSo,
+		0,
+		[_PITRE, _RPID],
+		[2, 1],
+		1
+	];
+	var Projection$ = [
+		3,
+		n0,
+		_Pr,
+		0,
+		[_PTro, _NKA],
+		[0, 64]
+	];
+	var ProvisionedThroughput$ = [
+		3,
+		n0,
+		_PTr,
+		0,
+		[_RCU, _WCU],
+		[1, 1],
+		2
+	];
+	var ProvisionedThroughputDescription$ = [
+		3,
+		n0,
+		_PTD,
+		0,
+		[
+			_LIDT,
+			_LDDT,
+			_NODT,
+			_RCU,
+			_WCU
+		],
+		[
+			4,
+			4,
+			1,
+			1,
+			1
+		]
+	];
+	var ProvisionedThroughputOverride$ = [
+		3,
+		n0,
+		_PTO,
+		0,
+		[_RCU],
+		[1]
+	];
+	var Put$ = [
+		3,
+		n0,
+		_Pu,
+		0,
+		[
+			_I,
+			_TN,
+			_CE,
+			_EAN,
+			_EAV,
+			_RVOCCF
+		],
+		[
+			() => PutItemInputAttributeMap,
+			0,
+			0,
+			128,
+			() => ExpressionAttributeValueMap,
+			0
+		],
+		2
+	];
+	var PutItemInput$ = [
+		3,
+		n0,
+		_PII,
+		0,
+		[
+			_TN,
+			_I,
+			_Ex,
+			_RV,
+			_RCC,
+			_RICM,
+			_COo,
+			_CE,
+			_EAN,
+			_EAV,
+			_RVOCCF
+		],
+		[
+			0,
+			() => PutItemInputAttributeMap,
+			() => ExpectedAttributeMap,
+			0,
+			0,
+			0,
+			0,
+			0,
+			128,
+			() => ExpressionAttributeValueMap,
+			0
+		],
+		2
+	];
+	var PutItemOutput$ = [
+		3,
+		n0,
+		_PIO,
+		0,
+		[
+			_At,
+			_CC,
+			_ICM
+		],
+		[
+			() => AttributeMap,
+			() => ConsumedCapacity$,
+			() => ItemCollectionMetrics$
+		]
+	];
+	var PutRequest$ = [
+		3,
+		n0,
+		_PR,
+		0,
+		[_I],
+		[() => PutItemInputAttributeMap],
+		1
+	];
+	var PutResourcePolicyInput$ = [
+		3,
+		n0,
+		_PRPI,
+		0,
+		[
+			_RA,
+			_Po,
+			_ERI,
+			_CRSRA
+		],
+		[
+			0,
+			0,
+			0,
+			[2, { [_hH]: _xacrsra }]
+		],
+		2
+	];
+	var PutResourcePolicyOutput$ = [
+		3,
+		n0,
+		_PRPO,
+		0,
+		[_RIe],
+		[0]
+	];
+	var QueryInput$ = [
+		3,
+		n0,
+		_QI,
+		0,
+		[
+			_TN,
+			_IN,
+			_Se,
+			_ATG,
+			_L,
+			_CRo,
+			_KC,
+			_QF,
+			_COo,
+			_SIF,
+			_ESK,
+			_RCC,
+			_PE,
+			_FEi,
+			_KCE,
+			_EAN,
+			_EAV
+		],
+		[
+			0,
+			0,
+			0,
+			64,
+			1,
+			2,
+			() => KeyConditions,
+			() => FilterConditionMap,
+			0,
+			2,
+			() => Key,
+			0,
+			0,
+			0,
+			0,
+			128,
+			() => ExpressionAttributeValueMap
+		],
+		1
+	];
+	var QueryOutput$ = [
+		3,
+		n0,
+		_QO,
+		0,
+		[
+			_It,
+			_Cou,
+			_SC,
+			_LEK,
+			_CC
+		],
+		[
+			() => ItemList,
+			1,
+			1,
+			() => Key,
+			() => ConsumedCapacity$
+		]
+	];
+	var Replica$ = [
+		3,
+		n0,
+		_Re,
+		0,
+		[_RN],
+		[0]
+	];
+	var ReplicaAutoScalingDescription$ = [
+		3,
+		n0,
+		_RASD,
+		0,
+		[
+			_RN,
+			_GSI,
+			_RPRCASS,
+			_RPWCASS,
+			_RSe
+		],
+		[
+			0,
+			() => ReplicaGlobalSecondaryIndexAutoScalingDescriptionList,
+			() => AutoScalingSettingsDescription$,
+			() => AutoScalingSettingsDescription$,
+			0
+		]
+	];
+	var ReplicaAutoScalingUpdate$ = [
+		3,
+		n0,
+		_RASU,
+		0,
+		[
+			_RN,
+			_RGSIU,
+			_RPRCASU
+		],
+		[
+			0,
+			() => ReplicaGlobalSecondaryIndexAutoScalingUpdateList,
+			() => AutoScalingSettingsUpdate$
+		],
+		1
+	];
+	var ReplicaDescription$ = [
+		3,
+		n0,
+		_RD,
+		0,
+		[
+			_RN,
+			_RSe,
+			_RAe,
+			_RSD,
+			_RSPP,
+			_KMSMKI,
+			_PTO,
+			_ODTO,
+			_WT,
+			_GSI,
+			_RIDT,
+			_RTCS,
+			_GTSRM
+		],
+		[
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			() => ProvisionedThroughputOverride$,
+			() => OnDemandThroughputOverride$,
+			() => TableWarmThroughputDescription$,
+			() => ReplicaGlobalSecondaryIndexDescriptionList,
+			4,
+			() => TableClassSummary$,
+			0
+		]
+	];
+	var ReplicaGlobalSecondaryIndex$ = [
+		3,
+		n0,
+		_RGSI,
+		0,
+		[
+			_IN,
+			_PTO,
+			_ODTO
+		],
+		[
+			0,
+			() => ProvisionedThroughputOverride$,
+			() => OnDemandThroughputOverride$
+		],
+		1
+	];
+	var ReplicaGlobalSecondaryIndexAutoScalingDescription$ = [
+		3,
+		n0,
+		_RGSIASD,
+		0,
+		[
+			_IN,
+			_IS,
+			_PRCASS,
+			_PWCASS
+		],
+		[
+			0,
+			0,
+			() => AutoScalingSettingsDescription$,
+			() => AutoScalingSettingsDescription$
+		]
+	];
+	var ReplicaGlobalSecondaryIndexAutoScalingUpdate$ = [
+		3,
+		n0,
+		_RGSIASU,
+		0,
+		[_IN, _PRCASU],
+		[0, () => AutoScalingSettingsUpdate$]
+	];
+	var ReplicaGlobalSecondaryIndexDescription$ = [
+		3,
+		n0,
+		_RGSID,
+		0,
+		[
+			_IN,
+			_PTO,
+			_ODTO,
+			_WT
+		],
+		[
+			0,
+			() => ProvisionedThroughputOverride$,
+			() => OnDemandThroughputOverride$,
+			() => GlobalSecondaryIndexWarmThroughputDescription$
+		]
+	];
+	var ReplicaGlobalSecondaryIndexSettingsDescription$ = [
+		3,
+		n0,
+		_RGSISD,
+		0,
+		[
+			_IN,
+			_IS,
+			_PRCU,
+			_PRCASS,
+			_PWCU,
+			_PWCASS
+		],
+		[
+			0,
+			0,
+			1,
+			() => AutoScalingSettingsDescription$,
+			1,
+			() => AutoScalingSettingsDescription$
+		],
+		1
+	];
+	var ReplicaGlobalSecondaryIndexSettingsUpdate$ = [
+		3,
+		n0,
+		_RGSISU,
+		0,
+		[
+			_IN,
+			_PRCU,
+			_PRCASSU
+		],
+		[
+			0,
+			1,
+			() => AutoScalingSettingsUpdate$
+		],
+		1
+	];
+	var ReplicaSettingsDescription$ = [
+		3,
+		n0,
+		_RSDe,
+		0,
+		[
+			_RN,
+			_RSe,
+			_RBMS,
+			_RPRCU,
+			_RPRCASS,
+			_RPWCU,
+			_RPWCASS,
+			_RGSIS,
+			_RTCS
+		],
+		[
+			0,
+			0,
+			() => BillingModeSummary$,
+			1,
+			() => AutoScalingSettingsDescription$,
+			1,
+			() => AutoScalingSettingsDescription$,
+			() => ReplicaGlobalSecondaryIndexSettingsDescriptionList,
+			() => TableClassSummary$
+		],
+		1
+	];
+	var ReplicaSettingsUpdate$ = [
+		3,
+		n0,
+		_RSU,
+		0,
+		[
+			_RN,
+			_RPRCU,
+			_RPRCASSU,
+			_RGSISU,
+			_RTC
+		],
+		[
+			0,
+			1,
+			() => AutoScalingSettingsUpdate$,
+			() => ReplicaGlobalSecondaryIndexSettingsUpdateList,
+			0
+		],
+		1
+	];
+	var ReplicationGroupUpdate$ = [
+		3,
+		n0,
+		_RGU,
+		0,
+		[
+			_Cr,
+			_U,
+			_Del,
+			_Di
+		],
+		[
+			() => CreateReplicationGroupMemberAction$,
+			() => UpdateReplicationGroupMemberAction$,
+			() => DeleteReplicationGroupMemberAction$,
+			() => DisassociateReplicationGroupMemberAction$
+		]
+	];
+	var ReplicaUpdate$ = [
+		3,
+		n0,
+		_RU,
+		0,
+		[_Cr, _Del],
+		[() => CreateReplicaAction$, () => DeleteReplicaAction$]
+	];
+	var RestoreSummary$ = [
+		3,
+		n0,
+		_RSes,
+		0,
+		[
+			_RDT,
+			_RIP,
+			_SBA,
+			_STA
+		],
+		[
+			4,
+			2,
+			0,
+			0
+		],
+		2
+	];
+	var RestoreTableFromBackupInput$ = [
+		3,
+		n0,
+		_RTFBI,
+		0,
+		[
+			_TTN,
+			_BA,
+			_BMO,
+			_GSIO,
+			_LSIO,
+			_PTO,
+			_ODTO,
+			_SSESO,
+			_VIO
+		],
+		[
+			0,
+			0,
+			0,
+			() => GlobalSecondaryIndexList,
+			() => LocalSecondaryIndexList,
+			() => ProvisionedThroughput$,
+			() => OnDemandThroughput$,
+			() => SSESpecification$,
+			() => VectorIndexList
+		],
+		2
+	];
+	var RestoreTableFromBackupOutput$ = [
+		3,
+		n0,
+		_RTFBO,
+		0,
+		[_TDa],
+		[() => TableDescription$]
+	];
+	var RestoreTableToPointInTimeInput$ = [
+		3,
+		n0,
+		_RTTPITI,
+		0,
+		[
+			_TTN,
+			_STA,
+			_STN,
+			_ULRT,
+			_RDT,
+			_BMO,
+			_GSIO,
+			_LSIO,
+			_PTO,
+			_ODTO,
+			_SSESO,
+			_VIO
+		],
+		[
+			0,
+			0,
+			0,
+			2,
+			4,
+			0,
+			() => GlobalSecondaryIndexList,
+			() => LocalSecondaryIndexList,
+			() => ProvisionedThroughput$,
+			() => OnDemandThroughput$,
+			() => SSESpecification$,
+			() => VectorIndexList
+		],
+		1
+	];
+	var RestoreTableToPointInTimeOutput$ = [
+		3,
+		n0,
+		_RTTPITO,
+		0,
+		[_TDa],
+		[() => TableDescription$]
+	];
+	var S3BucketSource$ = [
+		3,
+		n0,
+		_SBS,
+		0,
+		[
+			_SB,
+			_SBO,
+			_SKP
+		],
+		[
+			0,
+			0,
+			0
+		],
+		1
+	];
+	var ScanInput$ = [
+		3,
+		n0,
+		_SI,
+		0,
+		[
+			_TN,
+			_IN,
+			_ATG,
+			_L,
+			_Se,
+			_SF,
+			_COo,
+			_ESK,
+			_RCC,
+			_TSo,
+			_Seg,
+			_PE,
+			_FEi,
+			_EAN,
+			_EAV,
+			_CRo
+		],
+		[
+			0,
+			0,
+			64,
+			1,
+			0,
+			() => FilterConditionMap,
+			0,
+			() => Key,
+			0,
+			1,
+			1,
+			0,
+			0,
+			128,
+			() => ExpressionAttributeValueMap,
+			2
+		],
+		1
+	];
+	var ScanOutput$ = [
+		3,
+		n0,
+		_SO,
+		0,
+		[
+			_It,
+			_Cou,
+			_SC,
+			_LEK,
+			_CC
+		],
+		[
+			() => ItemList,
+			1,
+			1,
+			() => Key,
+			() => ConsumedCapacity$
+		]
+	];
+	var SearchResultItem$ = [
+		3,
+		n0,
+		_SRI,
+		0,
+		[_I, _Sc],
+		[() => AttributeMap, 1]
+	];
+	var SearchSchemaElement$ = [
+		3,
+		n0,
+		_SSE,
+		0,
+		[_AN, _SSET],
+		[0, 0],
+		2
+	];
+	var SearchVectorsInput$ = [
+		3,
+		n0,
+		_SVI,
+		0,
+		[
+			_TN,
+			_IN,
+			_SV,
+			_TK,
+			_RCC,
+			_EAN,
+			_EAV,
+			_PE,
+			_SCE
+		],
+		[
+			0,
+			0,
+			() => SearchVectorList,
+			1,
+			0,
+			128,
+			() => ExpressionAttributeValueMap,
+			0,
+			0
+		],
+		4
+	];
+	var SearchVectorsOutput$ = [
+		3,
+		n0,
+		_SVO,
+		0,
+		[_CC, _SR],
+		[() => VectorCapacity$, () => SearchResultList]
+	];
+	var SourceTableDetails$ = [
+		3,
+		n0,
+		_STD,
+		0,
+		[
+			_TN,
+			_TI,
+			_KS,
+			_TCDT,
+			_PTr,
+			_TA,
+			_TSB,
+			_ODT,
+			_IC,
+			_BM
+		],
+		[
+			0,
+			0,
+			() => KeySchema,
+			4,
+			() => ProvisionedThroughput$,
+			0,
+			1,
+			() => OnDemandThroughput$,
+			1,
+			0
+		],
+		5
+	];
+	var SourceTableFeatureDetails$ = [
+		3,
+		n0,
+		_STFD,
+		0,
+		[
+			_LSI,
+			_GSI,
+			_SD,
+			_TTLD,
+			_SSED,
+			_VI
+		],
+		[
+			() => LocalSecondaryIndexes,
+			() => GlobalSecondaryIndexes,
+			() => StreamSpecification$,
+			() => TimeToLiveDescription$,
+			() => SSEDescription$,
+			() => VectorIndexes
+		]
+	];
+	var SSEDescription$ = [
+		3,
+		n0,
+		_SSED,
+		0,
+		[
+			_Sta,
+			_SSETy,
+			_KMSMKA,
+			_IEDT
+		],
+		[
+			0,
+			0,
+			0,
+			4
+		]
+	];
+	var SSESpecification$ = [
+		3,
+		n0,
+		_SSES,
+		0,
+		[
+			_Ena,
+			_SSETy,
+			_KMSMKI
+		],
+		[
+			2,
+			0,
+			0
+		]
+	];
+	var StartBulkPutItemsInput$ = [
+		3,
+		n0,
+		_SBPII,
+		0,
+		[
+			_ISC,
+			_OSC,
+			_TN,
+			_CT,
+			_MWRU,
+			_PT
+		],
+		[
+			() => InputS3Configuration$,
+			() => OutputS3Configuration$,
+			0,
+			[0, 4],
+			1,
+			0
+		],
+		3
+	];
+	var StartBulkPutItemsOutput$ = [
+		3,
+		n0,
+		_SBPIO,
+		0,
+		[_BOD],
+		[() => BulkOperationDescription$],
+		1
+	];
+	var StreamSpecification$ = [
+		3,
+		n0,
+		_SS,
+		0,
+		[_SE, _SVT],
+		[2, 0],
+		1
+	];
+	var TableAutoScalingDescription$ = [
+		3,
+		n0,
+		_TASD,
+		0,
+		[
+			_TN,
+			_TSa,
+			_Rep
+		],
+		[
+			0,
+			0,
+			() => ReplicaAutoScalingDescriptionList
+		]
+	];
+	var TableClassSummary$ = [
+		3,
+		n0,
+		_TCS,
+		0,
+		[_TC, _LUDT],
+		[0, 4]
+	];
+	var TableCreationParameters$ = [
+		3,
+		n0,
+		_TCP,
+		0,
+		[
+			_TN,
+			_ADt,
+			_KS,
+			_BM,
+			_PTr,
+			_ODT,
+			_SSES,
+			_GSI,
+			_VI
+		],
+		[
+			0,
+			() => AttributeDefinitions,
+			() => KeySchema,
+			0,
+			() => ProvisionedThroughput$,
+			() => OnDemandThroughput$,
+			() => SSESpecification$,
+			() => GlobalSecondaryIndexList,
+			() => VectorIndexList
+		],
+		3
+	];
+	var TableDescription$ = [
+		3,
+		n0,
+		_TDa,
+		0,
+		[
+			_ADt,
+			_TN,
+			_KS,
+			_TSa,
+			_CDT,
+			_PTr,
+			_TSB,
+			_IC,
+			_TA,
+			_TI,
+			_BMS,
+			_LSI,
+			_GSI,
+			_SS,
+			_LSL,
+			_LSA,
+			_GTV,
+			_Rep,
+			_GTW,
+			_GTSRM,
+			_RSes,
+			_SSED,
+			_AS,
+			_TCS,
+			_DPE,
+			_DPEi,
+			_ODT,
+			_WT,
+			_MRC,
+			_VI
+		],
+		[
+			() => AttributeDefinitions,
+			0,
+			() => KeySchema,
+			0,
+			4,
+			() => ProvisionedThroughputDescription$,
+			1,
+			1,
+			0,
+			0,
+			() => BillingModeSummary$,
+			() => LocalSecondaryIndexDescriptionList,
+			() => GlobalSecondaryIndexDescriptionList,
+			() => StreamSpecification$,
+			0,
+			0,
+			0,
+			() => ReplicaDescriptionList,
+			() => GlobalTableWitnessDescriptionList,
+			0,
+			() => RestoreSummary$,
+			() => SSEDescription$,
+			() => ArchivalSummary$,
+			() => TableClassSummary$,
+			2,
+			2,
+			() => OnDemandThroughput$,
+			() => TableWarmThroughputDescription$,
+			0,
+			() => VectorIndexDescriptionList
+		]
+	];
+	var TableWarmThroughputDescription$ = [
+		3,
+		n0,
+		_TWTD,
+		0,
+		[
+			_RUPS,
+			_WUPS,
+			_Sta
+		],
+		[
+			1,
+			1,
+			0
+		]
+	];
+	var Tag$ = [
+		3,
+		n0,
+		_Tag,
+		0,
+		[_K, _V],
+		[0, 0],
+		2
+	];
+	var TagResourceInput$ = [
+		3,
+		n0,
+		_TRI,
+		0,
+		[_RA, _Ta],
+		[0, () => TagList],
+		2
+	];
+	var ThrottlingReason$ = [
+		3,
+		n0,
+		_TRh,
+		0,
+		[_r, _re],
+		[0, 0]
+	];
+	var TimeToLiveDescription$ = [
+		3,
+		n0,
+		_TTLD,
+		0,
+		[_TTLS, _AN],
+		[0, 0]
+	];
+	var TimeToLiveSpecification$ = [
+		3,
+		n0,
+		_TTLSi,
+		0,
+		[_Ena, _AN],
+		[2, 0],
+		2
+	];
+	var TransactGetItem$ = [
+		3,
+		n0,
+		_TGI,
+		0,
+		[_G],
+		[() => Get$],
+		1
+	];
+	var TransactGetItemsInput$ = [
+		3,
+		n0,
+		_TGII,
+		0,
+		[_TIr, _RCC],
+		[() => TransactGetItemList, 0],
+		1
+	];
+	var TransactGetItemsOutput$ = [
+		3,
+		n0,
+		_TGIO,
+		0,
+		[_CC, _R],
+		[() => ConsumedCapacityMultiple, () => ItemResponseList]
+	];
+	var TransactWriteItem$ = [
+		3,
+		n0,
+		_TWI,
+		0,
+		[
+			_CCo,
+			_Pu,
+			_Del,
+			_U
+		],
+		[
+			() => ConditionCheck$,
+			() => Put$,
+			() => Delete$,
+			() => Update$
+		]
+	];
+	var TransactWriteItemsInput$ = [
+		3,
+		n0,
+		_TWII,
+		0,
+		[
+			_TIr,
+			_RCC,
+			_RICM,
+			_CRT
+		],
+		[
+			() => TransactWriteItemList,
+			0,
+			0,
+			[0, 4]
+		],
+		1
+	];
+	var TransactWriteItemsOutput$ = [
+		3,
+		n0,
+		_TWIO,
+		0,
+		[_CC, _ICM],
+		[() => ConsumedCapacityMultiple, () => ItemCollectionMetricsPerTable]
+	];
+	var UntagResourceInput$ = [
+		3,
+		n0,
+		_URI,
+		0,
+		[_RA, _TKa],
+		[0, 64],
+		2
+	];
+	var Update$ = [
+		3,
+		n0,
+		_U,
+		0,
+		[
+			_K,
+			_UE,
+			_TN,
+			_CE,
+			_EAN,
+			_EAV,
+			_RVOCCF
+		],
+		[
+			() => Key,
+			0,
+			0,
+			0,
+			128,
+			() => ExpressionAttributeValueMap,
+			0
+		],
+		3
+	];
+	var UpdateContinuousBackupsInput$ = [
+		3,
+		n0,
+		_UCBI,
+		0,
+		[_TN, _PITRSo],
+		[0, () => PointInTimeRecoverySpecification$],
+		2
+	];
+	var UpdateContinuousBackupsOutput$ = [
+		3,
+		n0,
+		_UCBO,
+		0,
+		[_CBD],
+		[() => ContinuousBackupsDescription$]
+	];
+	var UpdateContributorInsightsInput$ = [
+		3,
+		n0,
+		_UCII,
+		0,
+		[
+			_TN,
+			_CIA,
+			_IN,
+			_CIM
+		],
+		[
+			0,
+			0,
+			0,
+			0
+		],
+		2
+	];
+	var UpdateContributorInsightsOutput$ = [
+		3,
+		n0,
+		_UCIO,
+		0,
+		[
+			_TN,
+			_IN,
+			_CISo,
+			_CIM
+		],
+		[
+			0,
+			0,
+			0,
+			0
+		]
+	];
+	var UpdateGlobalSecondaryIndexAction$ = [
+		3,
+		n0,
+		_UGSIA,
+		0,
+		[
+			_IN,
+			_PTr,
+			_ODT,
+			_WT
+		],
+		[
+			0,
+			() => ProvisionedThroughput$,
+			() => OnDemandThroughput$,
+			() => WarmThroughput$
+		],
+		1
+	];
+	var UpdateGlobalTableInput$ = [
+		3,
+		n0,
+		_UGTI,
+		0,
+		[_GTN, _RUe],
+		[0, () => ReplicaUpdateList],
+		2
+	];
+	var UpdateGlobalTableOutput$ = [
+		3,
+		n0,
+		_UGTO,
+		0,
+		[_GTD],
+		[() => GlobalTableDescription$]
+	];
+	var UpdateGlobalTableSettingsInput$ = [
+		3,
+		n0,
+		_UGTSI,
+		0,
+		[
+			_GTN,
+			_GTBM,
+			_GTPWCU,
+			_GTPWCASSU,
+			_GTGSISU,
+			_RSU
+		],
+		[
+			0,
+			0,
+			1,
+			() => AutoScalingSettingsUpdate$,
+			() => GlobalTableGlobalSecondaryIndexSettingsUpdateList,
+			() => ReplicaSettingsUpdateList
+		],
+		1
+	];
+	var UpdateGlobalTableSettingsOutput$ = [
+		3,
+		n0,
+		_UGTSO,
+		0,
+		[_GTN, _RS],
+		[0, () => ReplicaSettingsDescriptionList]
+	];
+	var UpdateItemInput$ = [
+		3,
+		n0,
+		_UII,
+		0,
+		[
+			_TN,
+			_K,
+			_AU,
+			_Ex,
+			_COo,
+			_RV,
+			_RCC,
+			_RICM,
+			_UE,
+			_CE,
+			_EAN,
+			_EAV,
+			_RVOCCF
+		],
+		[
+			0,
+			() => Key,
+			() => AttributeUpdates,
+			() => ExpectedAttributeMap,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			128,
+			() => ExpressionAttributeValueMap,
+			0
+		],
+		2
+	];
+	var UpdateItemOutput$ = [
+		3,
+		n0,
+		_UIO,
+		0,
+		[
+			_At,
+			_CC,
+			_ICM
+		],
+		[
+			() => AttributeMap,
+			() => ConsumedCapacity$,
+			() => ItemCollectionMetrics$
+		]
+	];
+	var UpdateKinesisStreamingConfiguration$ = [
+		3,
+		n0,
+		_UKSC,
+		0,
+		[_ACDTP],
+		[0]
+	];
+	var UpdateKinesisStreamingDestinationInput$ = [
+		3,
+		n0,
+		_UKSDI,
+		0,
+		[
+			_TN,
+			_SA,
+			_UKSC
+		],
+		[
+			0,
+			0,
+			() => UpdateKinesisStreamingConfiguration$
+		],
+		2
+	];
+	var UpdateKinesisStreamingDestinationOutput$ = [
+		3,
+		n0,
+		_UKSDO,
+		0,
+		[
+			_TN,
+			_SA,
+			_DS,
+			_UKSC
+		],
+		[
+			0,
+			0,
+			0,
+			() => UpdateKinesisStreamingConfiguration$
+		]
+	];
+	var UpdateReplicationGroupMemberAction$ = [
+		3,
+		n0,
+		_URGMA,
+		0,
+		[
+			_RN,
+			_KMSMKI,
+			_PTO,
+			_ODTO,
+			_GSI,
+			_TCO
+		],
+		[
+			0,
+			0,
+			() => ProvisionedThroughputOverride$,
+			() => OnDemandThroughputOverride$,
+			() => ReplicaGlobalSecondaryIndexList,
+			0
+		],
+		1
+	];
+	var UpdateTableInput$ = [
+		3,
+		n0,
+		_UTI,
+		0,
+		[
+			_TN,
+			_ADt,
+			_BM,
+			_PTr,
+			_GSIUl,
+			_SS,
+			_SSES,
+			_RUe,
+			_TC,
+			_DPE,
+			_MRC,
+			_GTWU,
+			_ODT,
+			_WT,
+			_GTSRM,
+			_DPEi,
+			_VIU
+		],
+		[
+			0,
+			() => AttributeDefinitions,
+			0,
+			() => ProvisionedThroughput$,
+			() => GlobalSecondaryIndexUpdateList,
+			() => StreamSpecification$,
+			() => SSESpecification$,
+			() => ReplicationGroupUpdateList,
+			0,
+			2,
+			0,
+			() => GlobalTableWitnessGroupUpdateList,
+			() => OnDemandThroughput$,
+			() => WarmThroughput$,
+			0,
+			2,
+			() => VectorIndexUpdateList
+		],
+		1
+	];
+	var UpdateTableOutput$ = [
+		3,
+		n0,
+		_UTO,
+		0,
+		[_TDa],
+		[() => TableDescription$]
+	];
+	var UpdateTableReplicaAutoScalingInput$ = [
+		3,
+		n0,
+		_UTRASI,
+		0,
+		[
+			_TN,
+			_GSIUl,
+			_PWCASU,
+			_RUe
+		],
+		[
+			0,
+			() => GlobalSecondaryIndexAutoScalingUpdateList,
+			() => AutoScalingSettingsUpdate$,
+			() => ReplicaAutoScalingUpdateList
+		],
+		1
+	];
+	var UpdateTableReplicaAutoScalingOutput$ = [
+		3,
+		n0,
+		_UTRASO,
+		0,
+		[_TASD],
+		[() => TableAutoScalingDescription$]
+	];
+	var UpdateTimeToLiveInput$ = [
+		3,
+		n0,
+		_UTTLI,
+		0,
+		[_TN, _TTLSi],
+		[0, () => TimeToLiveSpecification$],
+		2
+	];
+	var UpdateTimeToLiveOutput$ = [
+		3,
+		n0,
+		_UTTLO,
+		0,
+		[_TTLSi],
+		[() => TimeToLiveSpecification$]
+	];
+	var VectorAttributeDefinition$ = [
+		3,
+		n0,
+		_VAD,
+		0,
+		[_AN],
+		[0],
+		1
+	];
+	var VectorCapacity$ = [
+		3,
+		n0,
+		_VC,
+		0,
+		[_VSRB, _VWRB],
+		[1, 1]
+	];
+	var VectorIndex$ = [
+		3,
+		n0,
+		_VIe,
+		0,
+		[
+			_IN,
+			_VA,
+			_Pr,
+			_D,
+			_DF,
+			_SSe
+		],
+		[
+			0,
+			() => VectorAttributeDefinition$,
+			() => Projection$,
+			1,
+			0,
+			() => SearchSchema
+		],
+		5
+	];
+	var VectorIndexDescription$ = [
+		3,
+		n0,
+		_VID,
+		0,
+		[
+			_IN,
+			_SSe,
+			_Pr,
+			_VA,
+			_D,
+			_DF,
+			_IS,
+			_B,
+			_ISB,
+			_IC,
+			_IAn
+		],
+		[
+			0,
+			() => SearchSchema,
+			() => Projection$,
+			() => VectorAttributeDefinition$,
+			1,
+			0,
+			0,
+			2,
+			1,
+			1,
+			0
+		]
+	];
+	var VectorIndexInfo$ = [
+		3,
+		n0,
+		_VII,
+		0,
+		[
+			_IN,
+			_VA,
+			_SSe,
+			_Pr,
+			_D,
+			_DF
+		],
+		[
+			0,
+			() => VectorAttributeDefinition$,
+			() => SearchSchema,
+			() => Projection$,
+			1,
+			0
+		]
+	];
+	var VectorIndexUpdate$ = [
+		3,
+		n0,
+		_VIUe,
+		0,
+		[_Cr, _Del],
+		[() => CreateVectorIndexAction$, () => DeleteVectorIndexAction$]
+	];
+	var WarmThroughput$ = [
+		3,
+		n0,
+		_WT,
+		0,
+		[_RUPS, _WUPS],
+		[1, 1]
+	];
+	var WriteRequest$ = [
+		3,
+		n0,
+		_WR,
+		0,
+		[_PR, _DR],
+		[() => PutRequest$, () => DeleteRequest$]
+	];
+	var __Unit = "unit";
+	var AttributeDefinitions = [
+		1,
+		n0,
+		_ADt,
+		0,
+		() => AttributeDefinition$
+	];
+	var AttributeValueList = [
+		1,
+		n0,
+		_AVL,
+		0,
+		() => AttributeValue$
+	];
+	var AutoScalingPolicyDescriptionList = [
+		1,
+		n0,
+		_ASPDL,
+		0,
+		() => AutoScalingPolicyDescription$
+	];
+	var BackupSummaries = [
+		1,
+		n0,
+		_BSac,
+		0,
+		() => BackupSummary$
+	];
+	var BulkOperationsSummaryList = [
+		1,
+		n0,
+		_BOSL,
+		0,
+		() => BulkOperationSummary$
+	];
+	var BulkOperationTableDetails = [
+		1,
+		n0,
+		_BOTDu,
+		0,
+		() => BulkOperationTableDetail$
+	];
+	var BulkOperationUsageMultiple = [
+		1,
+		n0,
+		_BOUM,
+		0,
+		() => BulkOperationUsage$
+	];
+	var CancellationReasonList = [
+		1,
+		n0,
+		_CRL,
+		0,
+		() => CancellationReason$
+	];
+	var ConsumedCapacityMultiple = [
+		1,
+		n0,
+		_CCM,
+		0,
+		() => ConsumedCapacity$
+	];
+	var ContributorInsightsSummaries = [
+		1,
+		n0,
+		_CISon,
+		0,
+		() => ContributorInsightsSummary$
+	];
+	var Endpoints = [
+		1,
+		n0,
+		_En,
+		0,
+		() => Endpoint$
+	];
+	var ExportSummaries = [
+		1,
+		n0,
+		_ESxp,
+		0,
+		() => ExportSummary$
+	];
+	var GlobalSecondaryIndexAutoScalingUpdateList = [
+		1,
+		n0,
+		_GSIASUL,
+		0,
+		() => GlobalSecondaryIndexAutoScalingUpdate$
+	];
+	var GlobalSecondaryIndexDescriptionList = [
+		1,
+		n0,
+		_GSIDL,
+		0,
+		() => GlobalSecondaryIndexDescription$
+	];
+	var GlobalSecondaryIndexes = [
+		1,
+		n0,
+		_GSI,
+		0,
+		() => GlobalSecondaryIndexInfo$
+	];
+	var GlobalSecondaryIndexList = [
+		1,
+		n0,
+		_GSIL,
+		0,
+		() => GlobalSecondaryIndex$
+	];
+	var GlobalSecondaryIndexUpdateList = [
+		1,
+		n0,
+		_GSIUL,
+		0,
+		() => GlobalSecondaryIndexUpdate$
+	];
+	var GlobalTableGlobalSecondaryIndexSettingsUpdateList = [
+		1,
+		n0,
+		_GTGSISUL,
+		0,
+		() => GlobalTableGlobalSecondaryIndexSettingsUpdate$
+	];
+	var GlobalTableList = [
+		1,
+		n0,
+		_GTL,
+		0,
+		() => GlobalTable$
+	];
+	var GlobalTableWitnessDescriptionList = [
+		1,
+		n0,
+		_GTWDL,
+		0,
+		() => GlobalTableWitnessDescription$
+	];
+	var GlobalTableWitnessGroupUpdateList = [
+		1,
+		n0,
+		_GTWGUL,
+		0,
+		() => GlobalTableWitnessGroupUpdate$
+	];
+	var ImportSummaryList = [
+		1,
+		n0,
+		_ISL,
+		0,
+		() => ImportSummary$
+	];
+	var ItemCollectionMetricsMultiple = [
+		1,
+		n0,
+		_ICMM,
+		0,
+		() => ItemCollectionMetrics$
+	];
+	var ItemList = [
+		1,
+		n0,
+		_IL,
+		0,
+		() => AttributeMap
+	];
+	var ItemResponseList = [
+		1,
+		n0,
+		_IRL,
+		0,
+		() => ItemResponse$
+	];
+	var KeyList = [
+		1,
+		n0,
+		_KL,
+		0,
+		() => Key
+	];
+	var KeySchema = [
+		1,
+		n0,
+		_KS,
+		0,
+		() => KeySchemaElement$
+	];
+	var KinesisDataStreamDestinations = [
+		1,
+		n0,
+		_KDSD,
+		0,
+		() => KinesisDataStreamDestination$
+	];
+	var ListAttributeValue = [
+		1,
+		n0,
+		_LAV,
+		0,
+		() => AttributeValue$
+	];
+	var LocalSecondaryIndexDescriptionList = [
+		1,
+		n0,
+		_LSIDL,
+		0,
+		() => LocalSecondaryIndexDescription$
+	];
+	var LocalSecondaryIndexes = [
+		1,
+		n0,
+		_LSI,
+		0,
+		() => LocalSecondaryIndexInfo$
+	];
+	var LocalSecondaryIndexList = [
+		1,
+		n0,
+		_LSIL,
+		0,
+		() => LocalSecondaryIndex$
+	];
+	var ParameterizedStatements = [
+		1,
+		n0,
+		_PSar,
+		0,
+		() => ParameterizedStatement$
+	];
+	var PartiQLBatchRequest = [
+		1,
+		n0,
+		_PQLBR,
+		0,
+		() => BatchStatementRequest$
+	];
+	var PartiQLBatchResponse = [
+		1,
+		n0,
+		_PQLBRa,
+		0,
+		() => BatchStatementResponse$
+	];
+	var PreparedStatementParameters = [
+		1,
+		n0,
+		_PSP,
+		0,
+		() => AttributeValue$
+	];
+	var ReplicaAutoScalingDescriptionList = [
+		1,
+		n0,
+		_RASDL,
+		0,
+		() => ReplicaAutoScalingDescription$
+	];
+	var ReplicaAutoScalingUpdateList = [
+		1,
+		n0,
+		_RASUL,
+		0,
+		() => ReplicaAutoScalingUpdate$
+	];
+	var ReplicaDescriptionList = [
+		1,
+		n0,
+		_RDL,
+		0,
+		() => ReplicaDescription$
+	];
+	var ReplicaGlobalSecondaryIndexAutoScalingDescriptionList = [
+		1,
+		n0,
+		_RGSIASDL,
+		0,
+		() => ReplicaGlobalSecondaryIndexAutoScalingDescription$
+	];
+	var ReplicaGlobalSecondaryIndexAutoScalingUpdateList = [
+		1,
+		n0,
+		_RGSIASUL,
+		0,
+		() => ReplicaGlobalSecondaryIndexAutoScalingUpdate$
+	];
+	var ReplicaGlobalSecondaryIndexDescriptionList = [
+		1,
+		n0,
+		_RGSIDL,
+		0,
+		() => ReplicaGlobalSecondaryIndexDescription$
+	];
+	var ReplicaGlobalSecondaryIndexList = [
+		1,
+		n0,
+		_RGSIL,
+		0,
+		() => ReplicaGlobalSecondaryIndex$
+	];
+	var ReplicaGlobalSecondaryIndexSettingsDescriptionList = [
+		1,
+		n0,
+		_RGSISDL,
+		0,
+		() => ReplicaGlobalSecondaryIndexSettingsDescription$
+	];
+	var ReplicaGlobalSecondaryIndexSettingsUpdateList = [
+		1,
+		n0,
+		_RGSISUL,
+		0,
+		() => ReplicaGlobalSecondaryIndexSettingsUpdate$
+	];
+	var ReplicaList = [
+		1,
+		n0,
+		_RL,
+		0,
+		() => Replica$
+	];
+	var ReplicaSettingsDescriptionList = [
+		1,
+		n0,
+		_RSDL,
+		0,
+		() => ReplicaSettingsDescription$
+	];
+	var ReplicaSettingsUpdateList = [
+		1,
+		n0,
+		_RSUL,
+		0,
+		() => ReplicaSettingsUpdate$
+	];
+	var ReplicationGroupUpdateList = [
+		1,
+		n0,
+		_RGUL,
+		0,
+		() => ReplicationGroupUpdate$
+	];
+	var ReplicaUpdateList = [
+		1,
+		n0,
+		_RUL,
+		0,
+		() => ReplicaUpdate$
+	];
+	var SearchResultList = [
+		1,
+		n0,
+		_SRL,
+		0,
+		() => SearchResultItem$
+	];
+	var SearchSchema = [
+		1,
+		n0,
+		_SSe,
+		0,
+		() => SearchSchemaElement$
+	];
+	var SearchVectorList = [
+		1,
+		n0,
+		_SVL,
+		0,
+		() => AttributeValue$
+	];
+	var TagList = [
+		1,
+		n0,
+		_TL,
+		0,
+		() => Tag$
+	];
+	var ThrottlingReasonList = [
+		1,
+		n0,
+		_TRL,
+		0,
+		() => ThrottlingReason$
+	];
+	var TransactGetItemList = [
+		1,
+		n0,
+		_TGIL,
+		0,
+		() => TransactGetItem$
+	];
+	var TransactWriteItemList = [
+		1,
+		n0,
+		_TWIL,
+		0,
+		() => TransactWriteItem$
+	];
+	var VectorIndexDescriptionList = [
+		1,
+		n0,
+		_VIDL,
+		0,
+		() => VectorIndexDescription$
+	];
+	var VectorIndexes = [
+		1,
+		n0,
+		_VI,
+		0,
+		() => VectorIndexInfo$
+	];
+	var VectorIndexList = [
+		1,
+		n0,
+		_VIL,
+		0,
+		() => VectorIndex$
+	];
+	var VectorIndexUpdateList = [
+		1,
+		n0,
+		_VIUL,
+		0,
+		() => VectorIndexUpdate$
+	];
+	var WriteRequests = [
+		1,
+		n0,
+		_WRr,
+		0,
+		() => WriteRequest$
+	];
+	var AttributeMap = [
+		2,
+		n0,
+		_AM,
+		0,
+		0,
+		() => AttributeValue$
+	];
+	var AttributeUpdates = [
+		2,
+		n0,
+		_AU,
+		0,
+		0,
+		() => AttributeValueUpdate$
+	];
+	var BatchGetRequestMap = [
+		2,
+		n0,
+		_BGRMa,
+		0,
+		0,
+		() => KeysAndAttributes$
+	];
+	var BatchGetResponseMap = [
+		2,
+		n0,
+		_BGRM,
+		0,
+		0,
+		() => ItemList
+	];
+	var BatchWriteItemRequestMap = [
+		2,
+		n0,
+		_BWIRM,
+		0,
+		0,
+		() => WriteRequests
+	];
+	var ExpectedAttributeMap = [
+		2,
+		n0,
+		_EAM,
+		0,
+		0,
+		() => ExpectedAttributeValue$
+	];
+	var ExpressionAttributeValueMap = [
+		2,
+		n0,
+		_EAVM,
+		0,
+		0,
+		() => AttributeValue$
+	];
+	var FilterConditionMap = [
+		2,
+		n0,
+		_FCM,
+		0,
+		0,
+		() => Condition$
+	];
+	var ItemCollectionKeyAttributeMap = [
+		2,
+		n0,
+		_ICKAM,
+		0,
+		0,
+		() => AttributeValue$
+	];
+	var ItemCollectionMetricsPerTable = [
+		2,
+		n0,
+		_ICMPT,
+		0,
+		0,
+		() => ItemCollectionMetricsMultiple
+	];
+	var Key = [
+		2,
+		n0,
+		_K,
+		0,
+		0,
+		() => AttributeValue$
+	];
+	var KeyConditions = [
+		2,
+		n0,
+		_KC,
+		0,
+		0,
+		() => Condition$
+	];
+	var MapAttributeValue = [
+		2,
+		n0,
+		_MAV,
+		0,
+		0,
+		() => AttributeValue$
+	];
+	var PutItemInputAttributeMap = [
+		2,
+		n0,
+		_PIIAM,
+		0,
+		0,
+		() => AttributeValue$
+	];
+	var SecondaryIndexesBulkBytesMap = [
+		2,
+		n0,
+		_SIBBM,
+		0,
+		0,
+		() => BulkOperationBytes$
+	];
+	var SecondaryIndexesCapacityMap = [
+		2,
+		n0,
+		_SICM,
+		0,
+		0,
+		() => Capacity$
+	];
+	var VectorIndexesBulkVectorBytesMap = [
+		2,
+		n0,
+		_VIBVBM,
+		0,
+		0,
+		() => BulkOperationVectorBytes$
+	];
+	var VectorIndexesCapacityMap = [
+		2,
+		n0,
+		_VICM,
+		0,
+		0,
+		() => VectorCapacity$
+	];
+	var AttributeValue$ = [
+		4,
+		n0,
+		_AV,
+		0,
+		[
+			_S_,
+			_N,
+			_B_,
+			_SS_,
+			_NS,
+			_BS_,
+			_M_,
+			_L_,
+			_NULL,
+			_BOOL
+		],
+		[
+			0,
+			0,
+			21,
+			64,
+			64,
+			85,
+			() => MapAttributeValue,
+			() => ListAttributeValue,
+			2,
+			2
+		]
+	];
+	var BatchExecuteStatement$ = [
+		9,
+		n0,
+		_BES,
+		0,
+		() => BatchExecuteStatementInput$,
+		() => BatchExecuteStatementOutput$
+	];
+	var BatchGetItem$ = [
+		9,
+		n0,
+		_BGI,
+		0,
+		() => BatchGetItemInput$,
+		() => BatchGetItemOutput$
+	];
+	var BatchWriteItem$ = [
+		9,
+		n0,
+		_BWI,
+		0,
+		() => BatchWriteItemInput$,
+		() => BatchWriteItemOutput$
+	];
+	var CancelBulkOperation$ = [
+		9,
+		n0,
+		_CBOa,
+		0,
+		() => CancelBulkOperationInput$,
+		() => CancelBulkOperationOutput$
+	];
+	var CreateBackup$ = [
+		9,
+		n0,
+		_CB,
+		0,
+		() => CreateBackupInput$,
+		() => CreateBackupOutput$
+	];
+	var CreateGlobalTable$ = [
+		9,
+		n0,
+		_CGT,
+		0,
+		() => CreateGlobalTableInput$,
+		() => CreateGlobalTableOutput$
+	];
+	var CreateTable$ = [
+		9,
+		n0,
+		_CTr,
+		0,
+		() => CreateTableInput$,
+		() => CreateTableOutput$
+	];
+	var DeleteBackup$ = [
+		9,
+		n0,
+		_DB,
+		0,
+		() => DeleteBackupInput$,
+		() => DeleteBackupOutput$
+	];
+	var DeleteItem$ = [
+		9,
+		n0,
+		_DI,
+		0,
+		() => DeleteItemInput$,
+		() => DeleteItemOutput$
+	];
+	var DeleteResourcePolicy$ = [
+		9,
+		n0,
+		_DRP,
+		0,
+		() => DeleteResourcePolicyInput$,
+		() => DeleteResourcePolicyOutput$
+	];
+	var DeleteTable$ = [
+		9,
+		n0,
+		_DT,
+		0,
+		() => DeleteTableInput$,
+		() => DeleteTableOutput$
+	];
+	var DescribeBackup$ = [
+		9,
+		n0,
+		_DBe,
+		0,
+		() => DescribeBackupInput$,
+		() => DescribeBackupOutput$
+	];
+	var DescribeBulkOperation$ = [
+		9,
+		n0,
+		_DBOes,
+		0,
+		() => DescribeBulkOperationInput$,
+		() => DescribeBulkOperationOutput$
+	];
+	var DescribeContinuousBackups$ = [
+		9,
+		n0,
+		_DCB,
+		0,
+		() => DescribeContinuousBackupsInput$,
+		() => DescribeContinuousBackupsOutput$
+	];
+	var DescribeContributorInsights$ = [
+		9,
+		n0,
+		_DCI,
+		0,
+		() => DescribeContributorInsightsInput$,
+		() => DescribeContributorInsightsOutput$
+	];
+	var DescribeEndpoints$ = [
+		9,
+		n0,
+		_DE,
+		0,
+		() => DescribeEndpointsRequest$,
+		() => DescribeEndpointsResponse$
+	];
+	var DescribeExport$ = [
+		9,
+		n0,
+		_DEe,
+		0,
+		() => DescribeExportInput$,
+		() => DescribeExportOutput$
+	];
+	var DescribeGlobalTable$ = [
+		9,
+		n0,
+		_DGT,
+		0,
+		() => DescribeGlobalTableInput$,
+		() => DescribeGlobalTableOutput$
+	];
+	var DescribeGlobalTableSettings$ = [
+		9,
+		n0,
+		_DGTS,
+		0,
+		() => DescribeGlobalTableSettingsInput$,
+		() => DescribeGlobalTableSettingsOutput$
+	];
+	var DescribeImport$ = [
+		9,
+		n0,
+		_DIe,
+		0,
+		() => DescribeImportInput$,
+		() => DescribeImportOutput$
+	];
+	var DescribeKinesisStreamingDestination$ = [
+		9,
+		n0,
+		_DKSD,
+		0,
+		() => DescribeKinesisStreamingDestinationInput$,
+		() => DescribeKinesisStreamingDestinationOutput$
+	];
+	var DescribeLimits$ = [
+		9,
+		n0,
+		_DL,
+		0,
+		() => DescribeLimitsInput$,
+		() => DescribeLimitsOutput$
+	];
+	var DescribeTable$ = [
+		9,
+		n0,
+		_DTe,
+		0,
+		() => DescribeTableInput$,
+		() => DescribeTableOutput$
+	];
+	var DescribeTableReplicaAutoScaling$ = [
+		9,
+		n0,
+		_DTRAS,
+		0,
+		() => DescribeTableReplicaAutoScalingInput$,
+		() => DescribeTableReplicaAutoScalingOutput$
+	];
+	var DescribeTimeToLive$ = [
+		9,
+		n0,
+		_DTTL,
+		0,
+		() => DescribeTimeToLiveInput$,
+		() => DescribeTimeToLiveOutput$
+	];
+	var DisableKinesisStreamingDestination$ = [
+		9,
+		n0,
+		_DKSDi,
+		0,
+		() => KinesisStreamingDestinationInput$,
+		() => KinesisStreamingDestinationOutput$
+	];
+	var EnableKinesisStreamingDestination$ = [
+		9,
+		n0,
+		_EKSD,
+		0,
+		() => KinesisStreamingDestinationInput$,
+		() => KinesisStreamingDestinationOutput$
+	];
+	var ExecuteStatement$ = [
+		9,
+		n0,
+		_ESxe,
+		0,
+		() => ExecuteStatementInput$,
+		() => ExecuteStatementOutput$
+	];
+	var ExecuteTransaction$ = [
+		9,
+		n0,
+		_ETxe,
+		0,
+		() => ExecuteTransactionInput$,
+		() => ExecuteTransactionOutput$
+	];
+	var ExportTableToPointInTime$ = [
+		9,
+		n0,
+		_ETTPIT,
+		0,
+		() => ExportTableToPointInTimeInput$,
+		() => ExportTableToPointInTimeOutput$
+	];
+	var GetItem$ = [
+		9,
+		n0,
+		_GI,
+		0,
+		() => GetItemInput$,
+		() => GetItemOutput$
+	];
+	var GetResourcePolicy$ = [
+		9,
+		n0,
+		_GRP,
+		0,
+		() => GetResourcePolicyInput$,
+		() => GetResourcePolicyOutput$
+	];
+	var ImportTable$ = [
+		9,
+		n0,
+		_IT,
+		0,
+		() => ImportTableInput$,
+		() => ImportTableOutput$
+	];
+	var ListBackups$ = [
+		9,
+		n0,
+		_LB,
+		0,
+		() => ListBackupsInput$,
+		() => ListBackupsOutput$
+	];
+	var ListBulkOperations$ = [
+		9,
+		n0,
+		_LBOi,
+		0,
+		() => ListBulkOperationsInput$,
+		() => ListBulkOperationsOutput$
+	];
+	var ListContributorInsights$ = [
+		9,
+		n0,
+		_LCI,
+		0,
+		() => ListContributorInsightsInput$,
+		() => ListContributorInsightsOutput$
+	];
+	var ListExports$ = [
+		9,
+		n0,
+		_LE,
+		0,
+		() => ListExportsInput$,
+		() => ListExportsOutput$
+	];
+	var ListGlobalTables$ = [
+		9,
+		n0,
+		_LGT,
+		0,
+		() => ListGlobalTablesInput$,
+		() => ListGlobalTablesOutput$
+	];
+	var ListImports$ = [
+		9,
+		n0,
+		_LI,
+		0,
+		() => ListImportsInput$,
+		() => ListImportsOutput$
+	];
+	var ListTables$ = [
+		9,
+		n0,
+		_LT,
+		0,
+		() => ListTablesInput$,
+		() => ListTablesOutput$
+	];
+	var ListTagsOfResource$ = [
+		9,
+		n0,
+		_LTOR,
+		0,
+		() => ListTagsOfResourceInput$,
+		() => ListTagsOfResourceOutput$
+	];
+	var PutItem$ = [
+		9,
+		n0,
+		_PI,
+		0,
+		() => PutItemInput$,
+		() => PutItemOutput$
+	];
+	var PutResourcePolicy$ = [
+		9,
+		n0,
+		_PRP,
+		0,
+		() => PutResourcePolicyInput$,
+		() => PutResourcePolicyOutput$
+	];
+	var Query$ = [
+		9,
+		n0,
+		_Q,
+		0,
+		() => QueryInput$,
+		() => QueryOutput$
+	];
+	var RestoreTableFromBackup$ = [
+		9,
+		n0,
+		_RTFB,
+		0,
+		() => RestoreTableFromBackupInput$,
+		() => RestoreTableFromBackupOutput$
+	];
+	var RestoreTableToPointInTime$ = [
+		9,
+		n0,
+		_RTTPIT,
+		0,
+		() => RestoreTableToPointInTimeInput$,
+		() => RestoreTableToPointInTimeOutput$
+	];
+	var Scan$ = [
+		9,
+		n0,
+		_Sca,
+		0,
+		() => ScanInput$,
+		() => ScanOutput$
+	];
+	var SearchVectors$ = [
+		9,
+		n0,
+		_SVe,
+		0,
+		() => SearchVectorsInput$,
+		() => SearchVectorsOutput$
+	];
+	var StartBulkPutItems$ = [
+		9,
+		n0,
+		_SBPI,
+		0,
+		() => StartBulkPutItemsInput$,
+		() => StartBulkPutItemsOutput$
+	];
+	var TagResource$ = [
+		9,
+		n0,
+		_TRa,
+		0,
+		() => TagResourceInput$,
+		() => __Unit
+	];
+	var TransactGetItems$ = [
+		9,
+		n0,
+		_TGIr,
+		0,
+		() => TransactGetItemsInput$,
+		() => TransactGetItemsOutput$
+	];
+	var TransactWriteItems$ = [
+		9,
+		n0,
+		_TWIr,
+		0,
+		() => TransactWriteItemsInput$,
+		() => TransactWriteItemsOutput$
+	];
+	var UntagResource$ = [
+		9,
+		n0,
+		_UR,
+		0,
+		() => UntagResourceInput$,
+		() => __Unit
+	];
+	var UpdateContinuousBackups$ = [
+		9,
+		n0,
+		_UCB,
+		0,
+		() => UpdateContinuousBackupsInput$,
+		() => UpdateContinuousBackupsOutput$
+	];
+	var UpdateContributorInsights$ = [
+		9,
+		n0,
+		_UCI,
+		0,
+		() => UpdateContributorInsightsInput$,
+		() => UpdateContributorInsightsOutput$
+	];
+	var UpdateGlobalTable$ = [
+		9,
+		n0,
+		_UGT,
+		0,
+		() => UpdateGlobalTableInput$,
+		() => UpdateGlobalTableOutput$
+	];
+	var UpdateGlobalTableSettings$ = [
+		9,
+		n0,
+		_UGTS,
+		0,
+		() => UpdateGlobalTableSettingsInput$,
+		() => UpdateGlobalTableSettingsOutput$
+	];
+	var UpdateItem$ = [
+		9,
+		n0,
+		_UIp,
+		0,
+		() => UpdateItemInput$,
+		() => UpdateItemOutput$
+	];
+	var UpdateKinesisStreamingDestination$ = [
+		9,
+		n0,
+		_UKSD,
+		0,
+		() => UpdateKinesisStreamingDestinationInput$,
+		() => UpdateKinesisStreamingDestinationOutput$
+	];
+	var UpdateTable$ = [
+		9,
+		n0,
+		_UT,
+		0,
+		() => UpdateTableInput$,
+		() => UpdateTableOutput$
+	];
+	var UpdateTableReplicaAutoScaling$ = [
+		9,
+		n0,
+		_UTRAS,
+		0,
+		() => UpdateTableReplicaAutoScalingInput$,
+		() => UpdateTableReplicaAutoScalingOutput$
+	];
+	var UpdateTimeToLive$ = [
+		9,
+		n0,
+		_UTTL,
+		0,
+		() => UpdateTimeToLiveInput$,
+		() => UpdateTimeToLiveOutput$
+	];
+	var DescribeEndpointsCommand = class extends command(_ep0, _mw0, "DescribeEndpoints", DescribeEndpoints$) {};
+	var packageInfo = { version: "3.1183.0" };
+	const L = "ref";
+	const M = "argv";
+	const a = -1;
+	const b = true;
+	const c = false;
+	const d = "isSet";
+	const e = "booleanEquals";
+	const f = "PartitionResult";
+	const g = "stringEquals";
+	const h = "getAttr";
+	const i = "parsedEndpoint";
+	const j = "aws.parseArn";
+	const k = (n) => "ParsedArn_ssa_" + n;
+	const l = "service";
+	const m = "dynamodb";
+	const n = "isValidHostLabel";
+	const o = "accountId";
+	const p = "FirstArn";
+	const q = (n) => "https://{ParsedArn_ssa_" + n + "#accountId}.search-ddb.{Region}.{PartitionResult#dualStackDnsSuffix}";
+	const s = (n) => "https://{ParsedArn_ssa_" + n + "#accountId}.ddb.{Region}.{PartitionResult#dualStackDnsSuffix}";
+	const t = (n) => "https://{ParsedArn_ssa_" + n + "#accountId}.search-ddb.{Region}.{PartitionResult#dnsSuffix}";
+	const u = (n) => "https://{ParsedArn_ssa_" + n + "#accountId}.ddb.{Region}.{PartitionResult#dnsSuffix}";
+	const v = { [L]: "Region" };
+	const w = { [L]: f };
+	const x = {
+		"fn": h,
+		[M]: [{ [L]: i }, "authority"]
+	};
+	const y = { [L]: "AccountIdEndpointMode" };
+	const z = {
+		"fn": h,
+		[M]: [w, "name"]
+	};
+	const A = { [L]: "ParsedArn_ssa_2" };
+	const B = {
+		"fn": h,
+		[M]: [A, "region"]
+	};
+	const C = { [L]: "ResourceArnList" };
+	const D = {
+		"fn": h,
+		[M]: [{ [L]: "ParsedArn_ssa_1" }, "region"]
+	};
+	const E = { [L]: "ParsedArn_ssa_1" };
+	const F = { [L]: "AccountId" };
+	const G = {};
+	const H = { "metricValues": ["O"] };
+	const I = [v];
+	const J = [{ [L]: "Endpoint" }];
+	const K = [{ [L]: "ResourceArn" }];
+	const _data = {
+		conditions: [
+			[d, I],
+			[d, J],
+			[e, [{ [L]: "UseFIPS" }, b]],
+			[e, [{ [L]: "UseDualStack" }, b]],
+			[
+				"aws.partition",
+				I,
+				f
+			],
+			[g, [v, "local"]],
+			[e, [{
+				fn: h,
+				[M]: [w, "supportsFIPS"]
+			}, b]],
+			[
+				"parseURL",
+				J,
+				i
+			],
+			[g, ["dynamodb.{Region}.{PartitionResult#dualStackDnsSuffix}", x]],
+			[e, [{
+				fn: h,
+				[M]: [w, "supportsDualStack"]
+			}, b]],
+			[g, ["search-dynamodb.{Region}.{PartitionResult#dualStackDnsSuffix}", x]],
+			[d, [y]],
+			[g, [v, "us-gov-east-1"]],
+			[g, [v, "cn-north-1"]],
+			[g, [v, "cn-northwest-1"]],
+			[g, [v, "us-gov-west-1"]],
+			[g, [z, "aws"]],
+			[g, [y, "disabled"]],
+			[d, K],
+			[
+				j,
+				K,
+				k(2)
+			],
+			[g, [{
+				fn: h,
+				[M]: [A, l]
+			}, m]],
+			[g, [B, v]],
+			[n, [{
+				fn: h,
+				[M]: [A, o]
+			}, c]],
+			[n, [B, c]],
+			[d, [C]],
+			[
+				h,
+				[C, "[0]"],
+				p
+			],
+			[
+				j,
+				[{ [L]: p }],
+				k(1)
+			],
+			[g, [D, v]],
+			[g, [{
+				fn: h,
+				[M]: [E, l]
+			}, m]],
+			[n, [{
+				fn: h,
+				[M]: [E, o]
+			}, c]],
+			[n, [D, c]],
+			[d, [F]],
+			[g, [y, "required"]],
+			[n, [F, c]],
+			[g, [z, "aws-us-gov"]],
+			[e, [{
+				fn: "coalesce",
+				[M]: [{ [L]: "IsSearchOperation" }, c]
+			}, b]]
+		],
+		results: [
+			[a],
+			[a, "Invalid Configuration: FIPS and custom endpoint are not supported"],
+			[a, "Invalid Configuration: Dualstack and custom endpoint are not supported"],
+			[a, "Endpoint override is not supported for dual-stack endpoints. Please enable dual-stack functionality by enabling the configuration. For more details, see: https://docs.aws.amazon.com/sdkref/latest/guide/feature-endpoints.html"],
+			["{Endpoint}", G],
+			[a, "Invalid Configuration: FIPS and local endpoint are not supported"],
+			[a, "Invalid Configuration: Dualstack and local endpoint are not supported"],
+			["http://localhost:8000", { authSchemes: [{
+				name: "sigv4",
+				signingName: m,
+				signingRegion: "us-east-1"
+			}] }],
+			[a, "Invalid Configuration: AccountIdEndpointMode is required and FIPS is enabled, but FIPS account endpoints are not supported"],
+			["https://search-dynamodb-fips.{Region}.{PartitionResult#dualStackDnsSuffix}", G],
+			["https://dynamodb-fips.{Region}.{PartitionResult#dualStackDnsSuffix}", G],
+			[a, "FIPS and DualStack are enabled, but this partition does not support one or both"],
+			["https://search-dynamodb.{Region}.{PartitionResult#dnsSuffix}", G],
+			["https://dynamodb.{Region}.{PartitionResult#dnsSuffix}", G],
+			["https://search-dynamodb-fips.{Region}.{PartitionResult#dnsSuffix}", G],
+			["https://dynamodb-fips.{Region}.{PartitionResult#dnsSuffix}", G],
+			[a, "FIPS is enabled but this partition does not support FIPS"],
+			[a, "Invalid Configuration: AccountIdEndpointMode is required but account endpoints are not supported in this region"],
+			["https://search-dynamodb.{Region}.{PartitionResult#dualStackDnsSuffix}", G],
+			["https://dynamodb.{Region}.{PartitionResult#dualStackDnsSuffix}", G],
+			[q(2), H],
+			[s(2), H],
+			[q(1), H],
+			[s(1), H],
+			["https://{AccountId}.search-ddb.{Region}.{PartitionResult#dualStackDnsSuffix}", H],
+			["https://{AccountId}.ddb.{Region}.{PartitionResult#dualStackDnsSuffix}", H],
+			[a, "Credentials-sourced account ID parameter is invalid"],
+			[a, "AccountIdEndpointMode is required but no AccountID was provided or able to be loaded"],
+			[a, "DualStack is enabled but this partition does not support DualStack"],
+			[t(2), H],
+			[u(2), H],
+			[t(1), H],
+			[u(1), H],
+			["https://{AccountId}.search-ddb.{Region}.{PartitionResult#dnsSuffix}", H],
+			["https://{AccountId}.ddb.{Region}.{PartitionResult#dnsSuffix}", H],
+			[a, "Invalid Configuration: Missing Region"]
+		]
+	};
+	const root = 2;
+	const nodes = new Int32Array([
+		-1,
+		1,
+		-1,
+		0,
+		6,
+		3,
+		1,
+		4,
+		0x5f5e123,
+		2,
+		0x5f5e101,
+		5,
+		3,
+		0x5f5e102,
+		0x5f5e104,
+		1,
+		85,
+		7,
+		2,
+		69,
+		8,
+		3,
+		38,
+		9,
+		4,
+		10,
+		0x5f5e123,
+		5,
+		0x5f5e107,
+		11,
+		11,
+		12,
+		77,
+		12,
+		18,
+		13,
+		13,
+		18,
+		14,
+		14,
+		18,
+		15,
+		15,
+		18,
+		16,
+		16,
+		18,
+		17,
+		32,
+		0x5f5e111,
+		77,
+		17,
+		37,
+		19,
+		18,
+		20,
+		25,
+		19,
+		21,
+		25,
+		20,
+		22,
+		25,
+		21,
+		23,
+		25,
+		22,
+		24,
+		25,
+		23,
+		36,
+		25,
+		24,
+		26,
+		32,
+		25,
+		27,
+		32,
+		26,
+		28,
+		32,
+		27,
+		29,
+		32,
+		28,
+		30,
+		32,
+		29,
+		31,
+		32,
+		30,
+		35,
+		32,
+		31,
+		33,
+		37,
+		33,
+		34,
+		0x5f5e11a,
+		35,
+		0x5f5e121,
+		0x5f5e122,
+		35,
+		0x5f5e11f,
+		0x5f5e120,
+		35,
+		0x5f5e11d,
+		0x5f5e11e,
+		32,
+		0x5f5e11b,
+		77,
+		4,
+		39,
+		0x5f5e123,
+		5,
+		0x5f5e106,
+		40,
+		9,
+		41,
+		0x5f5e11c,
+		11,
+		42,
+		68,
+		12,
+		48,
+		43,
+		13,
+		48,
+		44,
+		14,
+		48,
+		45,
+		15,
+		48,
+		46,
+		16,
+		48,
+		47,
+		32,
+		0x5f5e111,
+		68,
+		17,
+		67,
+		49,
+		18,
+		50,
+		55,
+		19,
+		51,
+		55,
+		20,
+		52,
+		55,
+		21,
+		53,
+		55,
+		22,
+		54,
+		55,
+		23,
+		66,
+		55,
+		24,
+		56,
+		62,
+		25,
+		57,
+		62,
+		26,
+		58,
+		62,
+		27,
+		59,
+		62,
+		28,
+		60,
+		62,
+		29,
+		61,
+		62,
+		30,
+		65,
+		62,
+		31,
+		63,
+		67,
+		33,
+		64,
+		0x5f5e11a,
+		35,
+		0x5f5e118,
+		0x5f5e119,
+		35,
+		0x5f5e116,
+		0x5f5e117,
+		35,
+		0x5f5e114,
+		0x5f5e115,
+		32,
+		0x5f5e11b,
+		68,
+		35,
+		0x5f5e112,
+		0x5f5e113,
+		3,
+		78,
+		70,
+		4,
+		71,
+		0x5f5e123,
+		5,
+		0x5f5e105,
+		72,
+		6,
+		73,
+		0x5f5e110,
+		11,
+		74,
+		75,
+		32,
+		0x5f5e108,
+		75,
+		34,
+		77,
+		76,
+		35,
+		0x5f5e10e,
+		0x5f5e10f,
+		35,
+		0x5f5e10c,
+		0x5f5e10d,
+		4,
+		79,
+		0x5f5e123,
+		5,
+		0x5f5e105,
+		80,
+		6,
+		81,
+		0x5f5e10b,
+		9,
+		82,
+		0x5f5e10b,
+		11,
+		83,
+		84,
+		32,
+		0x5f5e108,
+		84,
+		35,
+		0x5f5e109,
+		0x5f5e10a,
+		2,
+		0x5f5e101,
+		86,
+		3,
+		0x5f5e102,
+		87,
+		4,
+		88,
+		0x5f5e104,
+		7,
+		89,
+		0x5f5e104,
+		8,
+		0x5f5e103,
+		90,
+		10,
+		0x5f5e103,
+		0x5f5e104
+	]);
+	const bdd = BinaryDecisionDiagram.from(nodes, root, _data.conditions, _data.results);
+	const cache = new EndpointCache({
+		size: 50,
+		params: [
+			"AccountId",
+			"AccountIdEndpointMode",
+			"Endpoint",
+			"IsSearchOperation",
+			"Region",
+			"ResourceArn",
+			"ResourceArnList",
+			"UseDualStack",
+			"UseFIPS"
+		]
+	});
+	const defaultEndpointResolver = (endpointParams, context = {}) => {
+		return cache.get(endpointParams, () => decideEndpoint(bdd, {
+			endpointParams,
+			logger: context.logger
+		}));
+	};
+	customEndpointFunctions.aws = awsEndpointFunctions;
+	const getRuntimeConfig$1 = (config) => {
+		return {
+			apiVersion: "2012-08-10",
+			base64Decoder: config?.base64Decoder ?? fromBase64,
+			base64Encoder: config?.base64Encoder ?? toBase64,
+			disableHostPrefix: config?.disableHostPrefix ?? false,
+			endpointProvider: config?.endpointProvider ?? defaultEndpointResolver,
+			extensions: config?.extensions ?? [],
+			httpAuthSchemeProvider: config?.httpAuthSchemeProvider ?? defaultDynamoDBHttpAuthSchemeProvider,
+			httpAuthSchemes: config?.httpAuthSchemes ?? [{
+				schemeId: "aws.auth#sigv4",
+				identityProvider: (ipc) => ipc.getIdentityProvider("aws.auth#sigv4"),
+				signer: new AwsSdkSigV4Signer()
+			}],
+			logger: config?.logger ?? new NoOpLogger(),
+			protocol: config?.protocol ?? AwsJson1_0Protocol,
+			protocolSettings: config?.protocolSettings ?? {
+				defaultNamespace: "com.amazonaws.dynamodb",
+				errorTypeRegistries,
+				xmlNamespace: "http://dynamodb.amazonaws.com/doc/2012-08-10/",
+				version: "2012-08-10",
+				serviceTarget: "DynamoDB_20120810",
+				jsonCodec: new DynamoDBJsonCodec2()
+			},
+			serviceId: config?.serviceId ?? "DynamoDB",
+			sha256: config?.sha256 ?? Sha256,
+			urlParser: config?.urlParser ?? parseUrl,
+			utf8Decoder: config?.utf8Decoder ?? fromUtf8,
+			utf8Encoder: config?.utf8Encoder ?? toUtf8
+		};
+	};
+	const getRuntimeConfig = (config) => {
+		emitWarningIfUnsupportedVersion(process.version);
+		const defaultsMode = resolveDefaultsModeConfig(config);
+		const defaultConfigProvider = () => defaultsMode().then(loadConfigsForDefaultMode);
+		const clientSharedValues = getRuntimeConfig$1(config);
+		emitWarningIfUnsupportedVersion$1(process.version);
+		const loaderConfig = {
+			profile: config?.profile,
+			logger: clientSharedValues.logger
+		};
+		return {
+			...clientSharedValues,
+			...config,
+			runtime: "node",
+			defaultsMode,
+			accountIdEndpointMode: config?.accountIdEndpointMode ?? loadConfig(NODE_ACCOUNT_ID_ENDPOINT_MODE_CONFIG_OPTIONS, loaderConfig),
+			authSchemePreference: config?.authSchemePreference ?? loadConfig(NODE_AUTH_SCHEME_PREFERENCE_OPTIONS, loaderConfig),
+			bodyLengthChecker: config?.bodyLengthChecker ?? calculateBodyLength,
+			credentialDefaultProvider: config?.credentialDefaultProvider ?? defaultProvider,
+			defaultSocketTimeout: getDefaultSocketTimeout(config?.requestHandler, 3e5),
+			defaultUserAgentProvider: config?.defaultUserAgentProvider ?? createDefaultUserAgentProvider({
+				serviceId: clientSharedValues.serviceId,
+				clientVersion: packageInfo.version
+			}),
+			endpointDiscoveryEnabledProvider: config?.endpointDiscoveryEnabledProvider ?? loadConfig(NODE_ENDPOINT_DISCOVERY_CONFIG_OPTIONS, loaderConfig),
+			maxAttempts: config?.maxAttempts ?? loadConfig({
+				...NODE_MAX_ATTEMPT_CONFIG_OPTIONS,
+				default: 4
+			}, config),
+			region: config?.region ?? loadConfig(NODE_REGION_CONFIG_OPTIONS, {
+				...NODE_REGION_CONFIG_FILE_OPTIONS,
+				...loaderConfig
+			}),
+			requestHandler: NodeHttpHandler.create(config?.requestHandler ?? defaultConfigProvider),
+			retryMode: config?.retryMode ?? loadConfig({
+				...NODE_RETRY_MODE_CONFIG_OPTIONS,
+				default: async () => (await defaultConfigProvider()).retryMode || DEFAULT_RETRY_MODE
+			}, config),
+			streamCollector: config?.streamCollector ?? streamCollector,
+			useDualstackEndpoint: config?.useDualstackEndpoint ?? loadConfig(NODE_USE_DUALSTACK_ENDPOINT_CONFIG_OPTIONS, loaderConfig),
+			useFipsEndpoint: config?.useFipsEndpoint ?? loadConfig(NODE_USE_FIPS_ENDPOINT_CONFIG_OPTIONS, loaderConfig),
+			userAgentAppId: config?.userAgentAppId ?? loadConfig(NODE_APP_ID_CONFIG_OPTIONS, loaderConfig)
+		};
+	};
+	const getHttpAuthExtensionConfiguration = (runtimeConfig) => {
+		const _httpAuthSchemes = runtimeConfig.httpAuthSchemes;
+		let _httpAuthSchemeProvider = runtimeConfig.httpAuthSchemeProvider;
+		let _credentials = runtimeConfig.credentials;
+		return {
+			setHttpAuthScheme(httpAuthScheme) {
+				const index = _httpAuthSchemes.findIndex((scheme) => scheme.schemeId === httpAuthScheme.schemeId);
+				if (index === -1) _httpAuthSchemes.push(httpAuthScheme);
+				else _httpAuthSchemes.splice(index, 1, httpAuthScheme);
+			},
+			httpAuthSchemes() {
+				return _httpAuthSchemes;
+			},
+			setHttpAuthSchemeProvider(httpAuthSchemeProvider) {
+				_httpAuthSchemeProvider = httpAuthSchemeProvider;
+			},
+			httpAuthSchemeProvider() {
+				return _httpAuthSchemeProvider;
+			},
+			setCredentials(credentials) {
+				_credentials = credentials;
+			},
+			credentials() {
+				return _credentials;
+			}
+		};
+	};
+	const resolveHttpAuthRuntimeConfig = (config) => {
+		return {
+			httpAuthSchemes: config.httpAuthSchemes(),
+			httpAuthSchemeProvider: config.httpAuthSchemeProvider(),
+			credentials: config.credentials()
+		};
+	};
+	const resolveRuntimeExtensions = (runtimeConfig, extensions) => {
+		const extensionConfiguration = Object.assign(getAwsRegionExtensionConfiguration(runtimeConfig), getDefaultExtensionConfiguration(runtimeConfig), getHttpHandlerExtensionConfiguration(runtimeConfig), getHttpAuthExtensionConfiguration(runtimeConfig));
+		extensions.forEach((extension) => extension.configure(extensionConfiguration));
+		return Object.assign(runtimeConfig, resolveAwsRegionExtensionConfiguration(extensionConfiguration), resolveDefaultRuntimeConfig(extensionConfiguration), resolveHttpHandlerRuntimeConfig(extensionConfiguration), resolveHttpAuthRuntimeConfig(extensionConfiguration));
+	};
+	var DynamoDBClient = class extends Client {
+		config;
+		constructor(...[configuration]) {
+			const _config_0 = getRuntimeConfig(configuration || {});
+			super(_config_0);
+			this.initConfig = _config_0;
+			const _config_1 = resolveClientEndpointParameters(_config_0);
+			const _config_2 = resolveAccountIdEndpointModeConfig(_config_1);
+			const _config_3 = resolveUserAgentConfig(_config_2);
+			const _config_4 = resolveRetryConfig(_config_3, {
+				defaultBaseDelay: 25,
+				defaultMaxAttempts: 4
+			});
+			const _config_5 = resolveRegionConfig(_config_4);
+			const _config_6 = resolveHostHeaderConfig(_config_5);
+			const _config_7 = resolveEndpointConfig(_config_6);
+			const _config_8 = resolveHttpAuthSchemeConfig(_config_7);
+			const _config_9 = resolveEndpointDiscoveryConfig(_config_8, { endpointDiscoveryCommandCtor: DescribeEndpointsCommand });
+			const _config_10 = resolveRuntimeExtensions(_config_9, configuration?.extensions || []);
+			this.config = _config_10;
+			this.middlewareStack.use(getSchemaSerdePlugin(this.config));
+			this.middlewareStack.use(getUserAgentPlugin(this.config));
+			this.middlewareStack.use(getRetryPlugin(this.config));
+			this.middlewareStack.use(getContentLengthPlugin(this.config));
+			this.middlewareStack.use(getHostHeaderPlugin(this.config));
+			this.middlewareStack.use(getLoggerPlugin(this.config));
+			this.middlewareStack.use(getRecursionDetectionPlugin(this.config));
+			this.middlewareStack.use(getHttpAuthSchemeEndpointRuleSetPlugin(this.config, {
+				httpAuthSchemeParametersProvider: defaultDynamoDBHttpAuthSchemeParametersProvider,
+				identityProviderConfigProvider: async (config) => new DefaultIdentityProviderConfig({ "aws.auth#sigv4": config.credentials })
+			}));
+			this.middlewareStack.use(getHttpSigningPlugin(this.config));
+		}
+		destroy() {
+			super.destroy();
+		}
+	};
+	var BatchExecuteStatementCommand = class extends command(_ep0, _mw0, "BatchExecuteStatement", BatchExecuteStatement$) {};
+	var BatchGetItemCommand = class extends command(_ep1, _mw0, "BatchGetItem", BatchGetItem$) {};
+	var BatchWriteItemCommand = class extends command(_ep1, _mw0, "BatchWriteItem", BatchWriteItem$) {};
+	var CancelBulkOperationCommand = class extends command(_ep2, _mw0, "CancelBulkOperation", CancelBulkOperation$) {};
+	var CreateBackupCommand = class extends command(_ep3, _mw0, "CreateBackup", CreateBackup$) {};
+	var CreateGlobalTableCommand = class extends command(_ep4, _mw0, "CreateGlobalTable", CreateGlobalTable$) {};
+	var CreateTableCommand = class extends command(_ep3, _mw0, "CreateTable", CreateTable$) {};
+	var DeleteBackupCommand = class extends command(_ep5, _mw0, "DeleteBackup", DeleteBackup$) {};
+	var DeleteItemCommand = class extends command(_ep3, _mw0, "DeleteItem", DeleteItem$) {};
+	var DeleteResourcePolicyCommand = class extends command(_ep6, _mw0, "DeleteResourcePolicy", DeleteResourcePolicy$) {};
+	var DeleteTableCommand = class extends command(_ep3, _mw0, "DeleteTable", DeleteTable$) {};
+	var DescribeBackupCommand = class extends command(_ep5, _mw0, "DescribeBackup", DescribeBackup$) {};
+	var DescribeBulkOperationCommand = class extends command(_ep2, _mw0, "DescribeBulkOperation", DescribeBulkOperation$) {};
+	var DescribeContinuousBackupsCommand = class extends command(_ep3, _mw0, "DescribeContinuousBackups", DescribeContinuousBackups$) {};
+	var DescribeContributorInsightsCommand = class extends command(_ep3, _mw0, "DescribeContributorInsights", DescribeContributorInsights$) {};
+	var DescribeExportCommand = class extends command(_ep7, _mw0, "DescribeExport", DescribeExport$) {};
+	var DescribeGlobalTableCommand = class extends command(_ep4, _mw0, "DescribeGlobalTable", DescribeGlobalTable$) {};
+	var DescribeGlobalTableSettingsCommand = class extends command(_ep4, _mw0, "DescribeGlobalTableSettings", DescribeGlobalTableSettings$) {};
+	var DescribeImportCommand = class extends command(_ep8, _mw0, "DescribeImport", DescribeImport$) {};
+	var DescribeKinesisStreamingDestinationCommand = class extends command(_ep3, _mw0, "DescribeKinesisStreamingDestination", DescribeKinesisStreamingDestination$) {};
+	var DescribeLimitsCommand = class extends command(_ep0, _mw0, "DescribeLimits", DescribeLimits$) {};
+	var DescribeTableCommand = class extends command(_ep3, _mw0, "DescribeTable", DescribeTable$) {};
+	var DescribeTableReplicaAutoScalingCommand = class extends command(_ep3, _mw0, "DescribeTableReplicaAutoScaling", DescribeTableReplicaAutoScaling$) {};
+	var DescribeTimeToLiveCommand = class extends command(_ep3, _mw0, "DescribeTimeToLive", DescribeTimeToLive$) {};
+	var DisableKinesisStreamingDestinationCommand = class extends command(_ep3, _mw0, "DisableKinesisStreamingDestination", DisableKinesisStreamingDestination$) {};
+	var EnableKinesisStreamingDestinationCommand = class extends command(_ep3, _mw0, "EnableKinesisStreamingDestination", EnableKinesisStreamingDestination$) {};
+	var ExecuteStatementCommand = class extends command(_ep0, _mw0, "ExecuteStatement", ExecuteStatement$) {};
+	var ExecuteTransactionCommand = class extends command(_ep0, _mw0, "ExecuteTransaction", ExecuteTransaction$) {};
+	var ExportTableToPointInTimeCommand = class extends command(_ep9, _mw0, "ExportTableToPointInTime", ExportTableToPointInTime$) {};
+	var GetItemCommand = class extends command(_ep3, _mw0, "GetItem", GetItem$) {};
+	var GetResourcePolicyCommand = class extends command(_ep6, _mw0, "GetResourcePolicy", GetResourcePolicy$) {};
+	var ImportTableCommand = class extends command(_ep10, _mw0, "ImportTable", ImportTable$) {};
+	var ListBackupsCommand = class extends command(_ep3, _mw0, "ListBackups", ListBackups$) {};
+	var ListBulkOperationsCommand = class extends command(_ep0, _mw0, "ListBulkOperations", ListBulkOperations$) {};
+	var ListContributorInsightsCommand = class extends command(_ep3, _mw0, "ListContributorInsights", ListContributorInsights$) {};
+	var ListExportsCommand = class extends command(_ep9, _mw0, "ListExports", ListExports$) {};
+	var ListGlobalTablesCommand = class extends command(_ep0, _mw0, "ListGlobalTables", ListGlobalTables$) {};
+	var ListImportsCommand = class extends command(_ep9, _mw0, "ListImports", ListImports$) {};
+	var ListTablesCommand = class extends command(_ep0, _mw0, "ListTables", ListTables$) {};
+	var ListTagsOfResourceCommand = class extends command(_ep6, _mw0, "ListTagsOfResource", ListTagsOfResource$) {};
+	var PutItemCommand = class extends command(_ep3, _mw0, "PutItem", PutItem$) {};
+	var PutResourcePolicyCommand = class extends command(_ep6, _mw0, "PutResourcePolicy", PutResourcePolicy$) {};
+	var QueryCommand = class extends command(_ep3, _mw0, "Query", Query$) {};
+	var RestoreTableFromBackupCommand = class extends command(_ep11, _mw0, "RestoreTableFromBackup", RestoreTableFromBackup$) {};
+	var RestoreTableToPointInTimeCommand = class extends command(_ep11, _mw0, "RestoreTableToPointInTime", RestoreTableToPointInTime$) {};
+	var ScanCommand = class extends command(_ep3, _mw0, "Scan", Scan$) {};
+	var SearchVectorsCommand = class extends command(_ep12, _mw0, "SearchVectors", SearchVectors$) {};
+	var StartBulkPutItemsCommand = class extends command(_ep3, _mw0, "StartBulkPutItems", StartBulkPutItems$) {};
+	var TagResourceCommand = class extends command(_ep6, _mw0, "TagResource", TagResource$) {};
+	var TransactGetItemsCommand = class extends command(_ep13, _mw0, "TransactGetItems", TransactGetItems$) {};
+	var TransactWriteItemsCommand = class extends command(_ep14, _mw0, "TransactWriteItems", TransactWriteItems$) {};
+	var UntagResourceCommand = class extends command(_ep6, _mw0, "UntagResource", UntagResource$) {};
+	var UpdateContinuousBackupsCommand = class extends command(_ep3, _mw0, "UpdateContinuousBackups", UpdateContinuousBackups$) {};
+	var UpdateContributorInsightsCommand = class extends command(_ep3, _mw0, "UpdateContributorInsights", UpdateContributorInsights$) {};
+	var UpdateGlobalTableCommand = class extends command(_ep4, _mw0, "UpdateGlobalTable", UpdateGlobalTable$) {};
+	var UpdateGlobalTableSettingsCommand = class extends command(_ep4, _mw0, "UpdateGlobalTableSettings", UpdateGlobalTableSettings$) {};
+	var UpdateItemCommand = class extends command(_ep3, _mw0, "UpdateItem", UpdateItem$) {};
+	var UpdateKinesisStreamingDestinationCommand = class extends command(_ep3, _mw0, "UpdateKinesisStreamingDestination", UpdateKinesisStreamingDestination$) {};
+	var UpdateTableCommand = class extends command(_ep3, _mw0, "UpdateTable", UpdateTable$) {};
+	var UpdateTableReplicaAutoScalingCommand = class extends command(_ep3, _mw0, "UpdateTableReplicaAutoScaling", UpdateTableReplicaAutoScaling$) {};
+	var UpdateTimeToLiveCommand = class extends command(_ep3, _mw0, "UpdateTimeToLive", UpdateTimeToLive$) {};
+	const paginateListBulkOperations = createPaginator(DynamoDBClient, ListBulkOperationsCommand, "NextToken", "NextToken", "MaxResults");
+	const paginateListContributorInsights = createPaginator(DynamoDBClient, ListContributorInsightsCommand, "NextToken", "NextToken", "MaxResults");
+	const paginateListExports = createPaginator(DynamoDBClient, ListExportsCommand, "NextToken", "NextToken", "MaxResults");
+	const paginateListImports = createPaginator(DynamoDBClient, ListImportsCommand, "NextToken", "NextToken", "PageSize");
+	const paginateListTables = createPaginator(DynamoDBClient, ListTablesCommand, "ExclusiveStartTableName", "LastEvaluatedTableName", "Limit");
+	const paginateQuery = createPaginator(DynamoDBClient, QueryCommand, "ExclusiveStartKey", "LastEvaluatedKey", "Limit");
+	const paginateScan = createPaginator(DynamoDBClient, ScanCommand, "ExclusiveStartKey", "LastEvaluatedKey", "Limit");
+	const checkState$6 = async (client, input) => {
+		let reason;
+		try {
+			let result = await client.send(new DescribeBulkOperationCommand(input));
+			reason = result;
+			try {
+				const returnComparator = () => {
+					return result.BulkOperationDescription.BulkOperationStatus;
+				};
+				if (returnComparator() === "COMPLETED") return {
+					state: WaiterState.SUCCESS,
+					reason
+				};
+			} catch (e) {}
+			try {
+				const returnComparator = () => {
+					return result.BulkOperationDescription.BulkOperationStatus;
+				};
+				if (returnComparator() === "COMPLETED_WITH_ERRORS") return {
+					state: WaiterState.SUCCESS,
+					reason
+				};
+			} catch (e) {}
+			try {
+				const returnComparator = () => {
+					return result.BulkOperationDescription.BulkOperationStatus;
+				};
+				if (returnComparator() === "CANCELLED") return {
+					state: WaiterState.FAILURE,
+					reason
+				};
+			} catch (e) {}
+			try {
+				const returnComparator = () => {
+					return result.BulkOperationDescription.BulkOperationStatus;
+				};
+				if (returnComparator() === "FAILED") return {
+					state: WaiterState.FAILURE,
+					reason
+				};
+			} catch (e) {}
+		} catch (exception) {
+			reason = exception;
+		}
+		return {
+			state: WaiterState.RETRY,
+			reason
+		};
+	};
+	const waitForBulkOperationCompleted = async (params, input) => {
+		return createWaiter({
+			minDelay: 20,
+			maxDelay: 120,
+			...params
+		}, input, checkState$6);
+	};
+	const waitUntilBulkOperationCompleted = async (params, input) => {
+		const result = await createWaiter({
+			minDelay: 20,
+			maxDelay: 120,
+			...params
+		}, input, checkState$6);
+		return checkExceptions(result);
+	};
+	const checkState$5 = async (client, input) => {
+		let reason;
+		try {
+			let result = await client.send(new DescribeContributorInsightsCommand(input));
+			reason = result;
+			try {
+				const returnComparator = () => {
+					return result.ContributorInsightsStatus;
+				};
+				if (returnComparator() === "ENABLED") return {
+					state: WaiterState.SUCCESS,
+					reason
+				};
+			} catch (e) {}
+			try {
+				const returnComparator = () => {
+					return result.ContributorInsightsStatus;
+				};
+				if (returnComparator() === "FAILED") return {
+					state: WaiterState.FAILURE,
+					reason
+				};
+			} catch (e) {}
+		} catch (exception) {
+			reason = exception;
+		}
+		return {
+			state: WaiterState.RETRY,
+			reason
+		};
+	};
+	const waitForContributorInsightsEnabled = async (params, input) => {
+		return createWaiter({
+			minDelay: 20,
+			maxDelay: 120,
+			...params
+		}, input, checkState$5);
+	};
+	const waitUntilContributorInsightsEnabled = async (params, input) => {
+		const result = await createWaiter({
+			minDelay: 20,
+			maxDelay: 120,
+			...params
+		}, input, checkState$5);
+		return checkExceptions(result);
+	};
+	const checkState$4 = async (client, input) => {
+		let reason;
+		try {
+			let result = await client.send(new DescribeExportCommand(input));
+			reason = result;
+			try {
+				const returnComparator = () => {
+					return result.ExportDescription.ExportStatus;
+				};
+				if (returnComparator() === "COMPLETED") return {
+					state: WaiterState.SUCCESS,
+					reason
+				};
+			} catch (e) {}
+			try {
+				const returnComparator = () => {
+					return result.ExportDescription.ExportStatus;
+				};
+				if (returnComparator() === "FAILED") return {
+					state: WaiterState.FAILURE,
+					reason
+				};
+			} catch (e) {}
+		} catch (exception) {
+			reason = exception;
+		}
+		return {
+			state: WaiterState.RETRY,
+			reason
+		};
+	};
+	const waitForExportCompleted = async (params, input) => {
+		return createWaiter({
+			minDelay: 20,
+			maxDelay: 120,
+			...params
+		}, input, checkState$4);
+	};
+	const waitUntilExportCompleted = async (params, input) => {
+		const result = await createWaiter({
+			minDelay: 20,
+			maxDelay: 120,
+			...params
+		}, input, checkState$4);
+		return checkExceptions(result);
+	};
+	const checkState$3 = async (client, input) => {
+		let reason;
+		try {
+			let result = await client.send(new DescribeImportCommand(input));
+			reason = result;
+			try {
+				const returnComparator = () => {
+					return result.ImportTableDescription.ImportStatus;
+				};
+				if (returnComparator() === "COMPLETED") return {
+					state: WaiterState.SUCCESS,
+					reason
+				};
+			} catch (e) {}
+			try {
+				const returnComparator = () => {
+					return result.ImportTableDescription.ImportStatus;
+				};
+				if (returnComparator() === "FAILED") return {
+					state: WaiterState.FAILURE,
+					reason
+				};
+			} catch (e) {}
+			try {
+				const returnComparator = () => {
+					return result.ImportTableDescription.ImportStatus;
+				};
+				if (returnComparator() === "CANCELLED") return {
+					state: WaiterState.FAILURE,
+					reason
+				};
+			} catch (e) {}
+		} catch (exception) {
+			reason = exception;
+		}
+		return {
+			state: WaiterState.RETRY,
+			reason
+		};
+	};
+	const waitForImportCompleted = async (params, input) => {
+		return createWaiter({
+			minDelay: 20,
+			maxDelay: 120,
+			...params
+		}, input, checkState$3);
+	};
+	const waitUntilImportCompleted = async (params, input) => {
+		const result = await createWaiter({
+			minDelay: 20,
+			maxDelay: 120,
+			...params
+		}, input, checkState$3);
+		return checkExceptions(result);
+	};
+	const checkState$2 = async (client, input) => {
+		let reason;
+		try {
+			let result = await client.send(new DescribeKinesisStreamingDestinationCommand(input));
+			reason = result;
+			try {
+				const returnComparator = () => {
+					return [].concat(...result.KinesisDataStreamDestinations).map((element_2) => {
+						return element_2.DestinationStatus;
+					});
+				};
+				for (let anyStringEq_4 of returnComparator()) if (anyStringEq_4 == "ACTIVE") return {
+					state: WaiterState.SUCCESS,
+					reason
+				};
+			} catch (e) {}
+			try {
+				const returnComparator = () => {
+					let filterRes_2 = result.KinesisDataStreamDestinations.filter((element_1) => {
+						return (element_1.DestinationStatus == "DISABLED" || element_1.DestinationStatus == "ENABLE_FAILED") && (element_1.DestinationStatus == "ENABLE_FAILED" || element_1.DestinationStatus == "DISABLED");
+					});
+					return result.KinesisDataStreamDestinations.length > 0 && filterRes_2.length == result.KinesisDataStreamDestinations.length;
+				};
+				if (returnComparator() == true) return {
+					state: WaiterState.FAILURE,
+					reason
+				};
+			} catch (e) {}
+		} catch (exception) {
+			reason = exception;
+		}
+		return {
+			state: WaiterState.RETRY,
+			reason
+		};
+	};
+	const waitForKinesisStreamingDestinationActive = async (params, input) => {
+		return createWaiter({
+			minDelay: 20,
+			maxDelay: 120,
+			...params
+		}, input, checkState$2);
+	};
+	const waitUntilKinesisStreamingDestinationActive = async (params, input) => {
+		const result = await createWaiter({
+			minDelay: 20,
+			maxDelay: 120,
+			...params
+		}, input, checkState$2);
+		return checkExceptions(result);
+	};
+	const checkState$1 = async (client, input) => {
+		let reason;
+		try {
+			let result = await client.send(new DescribeTableCommand(input));
+			reason = result;
+			try {
+				const returnComparator = () => {
+					return result.Table.TableStatus;
+				};
+				if (returnComparator() === "ACTIVE") return {
+					state: WaiterState.SUCCESS,
+					reason
+				};
+			} catch (e) {}
+		} catch (exception) {
+			reason = exception;
+			if (exception.name === "ResourceNotFoundException") return {
+				state: WaiterState.RETRY,
+				reason
+			};
+		}
+		return {
+			state: WaiterState.RETRY,
+			reason
+		};
+	};
+	const waitForTableExists = async (params, input) => {
+		return createWaiter({
+			minDelay: 20,
+			maxDelay: 120,
+			...params
+		}, input, checkState$1);
+	};
+	const waitUntilTableExists = async (params, input) => {
+		const result = await createWaiter({
+			minDelay: 20,
+			maxDelay: 120,
+			...params
+		}, input, checkState$1);
+		return checkExceptions(result);
+	};
+	const checkState = async (client, input) => {
+		let reason;
+		try {
+			reason = await client.send(new DescribeTableCommand(input));
+		} catch (exception) {
+			reason = exception;
+			if (exception.name === "ResourceNotFoundException") return {
+				state: WaiterState.SUCCESS,
+				reason
+			};
+		}
+		return {
+			state: WaiterState.RETRY,
+			reason
+		};
+	};
+	const waitForTableNotExists = async (params, input) => {
+		return createWaiter({
+			minDelay: 20,
+			maxDelay: 120,
+			...params
+		}, input, checkState);
+	};
+	const waitUntilTableNotExists = async (params, input) => {
+		const result = await createWaiter({
+			minDelay: 20,
+			maxDelay: 120,
+			...params
+		}, input, checkState);
+		return checkExceptions(result);
+	};
+	const commands = {
+		BatchExecuteStatementCommand,
+		BatchGetItemCommand,
+		BatchWriteItemCommand,
+		CancelBulkOperationCommand,
+		CreateBackupCommand,
+		CreateGlobalTableCommand,
+		CreateTableCommand,
+		DeleteBackupCommand,
+		DeleteItemCommand,
+		DeleteResourcePolicyCommand,
+		DeleteTableCommand,
+		DescribeBackupCommand,
+		DescribeBulkOperationCommand,
+		DescribeContinuousBackupsCommand,
+		DescribeContributorInsightsCommand,
+		DescribeEndpointsCommand,
+		DescribeExportCommand,
+		DescribeGlobalTableCommand,
+		DescribeGlobalTableSettingsCommand,
+		DescribeImportCommand,
+		DescribeKinesisStreamingDestinationCommand,
+		DescribeLimitsCommand,
+		DescribeTableCommand,
+		DescribeTableReplicaAutoScalingCommand,
+		DescribeTimeToLiveCommand,
+		DisableKinesisStreamingDestinationCommand,
+		EnableKinesisStreamingDestinationCommand,
+		ExecuteStatementCommand,
+		ExecuteTransactionCommand,
+		ExportTableToPointInTimeCommand,
+		GetItemCommand,
+		GetResourcePolicyCommand,
+		ImportTableCommand,
+		ListBackupsCommand,
+		ListBulkOperationsCommand,
+		ListContributorInsightsCommand,
+		ListExportsCommand,
+		ListGlobalTablesCommand,
+		ListImportsCommand,
+		ListTablesCommand,
+		ListTagsOfResourceCommand,
+		PutItemCommand,
+		PutResourcePolicyCommand,
+		QueryCommand,
+		RestoreTableFromBackupCommand,
+		RestoreTableToPointInTimeCommand,
+		ScanCommand,
+		SearchVectorsCommand,
+		StartBulkPutItemsCommand,
+		TagResourceCommand,
+		TransactGetItemsCommand,
+		TransactWriteItemsCommand,
+		UntagResourceCommand,
+		UpdateContinuousBackupsCommand,
+		UpdateContributorInsightsCommand,
+		UpdateGlobalTableCommand,
+		UpdateGlobalTableSettingsCommand,
+		UpdateItemCommand,
+		UpdateKinesisStreamingDestinationCommand,
+		UpdateTableCommand,
+		UpdateTableReplicaAutoScalingCommand,
+		UpdateTimeToLiveCommand
+	};
+	const paginators = {
+		paginateListBulkOperations,
+		paginateListContributorInsights,
+		paginateListExports,
+		paginateListImports,
+		paginateListTables,
+		paginateQuery,
+		paginateScan
+	};
+	const waiters = {
+		waitUntilBulkOperationCompleted,
+		waitUntilContributorInsightsEnabled,
+		waitUntilExportCompleted,
+		waitUntilImportCompleted,
+		waitUntilKinesisStreamingDestinationActive,
+		waitUntilTableExists,
+		waitUntilTableNotExists
+	};
+	var DynamoDB = class extends DynamoDBClient {};
+	createAggregatedClient(commands, DynamoDB, {
+		paginators,
+		waiters
+	});
+	const ApproximateCreationDateTimePrecision = {
+		MICROSECOND: "MICROSECOND",
+		MILLISECOND: "MILLISECOND"
+	};
+	const AttributeAction = {
+		ADD: "ADD",
+		DELETE: "DELETE",
+		PUT: "PUT"
+	};
+	const ScalarAttributeType = {
+		B: "B",
+		N: "N",
+		S: "S"
+	};
+	const BackupStatus = {
+		AVAILABLE: "AVAILABLE",
+		CREATING: "CREATING",
+		DELETED: "DELETED"
+	};
+	const BackupType = {
+		AWS_BACKUP: "AWS_BACKUP",
+		SYSTEM: "SYSTEM",
+		USER: "USER"
+	};
+	const BillingMode = {
+		PAY_PER_REQUEST: "PAY_PER_REQUEST",
+		PROVISIONED: "PROVISIONED"
+	};
+	const KeyType = {
+		HASH: "HASH",
+		RANGE: "RANGE"
+	};
+	const ProjectionType = {
+		ALL: "ALL",
+		INCLUDE: "INCLUDE",
+		KEYS_ONLY: "KEYS_ONLY"
+	};
+	const SSEType = {
+		AES256: "AES256",
+		KMS: "KMS"
+	};
+	const SSEStatus = {
+		DISABLED: "DISABLED",
+		DISABLING: "DISABLING",
+		ENABLED: "ENABLED",
+		ENABLING: "ENABLING",
+		UPDATING: "UPDATING"
+	};
+	const StreamViewType = {
+		KEYS_ONLY: "KEYS_ONLY",
+		NEW_AND_OLD_IMAGES: "NEW_AND_OLD_IMAGES",
+		NEW_IMAGE: "NEW_IMAGE",
+		OLD_IMAGE: "OLD_IMAGE"
+	};
+	const TimeToLiveStatus = {
+		DISABLED: "DISABLED",
+		DISABLING: "DISABLING",
+		ENABLED: "ENABLED",
+		ENABLING: "ENABLING"
+	};
+	const VectorDistanceFunction = {
+		COSINE: "COSINE",
+		DOT_PRODUCT: "DOT_PRODUCT",
+		EUCLIDEAN: "EUCLIDEAN"
+	};
+	const SearchSchemaElementType = {
+		HASH: "HASH",
+		INLINE_FILTER: "INLINE_FILTER"
+	};
+	const BackupTypeFilter = {
+		ALL: "ALL",
+		AWS_BACKUP: "AWS_BACKUP",
+		SYSTEM: "SYSTEM",
+		USER: "USER"
+	};
+	const ReturnConsumedCapacity = {
+		INDEXES: "INDEXES",
+		NONE: "NONE",
+		TOTAL: "TOTAL"
+	};
+	const ReturnValuesOnConditionCheckFailure = {
+		ALL_OLD: "ALL_OLD",
+		NONE: "NONE"
+	};
+	const BatchStatementErrorCodeEnum = {
+		AccessDenied: "AccessDenied",
+		ConditionalCheckFailed: "ConditionalCheckFailed",
+		DuplicateItem: "DuplicateItem",
+		InternalServerError: "InternalServerError",
+		ItemCollectionSizeLimitExceeded: "ItemCollectionSizeLimitExceeded",
+		ProvisionedThroughputExceeded: "ProvisionedThroughputExceeded",
+		RequestLimitExceeded: "RequestLimitExceeded",
+		ResourceNotFound: "ResourceNotFound",
+		ThrottlingError: "ThrottlingError",
+		TransactionConflict: "TransactionConflict",
+		ValidationError: "ValidationError"
+	};
+	const ReturnItemCollectionMetrics = {
+		NONE: "NONE",
+		SIZE: "SIZE"
+	};
+	const BulkOperationStatus = {
+		CANCELLED: "CANCELLED",
+		CANCELLING: "CANCELLING",
+		COMPLETED: "COMPLETED",
+		COMPLETED_WITH_ERRORS: "COMPLETED_WITH_ERRORS",
+		FAILED: "FAILED",
+		IN_PROGRESS: "IN_PROGRESS"
+	};
+	const InputCompressionType = {
+		GZIP: "GZIP",
+		NONE: "NONE",
+		ZSTD: "ZSTD"
+	};
+	const BulkOperationInputFormat = {
+		DYNAMODB_JSON: "DYNAMODB_JSON",
+		ION: "ION"
+	};
+	const OutputTypeEnum = {
+		CONDITION_CHECK_FAILURE: "CONDITION_CHECK_FAILURE",
+		ERROR: "ERROR"
+	};
+	const S3SseAlgorithm = {
+		AES256: "AES256",
+		KMS: "KMS"
+	};
+	const BulkOperationPerformanceTier = {
+		ACCELERATED: "ACCELERATED",
+		STANDARD: "STANDARD"
+	};
+	const ComparisonOperator = {
+		BEGINS_WITH: "BEGINS_WITH",
+		BETWEEN: "BETWEEN",
+		CONTAINS: "CONTAINS",
+		EQ: "EQ",
+		GE: "GE",
+		GT: "GT",
+		IN: "IN",
+		LE: "LE",
+		LT: "LT",
+		NE: "NE",
+		NOT_CONTAINS: "NOT_CONTAINS",
+		NOT_NULL: "NOT_NULL",
+		NULL: "NULL"
+	};
+	const ConditionalOperator = {
+		AND: "AND",
+		OR: "OR"
+	};
+	const ContinuousBackupsStatus = {
+		DISABLED: "DISABLED",
+		ENABLED: "ENABLED"
+	};
+	const PointInTimeRecoveryStatus = {
+		DISABLED: "DISABLED",
+		ENABLED: "ENABLED"
+	};
+	const ContributorInsightsAction = {
+		DISABLE: "DISABLE",
+		ENABLE: "ENABLE"
+	};
+	const ContributorInsightsMode = {
+		ACCESSED_AND_THROTTLED_KEYS: "ACCESSED_AND_THROTTLED_KEYS",
+		THROTTLED_KEYS: "THROTTLED_KEYS"
+	};
+	const ContributorInsightsStatus = {
+		DISABLED: "DISABLED",
+		DISABLING: "DISABLING",
+		ENABLED: "ENABLED",
+		ENABLING: "ENABLING",
+		FAILED: "FAILED"
+	};
+	const GlobalTableStatus = {
+		ACTIVE: "ACTIVE",
+		CREATING: "CREATING",
+		DELETING: "DELETING",
+		UPDATING: "UPDATING"
+	};
+	const IndexStatus = {
+		ACTIVE: "ACTIVE",
+		CREATING: "CREATING",
+		DELETING: "DELETING",
+		UPDATING: "UPDATING"
+	};
+	const GlobalTableSettingsReplicationMode = {
+		DISABLED: "DISABLED",
+		ENABLED: "ENABLED",
+		ENABLED_WITH_OVERRIDES: "ENABLED_WITH_OVERRIDES"
+	};
+	const ReplicaStatus = {
+		ACTIVE: "ACTIVE",
+		ARCHIVED: "ARCHIVED",
+		ARCHIVING: "ARCHIVING",
+		CREATING: "CREATING",
+		CREATION_FAILED: "CREATION_FAILED",
+		DELETING: "DELETING",
+		INACCESSIBLE_ENCRYPTION_CREDENTIALS: "INACCESSIBLE_ENCRYPTION_CREDENTIALS",
+		REGION_DISABLED: "REGION_DISABLED",
+		REPLICATION_NOT_AUTHORIZED: "REPLICATION_NOT_AUTHORIZED",
+		UPDATING: "UPDATING"
+	};
+	const TableClass = {
+		STANDARD: "STANDARD",
+		STANDARD_INFREQUENT_ACCESS: "STANDARD_INFREQUENT_ACCESS"
+	};
+	const TableStatus = {
+		ACTIVE: "ACTIVE",
+		ARCHIVED: "ARCHIVED",
+		ARCHIVING: "ARCHIVING",
+		CREATING: "CREATING",
+		DELETING: "DELETING",
+		INACCESSIBLE_ENCRYPTION_CREDENTIALS: "INACCESSIBLE_ENCRYPTION_CREDENTIALS",
+		REPLICATION_NOT_AUTHORIZED: "REPLICATION_NOT_AUTHORIZED",
+		UPDATING: "UPDATING"
+	};
+	const WitnessStatus = {
+		ACTIVE: "ACTIVE",
+		CREATING: "CREATING",
+		DELETING: "DELETING"
+	};
+	const MultiRegionConsistency = {
+		EVENTUAL: "EVENTUAL",
+		STRONG: "STRONG"
+	};
+	const ReturnValue = {
+		ALL_NEW: "ALL_NEW",
+		ALL_OLD: "ALL_OLD",
+		NONE: "NONE",
+		UPDATED_NEW: "UPDATED_NEW",
+		UPDATED_OLD: "UPDATED_OLD"
+	};
+	const ExportFormat = {
+		DYNAMODB_JSON: "DYNAMODB_JSON",
+		ION: "ION"
+	};
+	const ExportStatus = {
+		COMPLETED: "COMPLETED",
+		FAILED: "FAILED",
+		IN_PROGRESS: "IN_PROGRESS"
+	};
+	const ExportType = {
+		FULL_EXPORT: "FULL_EXPORT",
+		INCREMENTAL_EXPORT: "INCREMENTAL_EXPORT"
+	};
+	const ExportViewType = {
+		NEW_AND_OLD_IMAGES: "NEW_AND_OLD_IMAGES",
+		NEW_IMAGE: "NEW_IMAGE"
+	};
+	const ImportStatus = {
+		CANCELLED: "CANCELLED",
+		CANCELLING: "CANCELLING",
+		COMPLETED: "COMPLETED",
+		FAILED: "FAILED",
+		IN_PROGRESS: "IN_PROGRESS"
+	};
+	const InputFormat = {
+		CSV: "CSV",
+		DYNAMODB_JSON: "DYNAMODB_JSON",
+		ION: "ION"
+	};
+	const DestinationStatus = {
+		ACTIVE: "ACTIVE",
+		DISABLED: "DISABLED",
+		DISABLING: "DISABLING",
+		ENABLE_FAILED: "ENABLE_FAILED",
+		ENABLING: "ENABLING",
+		UPDATING: "UPDATING"
+	};
+	const DisassociationMode = { WAIT_FOR_REPLICATION: "WAIT_FOR_REPLICATION" };
+	const Select = {
+		ALL_ATTRIBUTES: "ALL_ATTRIBUTES",
+		ALL_PROJECTED_ATTRIBUTES: "ALL_PROJECTED_ATTRIBUTES",
+		COUNT: "COUNT",
+		SPECIFIC_ATTRIBUTES: "SPECIFIC_ATTRIBUTES"
+	};
+	exports.ApproximateCreationDateTimePrecision = ApproximateCreationDateTimePrecision;
+	exports.ArchivalSummary$ = ArchivalSummary$;
+	exports.AttributeAction = AttributeAction;
+	exports.AttributeDefinition$ = AttributeDefinition$;
+	exports.AttributeValue$ = AttributeValue$;
+	exports.AttributeValueUpdate$ = AttributeValueUpdate$;
+	exports.AutoScalingPolicyDescription$ = AutoScalingPolicyDescription$;
+	exports.AutoScalingPolicyUpdate$ = AutoScalingPolicyUpdate$;
+	exports.AutoScalingSettingsDescription$ = AutoScalingSettingsDescription$;
+	exports.AutoScalingSettingsUpdate$ = AutoScalingSettingsUpdate$;
+	exports.AutoScalingTargetTrackingScalingPolicyConfigurationDescription$ = AutoScalingTargetTrackingScalingPolicyConfigurationDescription$;
+	exports.AutoScalingTargetTrackingScalingPolicyConfigurationUpdate$ = AutoScalingTargetTrackingScalingPolicyConfigurationUpdate$;
+	exports.BackupDescription$ = BackupDescription$;
+	exports.BackupDetails$ = BackupDetails$;
+	exports.BackupInUseException = BackupInUseException;
+	exports.BackupInUseException$ = BackupInUseException$;
+	exports.BackupNotFoundException = BackupNotFoundException;
+	exports.BackupNotFoundException$ = BackupNotFoundException$;
+	exports.BackupStatus = BackupStatus;
+	exports.BackupSummary$ = BackupSummary$;
+	exports.BackupType = BackupType;
+	exports.BackupTypeFilter = BackupTypeFilter;
+	exports.BatchExecuteStatement$ = BatchExecuteStatement$;
+	exports.BatchExecuteStatementCommand = BatchExecuteStatementCommand;
+	exports.BatchExecuteStatementInput$ = BatchExecuteStatementInput$;
+	exports.BatchExecuteStatementOutput$ = BatchExecuteStatementOutput$;
+	exports.BatchGetItem$ = BatchGetItem$;
+	exports.BatchGetItemCommand = BatchGetItemCommand;
+	exports.BatchGetItemInput$ = BatchGetItemInput$;
+	exports.BatchGetItemOutput$ = BatchGetItemOutput$;
+	exports.BatchStatementError$ = BatchStatementError$;
+	exports.BatchStatementErrorCodeEnum = BatchStatementErrorCodeEnum;
+	exports.BatchStatementRequest$ = BatchStatementRequest$;
+	exports.BatchStatementResponse$ = BatchStatementResponse$;
+	exports.BatchWriteItem$ = BatchWriteItem$;
+	exports.BatchWriteItemCommand = BatchWriteItemCommand;
+	exports.BatchWriteItemInput$ = BatchWriteItemInput$;
+	exports.BatchWriteItemOutput$ = BatchWriteItemOutput$;
+	exports.BillingMode = BillingMode;
+	exports.BillingModeSummary$ = BillingModeSummary$;
+	exports.BulkOperationBytes$ = BulkOperationBytes$;
+	exports.BulkOperationDescription$ = BulkOperationDescription$;
+	exports.BulkOperationInputFormat = BulkOperationInputFormat;
+	exports.BulkOperationPerformanceTier = BulkOperationPerformanceTier;
+	exports.BulkOperationStatus = BulkOperationStatus;
+	exports.BulkOperationSummary$ = BulkOperationSummary$;
+	exports.BulkOperationTableDetail$ = BulkOperationTableDetail$;
+	exports.BulkOperationUsage$ = BulkOperationUsage$;
+	exports.BulkOperationVectorBytes$ = BulkOperationVectorBytes$;
+	exports.CancelBulkOperation$ = CancelBulkOperation$;
+	exports.CancelBulkOperationCommand = CancelBulkOperationCommand;
+	exports.CancelBulkOperationInput$ = CancelBulkOperationInput$;
+	exports.CancelBulkOperationOutput$ = CancelBulkOperationOutput$;
+	exports.CancellationReason$ = CancellationReason$;
+	exports.Capacity$ = Capacity$;
+	exports.ComparisonOperator = ComparisonOperator;
+	exports.Condition$ = Condition$;
+	exports.ConditionCheck$ = ConditionCheck$;
+	exports.ConditionalCheckFailedException = ConditionalCheckFailedException;
+	exports.ConditionalCheckFailedException$ = ConditionalCheckFailedException$;
+	exports.ConditionalOperator = ConditionalOperator;
+	exports.ConsumedCapacity$ = ConsumedCapacity$;
+	exports.ContinuousBackupsDescription$ = ContinuousBackupsDescription$;
+	exports.ContinuousBackupsStatus = ContinuousBackupsStatus;
+	exports.ContinuousBackupsUnavailableException = ContinuousBackupsUnavailableException;
+	exports.ContinuousBackupsUnavailableException$ = ContinuousBackupsUnavailableException$;
+	exports.ContributorInsightsAction = ContributorInsightsAction;
+	exports.ContributorInsightsMode = ContributorInsightsMode;
+	exports.ContributorInsightsStatus = ContributorInsightsStatus;
+	exports.ContributorInsightsSummary$ = ContributorInsightsSummary$;
+	exports.CreateBackup$ = CreateBackup$;
+	exports.CreateBackupCommand = CreateBackupCommand;
+	exports.CreateBackupInput$ = CreateBackupInput$;
+	exports.CreateBackupOutput$ = CreateBackupOutput$;
+	exports.CreateGlobalSecondaryIndexAction$ = CreateGlobalSecondaryIndexAction$;
+	exports.CreateGlobalTable$ = CreateGlobalTable$;
+	exports.CreateGlobalTableCommand = CreateGlobalTableCommand;
+	exports.CreateGlobalTableInput$ = CreateGlobalTableInput$;
+	exports.CreateGlobalTableOutput$ = CreateGlobalTableOutput$;
+	exports.CreateGlobalTableWitnessGroupMemberAction$ = CreateGlobalTableWitnessGroupMemberAction$;
+	exports.CreateReplicaAction$ = CreateReplicaAction$;
+	exports.CreateReplicationGroupMemberAction$ = CreateReplicationGroupMemberAction$;
+	exports.CreateTable$ = CreateTable$;
+	exports.CreateTableCommand = CreateTableCommand;
+	exports.CreateTableInput$ = CreateTableInput$;
+	exports.CreateTableOutput$ = CreateTableOutput$;
+	exports.CreateVectorIndexAction$ = CreateVectorIndexAction$;
+	exports.CsvOptions$ = CsvOptions$;
+	exports.Delete$ = Delete$;
+	exports.DeleteBackup$ = DeleteBackup$;
+	exports.DeleteBackupCommand = DeleteBackupCommand;
+	exports.DeleteBackupInput$ = DeleteBackupInput$;
+	exports.DeleteBackupOutput$ = DeleteBackupOutput$;
+	exports.DeleteGlobalSecondaryIndexAction$ = DeleteGlobalSecondaryIndexAction$;
+	exports.DeleteGlobalTableWitnessGroupMemberAction$ = DeleteGlobalTableWitnessGroupMemberAction$;
+	exports.DeleteItem$ = DeleteItem$;
+	exports.DeleteItemCommand = DeleteItemCommand;
+	exports.DeleteItemInput$ = DeleteItemInput$;
+	exports.DeleteItemOutput$ = DeleteItemOutput$;
+	exports.DeleteReplicaAction$ = DeleteReplicaAction$;
+	exports.DeleteReplicationGroupMemberAction$ = DeleteReplicationGroupMemberAction$;
+	exports.DeleteRequest$ = DeleteRequest$;
+	exports.DeleteResourcePolicy$ = DeleteResourcePolicy$;
+	exports.DeleteResourcePolicyCommand = DeleteResourcePolicyCommand;
+	exports.DeleteResourcePolicyInput$ = DeleteResourcePolicyInput$;
+	exports.DeleteResourcePolicyOutput$ = DeleteResourcePolicyOutput$;
+	exports.DeleteTable$ = DeleteTable$;
+	exports.DeleteTableCommand = DeleteTableCommand;
+	exports.DeleteTableInput$ = DeleteTableInput$;
+	exports.DeleteTableOutput$ = DeleteTableOutput$;
+	exports.DeleteVectorIndexAction$ = DeleteVectorIndexAction$;
+	exports.DescribeBackup$ = DescribeBackup$;
+	exports.DescribeBackupCommand = DescribeBackupCommand;
+	exports.DescribeBackupInput$ = DescribeBackupInput$;
+	exports.DescribeBackupOutput$ = DescribeBackupOutput$;
+	exports.DescribeBulkOperation$ = DescribeBulkOperation$;
+	exports.DescribeBulkOperationCommand = DescribeBulkOperationCommand;
+	exports.DescribeBulkOperationInput$ = DescribeBulkOperationInput$;
+	exports.DescribeBulkOperationOutput$ = DescribeBulkOperationOutput$;
+	exports.DescribeContinuousBackups$ = DescribeContinuousBackups$;
+	exports.DescribeContinuousBackupsCommand = DescribeContinuousBackupsCommand;
+	exports.DescribeContinuousBackupsInput$ = DescribeContinuousBackupsInput$;
+	exports.DescribeContinuousBackupsOutput$ = DescribeContinuousBackupsOutput$;
+	exports.DescribeContributorInsights$ = DescribeContributorInsights$;
+	exports.DescribeContributorInsightsCommand = DescribeContributorInsightsCommand;
+	exports.DescribeContributorInsightsInput$ = DescribeContributorInsightsInput$;
+	exports.DescribeContributorInsightsOutput$ = DescribeContributorInsightsOutput$;
+	exports.DescribeEndpoints$ = DescribeEndpoints$;
+	exports.DescribeEndpointsCommand = DescribeEndpointsCommand;
+	exports.DescribeEndpointsRequest$ = DescribeEndpointsRequest$;
+	exports.DescribeEndpointsResponse$ = DescribeEndpointsResponse$;
+	exports.DescribeExport$ = DescribeExport$;
+	exports.DescribeExportCommand = DescribeExportCommand;
+	exports.DescribeExportInput$ = DescribeExportInput$;
+	exports.DescribeExportOutput$ = DescribeExportOutput$;
+	exports.DescribeGlobalTable$ = DescribeGlobalTable$;
+	exports.DescribeGlobalTableCommand = DescribeGlobalTableCommand;
+	exports.DescribeGlobalTableInput$ = DescribeGlobalTableInput$;
+	exports.DescribeGlobalTableOutput$ = DescribeGlobalTableOutput$;
+	exports.DescribeGlobalTableSettings$ = DescribeGlobalTableSettings$;
+	exports.DescribeGlobalTableSettingsCommand = DescribeGlobalTableSettingsCommand;
+	exports.DescribeGlobalTableSettingsInput$ = DescribeGlobalTableSettingsInput$;
+	exports.DescribeGlobalTableSettingsOutput$ = DescribeGlobalTableSettingsOutput$;
+	exports.DescribeImport$ = DescribeImport$;
+	exports.DescribeImportCommand = DescribeImportCommand;
+	exports.DescribeImportInput$ = DescribeImportInput$;
+	exports.DescribeImportOutput$ = DescribeImportOutput$;
+	exports.DescribeKinesisStreamingDestination$ = DescribeKinesisStreamingDestination$;
+	exports.DescribeKinesisStreamingDestinationCommand = DescribeKinesisStreamingDestinationCommand;
+	exports.DescribeKinesisStreamingDestinationInput$ = DescribeKinesisStreamingDestinationInput$;
+	exports.DescribeKinesisStreamingDestinationOutput$ = DescribeKinesisStreamingDestinationOutput$;
+	exports.DescribeLimits$ = DescribeLimits$;
+	exports.DescribeLimitsCommand = DescribeLimitsCommand;
+	exports.DescribeLimitsInput$ = DescribeLimitsInput$;
+	exports.DescribeLimitsOutput$ = DescribeLimitsOutput$;
+	exports.DescribeTable$ = DescribeTable$;
+	exports.DescribeTableCommand = DescribeTableCommand;
+	exports.DescribeTableInput$ = DescribeTableInput$;
+	exports.DescribeTableOutput$ = DescribeTableOutput$;
+	exports.DescribeTableReplicaAutoScaling$ = DescribeTableReplicaAutoScaling$;
+	exports.DescribeTableReplicaAutoScalingCommand = DescribeTableReplicaAutoScalingCommand;
+	exports.DescribeTableReplicaAutoScalingInput$ = DescribeTableReplicaAutoScalingInput$;
+	exports.DescribeTableReplicaAutoScalingOutput$ = DescribeTableReplicaAutoScalingOutput$;
+	exports.DescribeTimeToLive$ = DescribeTimeToLive$;
+	exports.DescribeTimeToLiveCommand = DescribeTimeToLiveCommand;
+	exports.DescribeTimeToLiveInput$ = DescribeTimeToLiveInput$;
+	exports.DescribeTimeToLiveOutput$ = DescribeTimeToLiveOutput$;
+	exports.DestinationStatus = DestinationStatus;
+	exports.DisableKinesisStreamingDestination$ = DisableKinesisStreamingDestination$;
+	exports.DisableKinesisStreamingDestinationCommand = DisableKinesisStreamingDestinationCommand;
+	exports.DisassociateReplicationGroupMemberAction$ = DisassociateReplicationGroupMemberAction$;
+	exports.DisassociationMode = DisassociationMode;
+	exports.DuplicateItemException = DuplicateItemException;
+	exports.DuplicateItemException$ = DuplicateItemException$;
+	exports.DynamoDB = DynamoDB;
+	exports.DynamoDBClient = DynamoDBClient;
+	exports.DynamoDBServiceException = DynamoDBServiceException;
+	exports.DynamoDBServiceException$ = DynamoDBServiceException$;
+	exports.EnableKinesisStreamingConfiguration$ = EnableKinesisStreamingConfiguration$;
+	exports.EnableKinesisStreamingDestination$ = EnableKinesisStreamingDestination$;
+	exports.EnableKinesisStreamingDestinationCommand = EnableKinesisStreamingDestinationCommand;
+	exports.Endpoint$ = Endpoint$;
+	exports.ExecuteStatement$ = ExecuteStatement$;
+	exports.ExecuteStatementCommand = ExecuteStatementCommand;
+	exports.ExecuteStatementInput$ = ExecuteStatementInput$;
+	exports.ExecuteStatementOutput$ = ExecuteStatementOutput$;
+	exports.ExecuteTransaction$ = ExecuteTransaction$;
+	exports.ExecuteTransactionCommand = ExecuteTransactionCommand;
+	exports.ExecuteTransactionInput$ = ExecuteTransactionInput$;
+	exports.ExecuteTransactionOutput$ = ExecuteTransactionOutput$;
+	exports.ExpectedAttributeValue$ = ExpectedAttributeValue$;
+	exports.ExportConflictException = ExportConflictException;
+	exports.ExportConflictException$ = ExportConflictException$;
+	exports.ExportDescription$ = ExportDescription$;
+	exports.ExportFormat = ExportFormat;
+	exports.ExportNotFoundException = ExportNotFoundException;
+	exports.ExportNotFoundException$ = ExportNotFoundException$;
+	exports.ExportStatus = ExportStatus;
+	exports.ExportSummary$ = ExportSummary$;
+	exports.ExportTableToPointInTime$ = ExportTableToPointInTime$;
+	exports.ExportTableToPointInTimeCommand = ExportTableToPointInTimeCommand;
+	exports.ExportTableToPointInTimeInput$ = ExportTableToPointInTimeInput$;
+	exports.ExportTableToPointInTimeOutput$ = ExportTableToPointInTimeOutput$;
+	exports.ExportType = ExportType;
+	exports.ExportViewType = ExportViewType;
+	exports.FailureException$ = FailureException$;
+	exports.FilterSpecification$ = FilterSpecification$;
+	exports.Get$ = Get$;
+	exports.GetItem$ = GetItem$;
+	exports.GetItemCommand = GetItemCommand;
+	exports.GetItemInput$ = GetItemInput$;
+	exports.GetItemOutput$ = GetItemOutput$;
+	exports.GetResourcePolicy$ = GetResourcePolicy$;
+	exports.GetResourcePolicyCommand = GetResourcePolicyCommand;
+	exports.GetResourcePolicyInput$ = GetResourcePolicyInput$;
+	exports.GetResourcePolicyOutput$ = GetResourcePolicyOutput$;
+	exports.GlobalSecondaryIndex$ = GlobalSecondaryIndex$;
+	exports.GlobalSecondaryIndexAutoScalingUpdate$ = GlobalSecondaryIndexAutoScalingUpdate$;
+	exports.GlobalSecondaryIndexDescription$ = GlobalSecondaryIndexDescription$;
+	exports.GlobalSecondaryIndexInfo$ = GlobalSecondaryIndexInfo$;
+	exports.GlobalSecondaryIndexUpdate$ = GlobalSecondaryIndexUpdate$;
+	exports.GlobalSecondaryIndexWarmThroughputDescription$ = GlobalSecondaryIndexWarmThroughputDescription$;
+	exports.GlobalTable$ = GlobalTable$;
+	exports.GlobalTableAlreadyExistsException = GlobalTableAlreadyExistsException;
+	exports.GlobalTableAlreadyExistsException$ = GlobalTableAlreadyExistsException$;
+	exports.GlobalTableDescription$ = GlobalTableDescription$;
+	exports.GlobalTableGlobalSecondaryIndexSettingsUpdate$ = GlobalTableGlobalSecondaryIndexSettingsUpdate$;
+	exports.GlobalTableNotFoundException = GlobalTableNotFoundException;
+	exports.GlobalTableNotFoundException$ = GlobalTableNotFoundException$;
+	exports.GlobalTableSettingsReplicationMode = GlobalTableSettingsReplicationMode;
+	exports.GlobalTableStatus = GlobalTableStatus;
+	exports.GlobalTableWitnessDescription$ = GlobalTableWitnessDescription$;
+	exports.GlobalTableWitnessGroupUpdate$ = GlobalTableWitnessGroupUpdate$;
+	exports.IdempotentParameterMismatchException = IdempotentParameterMismatchException;
+	exports.IdempotentParameterMismatchException$ = IdempotentParameterMismatchException$;
+	exports.ImportConflictException = ImportConflictException;
+	exports.ImportConflictException$ = ImportConflictException$;
+	exports.ImportNotFoundException = ImportNotFoundException;
+	exports.ImportNotFoundException$ = ImportNotFoundException$;
+	exports.ImportStatus = ImportStatus;
+	exports.ImportSummary$ = ImportSummary$;
+	exports.ImportTable$ = ImportTable$;
+	exports.ImportTableCommand = ImportTableCommand;
+	exports.ImportTableDescription$ = ImportTableDescription$;
+	exports.ImportTableInput$ = ImportTableInput$;
+	exports.ImportTableOutput$ = ImportTableOutput$;
+	exports.IncrementalExportSpecification$ = IncrementalExportSpecification$;
+	exports.IndexNotFoundException = IndexNotFoundException;
+	exports.IndexNotFoundException$ = IndexNotFoundException$;
+	exports.IndexStatus = IndexStatus;
+	exports.InputCompressionType = InputCompressionType;
+	exports.InputFormat = InputFormat;
+	exports.InputFormatOptions$ = InputFormatOptions$;
+	exports.InputS3Configuration$ = InputS3Configuration$;
+	exports.InternalServerError = InternalServerError;
+	exports.InternalServerError$ = InternalServerError$;
+	exports.InvalidEndpointException = InvalidEndpointException;
+	exports.InvalidEndpointException$ = InvalidEndpointException$;
+	exports.InvalidExportTimeException = InvalidExportTimeException;
+	exports.InvalidExportTimeException$ = InvalidExportTimeException$;
+	exports.InvalidRestoreTimeException = InvalidRestoreTimeException;
+	exports.InvalidRestoreTimeException$ = InvalidRestoreTimeException$;
+	exports.ItemCollectionMetrics$ = ItemCollectionMetrics$;
+	exports.ItemCollectionSizeLimitExceededException = ItemCollectionSizeLimitExceededException;
+	exports.ItemCollectionSizeLimitExceededException$ = ItemCollectionSizeLimitExceededException$;
+	exports.ItemResponse$ = ItemResponse$;
+	exports.KeySchemaElement$ = KeySchemaElement$;
+	exports.KeyType = KeyType;
+	exports.KeysAndAttributes$ = KeysAndAttributes$;
+	exports.KinesisDataStreamDestination$ = KinesisDataStreamDestination$;
+	exports.KinesisStreamingDestinationInput$ = KinesisStreamingDestinationInput$;
+	exports.KinesisStreamingDestinationOutput$ = KinesisStreamingDestinationOutput$;
+	exports.LimitExceededException = LimitExceededException;
+	exports.LimitExceededException$ = LimitExceededException$;
+	exports.ListBackups$ = ListBackups$;
+	exports.ListBackupsCommand = ListBackupsCommand;
+	exports.ListBackupsInput$ = ListBackupsInput$;
+	exports.ListBackupsOutput$ = ListBackupsOutput$;
+	exports.ListBulkOperations$ = ListBulkOperations$;
+	exports.ListBulkOperationsCommand = ListBulkOperationsCommand;
+	exports.ListBulkOperationsInput$ = ListBulkOperationsInput$;
+	exports.ListBulkOperationsOutput$ = ListBulkOperationsOutput$;
+	exports.ListContributorInsights$ = ListContributorInsights$;
+	exports.ListContributorInsightsCommand = ListContributorInsightsCommand;
+	exports.ListContributorInsightsInput$ = ListContributorInsightsInput$;
+	exports.ListContributorInsightsOutput$ = ListContributorInsightsOutput$;
+	exports.ListExports$ = ListExports$;
+	exports.ListExportsCommand = ListExportsCommand;
+	exports.ListExportsInput$ = ListExportsInput$;
+	exports.ListExportsOutput$ = ListExportsOutput$;
+	exports.ListGlobalTables$ = ListGlobalTables$;
+	exports.ListGlobalTablesCommand = ListGlobalTablesCommand;
+	exports.ListGlobalTablesInput$ = ListGlobalTablesInput$;
+	exports.ListGlobalTablesOutput$ = ListGlobalTablesOutput$;
+	exports.ListImports$ = ListImports$;
+	exports.ListImportsCommand = ListImportsCommand;
+	exports.ListImportsInput$ = ListImportsInput$;
+	exports.ListImportsOutput$ = ListImportsOutput$;
+	exports.ListTables$ = ListTables$;
+	exports.ListTablesCommand = ListTablesCommand;
+	exports.ListTablesInput$ = ListTablesInput$;
+	exports.ListTablesOutput$ = ListTablesOutput$;
+	exports.ListTagsOfResource$ = ListTagsOfResource$;
+	exports.ListTagsOfResourceCommand = ListTagsOfResourceCommand;
+	exports.ListTagsOfResourceInput$ = ListTagsOfResourceInput$;
+	exports.ListTagsOfResourceOutput$ = ListTagsOfResourceOutput$;
+	exports.LocalSecondaryIndex$ = LocalSecondaryIndex$;
+	exports.LocalSecondaryIndexDescription$ = LocalSecondaryIndexDescription$;
+	exports.LocalSecondaryIndexInfo$ = LocalSecondaryIndexInfo$;
+	exports.MultiRegionConsistency = MultiRegionConsistency;
+	exports.OnDemandThroughput$ = OnDemandThroughput$;
+	exports.OnDemandThroughputOverride$ = OnDemandThroughputOverride$;
+	exports.OutputS3Configuration$ = OutputS3Configuration$;
+	exports.OutputTypeEnum = OutputTypeEnum;
+	exports.ParameterizedStatement$ = ParameterizedStatement$;
+	exports.PointInTimeRecoveryDescription$ = PointInTimeRecoveryDescription$;
+	exports.PointInTimeRecoverySpecification$ = PointInTimeRecoverySpecification$;
+	exports.PointInTimeRecoveryStatus = PointInTimeRecoveryStatus;
+	exports.PointInTimeRecoveryUnavailableException = PointInTimeRecoveryUnavailableException;
+	exports.PointInTimeRecoveryUnavailableException$ = PointInTimeRecoveryUnavailableException$;
+	exports.PolicyNotFoundException = PolicyNotFoundException;
+	exports.PolicyNotFoundException$ = PolicyNotFoundException$;
+	exports.Projection$ = Projection$;
+	exports.ProjectionType = ProjectionType;
+	exports.ProvisionedThroughput$ = ProvisionedThroughput$;
+	exports.ProvisionedThroughputDescription$ = ProvisionedThroughputDescription$;
+	exports.ProvisionedThroughputExceededException = ProvisionedThroughputExceededException;
+	exports.ProvisionedThroughputExceededException$ = ProvisionedThroughputExceededException$;
+	exports.ProvisionedThroughputOverride$ = ProvisionedThroughputOverride$;
+	exports.Put$ = Put$;
+	exports.PutItem$ = PutItem$;
+	exports.PutItemCommand = PutItemCommand;
+	exports.PutItemInput$ = PutItemInput$;
+	exports.PutItemOutput$ = PutItemOutput$;
+	exports.PutRequest$ = PutRequest$;
+	exports.PutResourcePolicy$ = PutResourcePolicy$;
+	exports.PutResourcePolicyCommand = PutResourcePolicyCommand;
+	exports.PutResourcePolicyInput$ = PutResourcePolicyInput$;
+	exports.PutResourcePolicyOutput$ = PutResourcePolicyOutput$;
+	exports.Query$ = Query$;
+	exports.QueryCommand = QueryCommand;
+	exports.QueryInput$ = QueryInput$;
+	exports.QueryOutput$ = QueryOutput$;
+	exports.Replica$ = Replica$;
+	exports.ReplicaAlreadyExistsException = ReplicaAlreadyExistsException;
+	exports.ReplicaAlreadyExistsException$ = ReplicaAlreadyExistsException$;
+	exports.ReplicaAutoScalingDescription$ = ReplicaAutoScalingDescription$;
+	exports.ReplicaAutoScalingUpdate$ = ReplicaAutoScalingUpdate$;
+	exports.ReplicaDescription$ = ReplicaDescription$;
+	exports.ReplicaGlobalSecondaryIndex$ = ReplicaGlobalSecondaryIndex$;
+	exports.ReplicaGlobalSecondaryIndexAutoScalingDescription$ = ReplicaGlobalSecondaryIndexAutoScalingDescription$;
+	exports.ReplicaGlobalSecondaryIndexAutoScalingUpdate$ = ReplicaGlobalSecondaryIndexAutoScalingUpdate$;
+	exports.ReplicaGlobalSecondaryIndexDescription$ = ReplicaGlobalSecondaryIndexDescription$;
+	exports.ReplicaGlobalSecondaryIndexSettingsDescription$ = ReplicaGlobalSecondaryIndexSettingsDescription$;
+	exports.ReplicaGlobalSecondaryIndexSettingsUpdate$ = ReplicaGlobalSecondaryIndexSettingsUpdate$;
+	exports.ReplicaNotFoundException = ReplicaNotFoundException;
+	exports.ReplicaNotFoundException$ = ReplicaNotFoundException$;
+	exports.ReplicaSettingsDescription$ = ReplicaSettingsDescription$;
+	exports.ReplicaSettingsUpdate$ = ReplicaSettingsUpdate$;
+	exports.ReplicaStatus = ReplicaStatus;
+	exports.ReplicaUpdate$ = ReplicaUpdate$;
+	exports.ReplicatedWriteConflictException = ReplicatedWriteConflictException;
+	exports.ReplicatedWriteConflictException$ = ReplicatedWriteConflictException$;
+	exports.ReplicationGroupUpdate$ = ReplicationGroupUpdate$;
+	exports.RequestLimitExceeded = RequestLimitExceeded;
+	exports.RequestLimitExceeded$ = RequestLimitExceeded$;
+	exports.ResourceInUseException = ResourceInUseException;
+	exports.ResourceInUseException$ = ResourceInUseException$;
+	exports.ResourceNotFoundException = ResourceNotFoundException;
+	exports.ResourceNotFoundException$ = ResourceNotFoundException$;
+	exports.RestoreSummary$ = RestoreSummary$;
+	exports.RestoreTableFromBackup$ = RestoreTableFromBackup$;
+	exports.RestoreTableFromBackupCommand = RestoreTableFromBackupCommand;
+	exports.RestoreTableFromBackupInput$ = RestoreTableFromBackupInput$;
+	exports.RestoreTableFromBackupOutput$ = RestoreTableFromBackupOutput$;
+	exports.RestoreTableToPointInTime$ = RestoreTableToPointInTime$;
+	exports.RestoreTableToPointInTimeCommand = RestoreTableToPointInTimeCommand;
+	exports.RestoreTableToPointInTimeInput$ = RestoreTableToPointInTimeInput$;
+	exports.RestoreTableToPointInTimeOutput$ = RestoreTableToPointInTimeOutput$;
+	exports.ReturnConsumedCapacity = ReturnConsumedCapacity;
+	exports.ReturnItemCollectionMetrics = ReturnItemCollectionMetrics;
+	exports.ReturnValue = ReturnValue;
+	exports.ReturnValuesOnConditionCheckFailure = ReturnValuesOnConditionCheckFailure;
+	exports.S3BucketSource$ = S3BucketSource$;
+	exports.S3SseAlgorithm = S3SseAlgorithm;
+	exports.SSEDescription$ = SSEDescription$;
+	exports.SSESpecification$ = SSESpecification$;
+	exports.SSEStatus = SSEStatus;
+	exports.SSEType = SSEType;
+	exports.ScalarAttributeType = ScalarAttributeType;
+	exports.Scan$ = Scan$;
+	exports.ScanCommand = ScanCommand;
+	exports.ScanInput$ = ScanInput$;
+	exports.ScanOutput$ = ScanOutput$;
+	exports.SearchResultItem$ = SearchResultItem$;
+	exports.SearchSchemaElement$ = SearchSchemaElement$;
+	exports.SearchSchemaElementType = SearchSchemaElementType;
+	exports.SearchVectors$ = SearchVectors$;
+	exports.SearchVectorsCommand = SearchVectorsCommand;
+	exports.SearchVectorsInput$ = SearchVectorsInput$;
+	exports.SearchVectorsOutput$ = SearchVectorsOutput$;
+	exports.Select = Select;
+	exports.SourceTableDetails$ = SourceTableDetails$;
+	exports.SourceTableFeatureDetails$ = SourceTableFeatureDetails$;
+	exports.StartBulkPutItems$ = StartBulkPutItems$;
+	exports.StartBulkPutItemsCommand = StartBulkPutItemsCommand;
+	exports.StartBulkPutItemsInput$ = StartBulkPutItemsInput$;
+	exports.StartBulkPutItemsOutput$ = StartBulkPutItemsOutput$;
+	exports.StreamSpecification$ = StreamSpecification$;
+	exports.StreamViewType = StreamViewType;
+	exports.TableAlreadyExistsException = TableAlreadyExistsException;
+	exports.TableAlreadyExistsException$ = TableAlreadyExistsException$;
+	exports.TableAutoScalingDescription$ = TableAutoScalingDescription$;
+	exports.TableClass = TableClass;
+	exports.TableClassSummary$ = TableClassSummary$;
+	exports.TableCreationParameters$ = TableCreationParameters$;
+	exports.TableDescription$ = TableDescription$;
+	exports.TableInUseException = TableInUseException;
+	exports.TableInUseException$ = TableInUseException$;
+	exports.TableNotFoundException = TableNotFoundException;
+	exports.TableNotFoundException$ = TableNotFoundException$;
+	exports.TableStatus = TableStatus;
+	exports.TableWarmThroughputDescription$ = TableWarmThroughputDescription$;
+	exports.Tag$ = Tag$;
+	exports.TagResource$ = TagResource$;
+	exports.TagResourceCommand = TagResourceCommand;
+	exports.TagResourceInput$ = TagResourceInput$;
+	exports.ThrottlingException = ThrottlingException;
+	exports.ThrottlingException$ = ThrottlingException$;
+	exports.ThrottlingReason$ = ThrottlingReason$;
+	exports.TimeToLiveDescription$ = TimeToLiveDescription$;
+	exports.TimeToLiveSpecification$ = TimeToLiveSpecification$;
+	exports.TimeToLiveStatus = TimeToLiveStatus;
+	exports.TransactGetItem$ = TransactGetItem$;
+	exports.TransactGetItems$ = TransactGetItems$;
+	exports.TransactGetItemsCommand = TransactGetItemsCommand;
+	exports.TransactGetItemsInput$ = TransactGetItemsInput$;
+	exports.TransactGetItemsOutput$ = TransactGetItemsOutput$;
+	exports.TransactWriteItem$ = TransactWriteItem$;
+	exports.TransactWriteItems$ = TransactWriteItems$;
+	exports.TransactWriteItemsCommand = TransactWriteItemsCommand;
+	exports.TransactWriteItemsInput$ = TransactWriteItemsInput$;
+	exports.TransactWriteItemsOutput$ = TransactWriteItemsOutput$;
+	exports.TransactionCanceledException = TransactionCanceledException;
+	exports.TransactionCanceledException$ = TransactionCanceledException$;
+	exports.TransactionConflictException = TransactionConflictException;
+	exports.TransactionConflictException$ = TransactionConflictException$;
+	exports.TransactionInProgressException = TransactionInProgressException;
+	exports.TransactionInProgressException$ = TransactionInProgressException$;
+	exports.UntagResource$ = UntagResource$;
+	exports.UntagResourceCommand = UntagResourceCommand;
+	exports.UntagResourceInput$ = UntagResourceInput$;
+	exports.Update$ = Update$;
+	exports.UpdateContinuousBackups$ = UpdateContinuousBackups$;
+	exports.UpdateContinuousBackupsCommand = UpdateContinuousBackupsCommand;
+	exports.UpdateContinuousBackupsInput$ = UpdateContinuousBackupsInput$;
+	exports.UpdateContinuousBackupsOutput$ = UpdateContinuousBackupsOutput$;
+	exports.UpdateContributorInsights$ = UpdateContributorInsights$;
+	exports.UpdateContributorInsightsCommand = UpdateContributorInsightsCommand;
+	exports.UpdateContributorInsightsInput$ = UpdateContributorInsightsInput$;
+	exports.UpdateContributorInsightsOutput$ = UpdateContributorInsightsOutput$;
+	exports.UpdateGlobalSecondaryIndexAction$ = UpdateGlobalSecondaryIndexAction$;
+	exports.UpdateGlobalTable$ = UpdateGlobalTable$;
+	exports.UpdateGlobalTableCommand = UpdateGlobalTableCommand;
+	exports.UpdateGlobalTableInput$ = UpdateGlobalTableInput$;
+	exports.UpdateGlobalTableOutput$ = UpdateGlobalTableOutput$;
+	exports.UpdateGlobalTableSettings$ = UpdateGlobalTableSettings$;
+	exports.UpdateGlobalTableSettingsCommand = UpdateGlobalTableSettingsCommand;
+	exports.UpdateGlobalTableSettingsInput$ = UpdateGlobalTableSettingsInput$;
+	exports.UpdateGlobalTableSettingsOutput$ = UpdateGlobalTableSettingsOutput$;
+	exports.UpdateItem$ = UpdateItem$;
+	exports.UpdateItemCommand = UpdateItemCommand;
+	exports.UpdateItemInput$ = UpdateItemInput$;
+	exports.UpdateItemOutput$ = UpdateItemOutput$;
+	exports.UpdateKinesisStreamingConfiguration$ = UpdateKinesisStreamingConfiguration$;
+	exports.UpdateKinesisStreamingDestination$ = UpdateKinesisStreamingDestination$;
+	exports.UpdateKinesisStreamingDestinationCommand = UpdateKinesisStreamingDestinationCommand;
+	exports.UpdateKinesisStreamingDestinationInput$ = UpdateKinesisStreamingDestinationInput$;
+	exports.UpdateKinesisStreamingDestinationOutput$ = UpdateKinesisStreamingDestinationOutput$;
+	exports.UpdateReplicationGroupMemberAction$ = UpdateReplicationGroupMemberAction$;
+	exports.UpdateTable$ = UpdateTable$;
+	exports.UpdateTableCommand = UpdateTableCommand;
+	exports.UpdateTableInput$ = UpdateTableInput$;
+	exports.UpdateTableOutput$ = UpdateTableOutput$;
+	exports.UpdateTableReplicaAutoScaling$ = UpdateTableReplicaAutoScaling$;
+	exports.UpdateTableReplicaAutoScalingCommand = UpdateTableReplicaAutoScalingCommand;
+	exports.UpdateTableReplicaAutoScalingInput$ = UpdateTableReplicaAutoScalingInput$;
+	exports.UpdateTableReplicaAutoScalingOutput$ = UpdateTableReplicaAutoScalingOutput$;
+	exports.UpdateTimeToLive$ = UpdateTimeToLive$;
+	exports.UpdateTimeToLiveCommand = UpdateTimeToLiveCommand;
+	exports.UpdateTimeToLiveInput$ = UpdateTimeToLiveInput$;
+	exports.UpdateTimeToLiveOutput$ = UpdateTimeToLiveOutput$;
+	exports.VectorAttributeDefinition$ = VectorAttributeDefinition$;
+	exports.VectorCapacity$ = VectorCapacity$;
+	exports.VectorDistanceFunction = VectorDistanceFunction;
+	exports.VectorIndex$ = VectorIndex$;
+	exports.VectorIndexDescription$ = VectorIndexDescription$;
+	exports.VectorIndexInfo$ = VectorIndexInfo$;
+	exports.VectorIndexUpdate$ = VectorIndexUpdate$;
+	exports.WarmThroughput$ = WarmThroughput$;
+	exports.WitnessStatus = WitnessStatus;
+	exports.WriteRequest$ = WriteRequest$;
+	exports.errorTypeRegistries = errorTypeRegistries;
+	exports.paginateListBulkOperations = paginateListBulkOperations;
+	exports.paginateListContributorInsights = paginateListContributorInsights;
+	exports.paginateListExports = paginateListExports;
+	exports.paginateListImports = paginateListImports;
+	exports.paginateListTables = paginateListTables;
+	exports.paginateQuery = paginateQuery;
+	exports.paginateScan = paginateScan;
+	exports.waitForBulkOperationCompleted = waitForBulkOperationCompleted;
+	exports.waitForContributorInsightsEnabled = waitForContributorInsightsEnabled;
+	exports.waitForExportCompleted = waitForExportCompleted;
+	exports.waitForImportCompleted = waitForImportCompleted;
+	exports.waitForKinesisStreamingDestinationActive = waitForKinesisStreamingDestinationActive;
+	exports.waitForTableExists = waitForTableExists;
+	exports.waitForTableNotExists = waitForTableNotExists;
+	exports.waitUntilBulkOperationCompleted = waitUntilBulkOperationCompleted;
+	exports.waitUntilContributorInsightsEnabled = waitUntilContributorInsightsEnabled;
+	exports.waitUntilExportCompleted = waitUntilExportCompleted;
+	exports.waitUntilImportCompleted = waitUntilImportCompleted;
+	exports.waitUntilKinesisStreamingDestinationActive = waitUntilKinesisStreamingDestinationActive;
+	exports.waitUntilTableExists = waitUntilTableExists;
+	exports.waitUntilTableNotExists = waitUntilTableNotExists;
+}));
+// node_modules/@aws-sdk/util-dynamodb/dist-cjs/index.js
+var require_dist_cjs$1 = /* @__PURE__ */ __commonJSMin(((exports) => {
+	var NumberValue = class NumberValue {
+		value;
+		constructor(value) {
+			if (typeof value === "object" && "N" in value) this.value = String(value.N);
+			else this.value = String(value);
+			const valueOf = typeof value.valueOf() === "number" ? value.valueOf() : 0;
+			if (valueOf > Number.MAX_SAFE_INTEGER || valueOf < Number.MIN_SAFE_INTEGER || Math.abs(valueOf) === 1e400 || Number.isNaN(valueOf)) throw new Error(`NumberValue should not be initialized with an imprecise number=${valueOf}. Use a string instead.`);
+		}
+		static from(value) {
+			return new NumberValue(value);
+		}
+		toAttributeValue() {
+			return { N: this.toString() };
+		}
+		toBigInt() {
+			const stringValue = this.toString();
+			return BigInt(stringValue);
+		}
+		toString() {
+			return String(this.value);
+		}
+		valueOf() {
+			return this.toString();
+		}
+	};
+	const convertToAttr = (data, options) => {
+		if (data === void 0) throw new Error(`Pass options.removeUndefinedValues=true to remove undefined values from map/array/set.`);
+		else if (data === null && typeof data === "object") return convertToNullAttr();
+		else if (Array.isArray(data)) return convertToListAttr(data, options);
+		else if (data?.constructor?.name === "Set") return convertToSetAttr(data, options);
+		else if (data?.constructor?.name === "Map") return convertToMapAttrFromIterable(data, options);
+		else if (data?.constructor?.name === "Object" || !data.constructor && typeof data === "object") return convertToMapAttrFromEnumerableProps(data, options);
+		else if (isBinary(data)) {
+			if (data.length === 0 && options?.convertEmptyValues) return convertToNullAttr();
+			return convertToBinaryAttr(data);
+		} else if (typeof data === "boolean" || data?.constructor?.name === "Boolean") return { BOOL: data.valueOf() };
+		else if (typeof data === "number" || data?.constructor?.name === "Number") return convertToNumberAttr(data, options);
+		else if (data instanceof NumberValue) return data.toAttributeValue();
+		else if (typeof data === "bigint") return convertToBigIntAttr(data);
+		else if (typeof data === "string" || data?.constructor?.name === "String") {
+			if (data.length === 0 && options?.convertEmptyValues) return convertToNullAttr();
+			return convertToStringAttr(data);
+		} else if (options?.convertClassInstanceToMap && typeof data === "object") return convertToMapAttrFromEnumerableProps(data, options);
+		throw new Error(`Unsupported type passed: ${data}. Pass options.convertClassInstanceToMap=true to marshall typeof object as map attribute.`);
+	};
+	const convertToListAttr = (data, options) => ({ L: data.filter((item) => typeof item !== "function" && (!options?.removeUndefinedValues || options?.removeUndefinedValues && item !== void 0)).map((item) => convertToAttr(item, options)) });
+	const convertToSetAttr = (set, options) => {
+		const setToOperate = options?.removeUndefinedValues ? new Set([...set].filter((value) => value !== void 0)) : set;
+		if (!options?.removeUndefinedValues && setToOperate.has(void 0)) throw new Error(`Pass options.removeUndefinedValues=true to remove undefined values from map/array/set.`);
+		if (setToOperate.size === 0) {
+			if (options?.convertEmptyValues) return convertToNullAttr();
+			throw new Error(`Pass a non-empty set, or options.convertEmptyValues=true.`);
+		}
+		const item = setToOperate.values().next().value;
+		if (item instanceof NumberValue) return { NS: Array.from(setToOperate).map((_) => _.toString()) };
+		else if (typeof item === "number") return { NS: Array.from(setToOperate).map((num) => convertToNumberAttr(num, options)).map((item) => item.N) };
+		else if (typeof item === "bigint") return { NS: Array.from(setToOperate).map(convertToBigIntAttr).map((item) => item.N) };
+		else if (typeof item === "string") return { SS: Array.from(setToOperate).map(convertToStringAttr).map((item) => item.S) };
+		else if (isBinary(item)) return { BS: Array.from(setToOperate).map(convertToBinaryAttr).map((item) => item.B) };
+		else throw new Error(`Only Number Set (NS), Binary Set (BS) or String Set (SS) are allowed.`);
+	};
+	const convertToMapAttrFromIterable = (data, options) => ({ M: ((data) => {
+		const map = {};
+		for (const [key, value] of data) if (typeof value !== "function" && (value !== void 0 || !options?.removeUndefinedValues)) map[key] = convertToAttr(value, options);
+		return map;
+	})(data) });
+	const convertToMapAttrFromEnumerableProps = (data, options) => ({ M: ((data) => {
+		const map = {};
+		for (const key in data) {
+			const value = data[key];
+			if (typeof value !== "function" && (value !== void 0 || !options?.removeUndefinedValues)) map[key] = convertToAttr(value, options);
+		}
+		return map;
+	})(data) });
+	const convertToNullAttr = () => ({ NULL: true });
+	const convertToBinaryAttr = (data) => ({ B: data });
+	const convertToStringAttr = (data) => ({ S: data.toString() });
+	const convertToBigIntAttr = (data) => ({ N: data.toString() });
+	const validateBigIntAndThrow = (errorPrefix) => {
+		throw new Error(`${errorPrefix} Use NumberValue from @aws-sdk/lib-dynamodb.`);
+	};
+	const convertToNumberAttr = (num, options) => {
+		if ([
+			NaN,
+			Number.POSITIVE_INFINITY,
+			Number.NEGATIVE_INFINITY
+		].map((val) => val.toString()).includes(num.toString())) throw new Error(`Special numeric value ${num.toString()} is not allowed`);
+		else if (!options?.allowImpreciseNumbers) {
+			if (Number(num) > Number.MAX_SAFE_INTEGER) validateBigIntAndThrow(`Number ${num.toString()} is greater than Number.MAX_SAFE_INTEGER.`);
+			else if (Number(num) < Number.MIN_SAFE_INTEGER) validateBigIntAndThrow(`Number ${num.toString()} is lesser than Number.MIN_SAFE_INTEGER.`);
+		}
+		return { N: num.toString() };
+	};
+	const isBinary = (data) => {
+		const binaryTypes = [
+			"ArrayBuffer",
+			"Blob",
+			"Buffer",
+			"DataView",
+			"File",
+			"Int8Array",
+			"Uint8Array",
+			"Uint8ClampedArray",
+			"Int16Array",
+			"Uint16Array",
+			"Int32Array",
+			"Uint32Array",
+			"Float32Array",
+			"Float64Array",
+			"BigInt64Array",
+			"BigUint64Array"
+		];
+		if (data?.constructor) return binaryTypes.includes(data.constructor.name);
+		return false;
+	};
+	const convertToNative = (data, options) => {
+		for (const [key, value] of Object.entries(data)) if (value !== void 0) switch (key) {
+			case "NULL": return null;
+			case "BOOL": return Boolean(value);
+			case "N": return convertNumber(value, options);
+			case "B": return convertBinary(value);
+			case "S": return convertString(value);
+			case "L": return convertList(value, options);
+			case "M": return convertMap(value, options);
+			case "NS": return new Set(value.map((item) => convertNumber(item, options)));
+			case "BS": return new Set(value.map(convertBinary));
+			case "SS": return new Set(value.map(convertString));
+			default: throw new Error(`Unsupported type passed: ${key}`);
+		}
+		throw new Error(`No value defined: ${JSON.stringify(data)}`);
+	};
+	const convertNumber = (numString, options) => {
+		if (typeof options?.wrapNumbers === "function") return options?.wrapNumbers(numString);
+		if (options?.wrapNumbers) return NumberValue.from(numString);
+		const num = Number(numString);
+		if ((num > Number.MAX_SAFE_INTEGER || num < Number.MIN_SAFE_INTEGER) && ![Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY].includes(num)) {
+			if (typeof BigInt === "function") try {
+				return BigInt(numString);
+			} catch (error) {
+				throw new Error(`${numString} can't be converted to BigInt. Set options.wrapNumbers to get string value.`);
+			}
+			else throw new Error(`${numString} is outside SAFE_INTEGER bounds. Set options.wrapNumbers to get string value.`);
+		}
+		return num;
+	};
+	const convertString = (stringValue) => stringValue;
+	const convertBinary = (binaryValue) => binaryValue;
+	const convertList = (list, options) => list.map((item) => convertToNative(item, options));
+	const convertMap = (map, options) => Object.entries(map).reduce((acc, [key, value]) => (acc[key] = convertToNative(value, options), acc), {});
+	function marshall(data, options) {
+		const attributeValue = convertToAttr(data, options);
+		const [key, value] = Object.entries(attributeValue)[0];
+		switch (key) {
+			case "M":
+			case "L": return options?.convertTopLevelContainer ? attributeValue : value;
+			default: return attributeValue;
+		}
+	}
+	const unmarshall = (data, options) => {
+		if (options?.convertWithoutMapWrapper) return convertToNative(data, options);
+		return convertToNative({ M: data }, options);
+	};
+	exports.NumberValueImpl = NumberValue;
+	exports.convertToAttr = convertToAttr;
+	exports.convertToNative = convertToNative;
+	exports.marshall = marshall;
+	exports.unmarshall = unmarshall;
+}));
+// node_modules/@aws-sdk/lib-dynamodb/dist-cjs/index.js
+var require_dist_cjs = /* @__PURE__ */ __commonJSMin(((exports) => {
+	const { Command, Client } = (init_client$1(), __toCommonJS(client_exports$1));
+	const { setFeature } = (init_client(), __toCommonJS(client_exports));
+	const { marshall, unmarshall } = require_dist_cjs$1();
+	const { NumberValueImpl: NumberValue } = require_dist_cjs$1();
+	const { BatchExecuteStatementCommand: BatchExecuteStatementCommand$1, BatchGetItemCommand, BatchWriteItemCommand, DeleteItemCommand, DescribeExportCommand: DescribeExportCommand$1, ExecuteStatementCommand: ExecuteStatementCommand$1, ExecuteTransactionCommand: ExecuteTransactionCommand$1, ExportTableToPointInTimeCommand: ExportTableToPointInTimeCommand$1, GetItemCommand, PutItemCommand, QueryCommand: QueryCommand$1, ScanCommand: ScanCommand$1, SearchVectorsCommand: SearchVectorsCommand$1, TransactGetItemsCommand, TransactWriteItemsCommand, UpdateItemCommand, DynamoDBClient } = require_dist_cjs$2();
+	const { createPaginator } = (init_dist_es(), __toCommonJS(dist_es_exports));
+	const SELF = null;
+	const ALL_VALUES = {};
+	const ALL_MEMBERS = [];
+	const NEXT_LEVEL = "*";
+	const processObj = (obj, processFunc, keyNodes) => {
+		if (obj !== void 0) {
+			if (keyNodes == null) return processFunc(obj);
+			else {
+				const keys = Object.keys(keyNodes);
+				const goToNextLevel = keys.length === 1 && keys[0] === NEXT_LEVEL;
+				const someChildren = keys.length >= 1 && !goToNextLevel;
+				const allChildren = keys.length === 0;
+				if (someChildren) return processKeysInObj(obj, processFunc, keyNodes);
+				else if (allChildren) return processAllKeysInObj(obj, processFunc, SELF);
+				else if (goToNextLevel) return Object.entries(obj ?? {}).reduce((acc, [k, v]) => {
+					if (typeof v !== "function") acc[k] = processObj(v, processFunc, keyNodes[NEXT_LEVEL]);
+					return acc;
+				}, Array.isArray(obj) ? [] : {});
+			}
+		}
+	};
+	const processKeysInObj = (obj, processFunc, keyNodes) => {
+		let accumulator;
+		if (Array.isArray(obj)) accumulator = obj.filter((item) => typeof item !== "function");
+		else {
+			accumulator = {};
+			for (const [k, v] of Object.entries(obj)) if (typeof v !== "function") accumulator[k] = v;
+		}
+		for (const [nodeKey, nodes] of Object.entries(keyNodes)) {
+			if (typeof obj[nodeKey] === "function") continue;
+			const processedValue = processObj(obj[nodeKey], processFunc, nodes);
+			if (processedValue !== void 0 && typeof processedValue !== "function") accumulator[nodeKey] = processedValue;
+		}
+		return accumulator;
+	};
+	const processAllKeysInObj = (obj, processFunc, keyNodes) => {
+		if (Array.isArray(obj)) return obj.filter((item) => typeof item !== "function").map((item) => processObj(item, processFunc, keyNodes));
+		return Object.entries(obj).reduce((acc, [key, value]) => {
+			if (typeof value === "function") return acc;
+			const processedValue = processObj(value, processFunc, keyNodes);
+			if (processedValue !== void 0 && typeof processedValue !== "function") acc[key] = processedValue;
+			return acc;
+		}, {});
+	};
+	const marshallInput = (obj, keyNodes, options) => {
+		const marshallFunc = (toMarshall) => marshall(toMarshall, options);
+		return processKeysInObj(obj, marshallFunc, keyNodes);
+	};
+	const unmarshallOutput = (obj, keyNodes, options) => {
+		const unmarshallFunc = (toMarshall) => unmarshall(toMarshall, options);
+		return processKeysInObj(obj, unmarshallFunc, keyNodes);
+	};
+	var DynamoDBDocumentClientCommand = class extends Command {
+		addMarshallingMiddleware(configuration) {
+			const { marshallOptions = {}, unmarshallOptions = {} } = configuration.translateConfig || {};
+			marshallOptions.convertTopLevelContainer = marshallOptions.convertTopLevelContainer ?? true;
+			unmarshallOptions.convertWithoutMapWrapper = unmarshallOptions.convertWithoutMapWrapper ?? true;
+			this.clientCommand.middlewareStack.addRelativeTo((next, context) => async (args) => {
+				setFeature(context, "DDB_MAPPER", "d");
+				return next({
+					...args,
+					input: marshallInput(args.input, this.inputKeyNodes, marshallOptions)
+				});
+			}, {
+				name: "DocumentMarshall",
+				relation: "before",
+				toMiddleware: "serializerMiddleware",
+				override: true
+			});
+			this.clientCommand.middlewareStack.addRelativeTo((next, context) => async (args) => {
+				const deserialized = await next(args);
+				deserialized.output = unmarshallOutput(deserialized.output, this.outputKeyNodes, unmarshallOptions);
+				return deserialized;
+			}, {
+				name: "DocumentUnmarshall",
+				relation: "before",
+				toMiddleware: "deserializerMiddleware",
+				override: true
+			});
+		}
+	};
+	var GetCommand = class extends DynamoDBDocumentClientCommand {
+		input;
+		inputKeyNodes = { Key: ALL_VALUES };
+		outputKeyNodes = { Item: ALL_VALUES };
+		clientCommand;
+		middlewareStack;
+		constructor(input) {
+			super();
+			this.input = input;
+			this.clientCommand = new GetItemCommand(this.input);
+			this.middlewareStack = this.clientCommand.middlewareStack;
+		}
+		resolveMiddleware(clientStack, configuration, options) {
+			this.addMarshallingMiddleware(configuration);
+			const stack = clientStack.concat(this.middlewareStack);
+			const handler = this.clientCommand.resolveMiddleware(stack, configuration, options);
+			return async () => handler(this.clientCommand);
+		}
+	};
+	var PutCommand = class extends DynamoDBDocumentClientCommand {
+		input;
+		inputKeyNodes = {
+			Item: ALL_VALUES,
+			Expected: { "*": {
+				Value: SELF,
+				AttributeValueList: ALL_MEMBERS
+			} },
+			ExpressionAttributeValues: ALL_VALUES
+		};
+		outputKeyNodes = {
+			Attributes: ALL_VALUES,
+			ItemCollectionMetrics: { ItemCollectionKey: ALL_VALUES }
+		};
+		clientCommand;
+		middlewareStack;
+		constructor(input) {
+			super();
+			this.input = input;
+			this.clientCommand = new PutItemCommand(this.input);
+			this.middlewareStack = this.clientCommand.middlewareStack;
+		}
+		resolveMiddleware(clientStack, configuration, options) {
+			this.addMarshallingMiddleware(configuration);
+			const stack = clientStack.concat(this.middlewareStack);
+			const handler = this.clientCommand.resolveMiddleware(stack, configuration, options);
+			return async () => handler(this.clientCommand);
+		}
+	};
+	var QueryCommand = class extends DynamoDBDocumentClientCommand {
+		input;
+		inputKeyNodes = {
+			KeyConditions: { "*": { AttributeValueList: ALL_MEMBERS } },
+			QueryFilter: { "*": { AttributeValueList: ALL_MEMBERS } },
+			ExclusiveStartKey: ALL_VALUES,
+			ExpressionAttributeValues: ALL_VALUES
+		};
+		outputKeyNodes = {
+			Items: { "*": ALL_VALUES },
+			LastEvaluatedKey: ALL_VALUES
+		};
+		clientCommand;
+		middlewareStack;
+		constructor(input) {
+			super();
+			this.input = input;
+			this.clientCommand = new QueryCommand$1(this.input);
+			this.middlewareStack = this.clientCommand.middlewareStack;
+		}
+		resolveMiddleware(clientStack, configuration, options) {
+			this.addMarshallingMiddleware(configuration);
+			const stack = clientStack.concat(this.middlewareStack);
+			const handler = this.clientCommand.resolveMiddleware(stack, configuration, options);
+			return async () => handler(this.clientCommand);
+		}
+	};
+	var ScanCommand = class extends DynamoDBDocumentClientCommand {
+		input;
+		inputKeyNodes = {
+			ScanFilter: { "*": { AttributeValueList: ALL_MEMBERS } },
+			ExclusiveStartKey: ALL_VALUES,
+			ExpressionAttributeValues: ALL_VALUES
+		};
+		outputKeyNodes = {
+			Items: { "*": ALL_VALUES },
+			LastEvaluatedKey: ALL_VALUES
+		};
+		clientCommand;
+		middlewareStack;
+		constructor(input) {
+			super();
+			this.input = input;
+			this.clientCommand = new ScanCommand$1(this.input);
+			this.middlewareStack = this.clientCommand.middlewareStack;
+		}
+		resolveMiddleware(clientStack, configuration, options) {
+			this.addMarshallingMiddleware(configuration);
+			const stack = clientStack.concat(this.middlewareStack);
+			const handler = this.clientCommand.resolveMiddleware(stack, configuration, options);
+			return async () => handler(this.clientCommand);
+		}
+	};
+	var TransactWriteCommand = class extends DynamoDBDocumentClientCommand {
+		input;
+		inputKeyNodes = { TransactItems: { "*": {
+			ConditionCheck: {
+				Key: ALL_VALUES,
+				ExpressionAttributeValues: ALL_VALUES
+			},
+			Put: {
+				Item: ALL_VALUES,
+				ExpressionAttributeValues: ALL_VALUES
+			},
+			Delete: {
+				Key: ALL_VALUES,
+				ExpressionAttributeValues: ALL_VALUES
+			},
+			Update: {
+				Key: ALL_VALUES,
+				ExpressionAttributeValues: ALL_VALUES
+			}
+		} } };
+		outputKeyNodes = { ItemCollectionMetrics: { "*": { "*": { ItemCollectionKey: ALL_VALUES } } } };
+		clientCommand;
+		middlewareStack;
+		constructor(input) {
+			super();
+			this.input = input;
+			this.clientCommand = new TransactWriteItemsCommand(this.input);
+			this.middlewareStack = this.clientCommand.middlewareStack;
+		}
+		resolveMiddleware(clientStack, configuration, options) {
+			this.addMarshallingMiddleware(configuration);
+			const stack = clientStack.concat(this.middlewareStack);
+			const handler = this.clientCommand.resolveMiddleware(stack, configuration, options);
+			return async () => handler(this.clientCommand);
+		}
+	};
+	var DynamoDBDocumentClient = class DynamoDBDocumentClient extends Client {
+		config;
+		constructor(client, translateConfig) {
+			super(client.config);
+			this.config = client.config;
+			this.config.translateConfig = translateConfig;
+			this.middlewareStack = client.middlewareStack;
+			if (this.config?.cacheMiddleware) throw new Error("@aws-sdk/lib-dynamodb - cacheMiddleware=true is not compatible with the DynamoDBDocumentClient. This option must be set to false.");
+			if (!(client.middlewareStack.identify?.() ?? []).some((m) => m.includes?.("serializerMiddleware"))) {
+				const configuredLogger = this.config.logger;
+				const logger = configuredLogger && !configuredLogger.constructor?.name.includes("NoOp") ? configuredLogger : console;
+				const substituteClient = new DynamoDBClient(Object.assign({}, this.config, {
+					defaultUserAgentProvider: void 0,
+					retryStrategy: void 0,
+					extensions: void 0
+				}));
+				if (!substituteClient.middlewareStack.identify?.().some((m) => m.includes?.("serializerMiddleware"))) throw new Error("@aws-sdk/lib-dynamodb - ERROR: incompatible version of DynamoDBClient given to DynamoDBDocumentClient. Check @aws-sdk/lib-dynamodb package.json requirements.");
+				else {
+					this.middlewareStack = substituteClient.middlewareStack;
+					this.config = substituteClient.config;
+					this.config.translateConfig = translateConfig;
+					logger.warn("@aws-sdk/lib-dynamodb - WARN: incompatible version of DynamoDBClient given to DynamoDBDocumentClient. We have forwarded your client's configuration to a newer version of DynamoDBClient in the dependency closure to instantiate DynamoDBDocumentClient.");
+				}
+			}
+		}
+		static from(client, translateConfig) {
+			return new DynamoDBDocumentClient(client, translateConfig);
+		}
+		destroy() {}
+	};
+	createPaginator(DynamoDBDocumentClient, QueryCommand, "ExclusiveStartKey", "LastEvaluatedKey", "Limit");
+	createPaginator(DynamoDBDocumentClient, ScanCommand, "ExclusiveStartKey", "LastEvaluatedKey", "Limit");
+	exports.DynamoDBDocumentClient = DynamoDBDocumentClient;
+	exports.GetCommand = GetCommand;
+	exports.PutCommand = PutCommand;
+	exports.QueryCommand = QueryCommand;
+	exports.TransactWriteCommand = TransactWriteCommand;
+}));
 // backend/replacementUpload.js
-var import_dist_cjs = require_dist_cjs$1();
-var import_dist_cjs$1 = require_dist_cjs();
+var import_dist_cjs = require_dist_cjs$8();
+var import_dist_cjs$1 = require_dist_cjs$7();
+var import_dist_cjs$3 = require_dist_cjs$6();
+var import_dist_cjs$2 = require_dist_cjs$2();
+var import_dist_cjs$4 = require_dist_cjs();
 const MAX_REPLACEMENT_SIZE = 0x6400000;
 const EXPIRATION_SECONDS = 300;
 const UPLOAD_ROUTE = "POST /files/upload-url";
@@ -38463,6 +60684,313 @@ function withReplacementUpload(existingHandler, { getPrincipal, replaceUpload, r
 		}
 	};
 }
+// backend/employeeStore.mjs
+const taskStatuses = [
+	"assigned",
+	"in_progress",
+	"completed"
+];
+const employeeKey = (sub) => `EMPLOYEE#${sub}`;
+function profile(user) {
+	const attributes = Object.fromEntries((user.UserAttributes || user.Attributes || []).map(({ Name, Value }) => [Name, Value]));
+	return {
+		sub: attributes.sub,
+		username: user.Username,
+		name: attributes.name || [attributes.given_name, attributes.family_name].filter(Boolean).join(" ") || attributes.email || user.Username,
+		email: attributes.email || "",
+		enabled: user.Enabled === true
+	};
+}
+function publicRecord({ pk: _pk, sk: _sk, ...record }) {
+	return record;
+}
+function createEmployeeStore({ cognito, db, userPoolId, tableName, group = "Employee" }) {
+	const get = async (sub, sk) => {
+		const result = await db.send(new import_dist_cjs$4.GetCommand({
+			TableName: tableName,
+			Key: {
+				pk: employeeKey(sub),
+				sk
+			},
+			ConsistentRead: true
+		}));
+		return result.Item ? publicRecord(result.Item) : null;
+	};
+	const put = (sub, sk, record) => ({
+		TableName: tableName,
+		Item: {
+			...record,
+			pk: employeeKey(sub),
+			sk
+		},
+		ConditionExpression: "attribute_not_exists(pk)"
+	});
+	return {
+		async listEmployees(cursor) {
+			const page = await cognito.send(new import_dist_cjs$3.ListUsersInGroupCommand({
+				UserPoolId: userPoolId,
+				GroupName: group,
+				Limit: 40,
+				NextToken: cursor || void 0
+			}));
+			return {
+				items: (page.Users || []).map(profile).map(publicEmployee),
+				nextCursor: page.NextToken || null
+			};
+		},
+		async findEmployee(username) {
+			const input = {
+				UserPoolId: userPoolId,
+				Username: username
+			};
+			try {
+				const employee = profile(await cognito.send(new import_dist_cjs$3.AdminGetUserCommand(input)));
+				if (!employee.sub || employee.username !== username) return null;
+				let cursor;
+				do {
+					const page = await cognito.send(new import_dist_cjs$3.AdminListGroupsForUserCommand({
+						...input,
+						Limit: 60,
+						NextToken: cursor
+					}));
+					if (page.Groups?.some((entry) => entry.GroupName === group)) return employee;
+					cursor = page.NextToken;
+				} while (cursor);
+				return null;
+			} catch (error) {
+				if (error.name === "UserNotFoundException") return null;
+				throw error;
+			}
+		},
+		async readSection(sub, section, cursor) {
+			const pk = employeeKey(sub);
+			const prefix = section === "tasks" ? "TASK#" : "EVENT#";
+			const [page, counts] = await Promise.all([db.send(new import_dist_cjs$4.QueryCommand({
+				TableName: tableName,
+				KeyConditionExpression: "pk = :pk AND begins_with(sk, :prefix)",
+				ExpressionAttributeValues: {
+					":pk": pk,
+					":prefix": prefix
+				},
+				ExclusiveStartKey: cursor ? {
+					pk,
+					sk: `${prefix}${cursor}`
+				} : void 0,
+				Limit: 25,
+				ScanIndexForward: false,
+				ConsistentRead: true
+			})), get(sub, "COUNTS")]);
+			return {
+				items: (page.Items || []).map(publicRecord),
+				nextCursor: page.LastEvaluatedKey?.sk.slice(prefix.length) || null,
+				counts: Object.fromEntries(taskStatuses.map((status) => [status, counts?.[status] || 0]))
+			};
+		},
+		getTask: (sub, id) => get(sub, `TASK#${id}`),
+		getEvent: (sub, id) => get(sub, `EVENT#${id}`),
+		async saveTask(sub, task, event, previousStatus) {
+			const taskWrite = put(sub, `TASK#${task.id}`, task);
+			if (previousStatus) {
+				taskWrite.ConditionExpression = "#status = :previous";
+				taskWrite.ExpressionAttributeNames = { "#status": "status" };
+				taskWrite.ExpressionAttributeValues = { ":previous": previousStatus };
+			}
+			const changes = previousStatus ? {
+				[task.status]: 1,
+				[previousStatus]: -1
+			} : { [task.status]: 1 };
+			const increments = Object.entries(changes);
+			await db.send(new import_dist_cjs$4.TransactWriteCommand({ TransactItems: [
+				{ Put: taskWrite },
+				{ Put: put(sub, `EVENT#${event.id}`, event) },
+				{ Update: {
+					TableName: tableName,
+					Key: {
+						pk: employeeKey(sub),
+						sk: "COUNTS"
+					},
+					UpdateExpression: `ADD ${increments.map((_, index) => `#status${index} :delta${index}`).join(", ")}`,
+					ExpressionAttributeNames: Object.fromEntries(increments.map(([status], index) => [`#status${index}`, status])),
+					ExpressionAttributeValues: Object.fromEntries(increments.map(([, delta], index) => [`:delta${index}`, delta]))
+				} }
+			] }));
+		},
+		async saveEvent(sub, event) {
+			await db.send(new import_dist_cjs$4.PutCommand(put(sub, `EVENT#${event.id}`, event)));
+		}
+	};
+}
+function publicEmployee({ username, name, email, enabled }) {
+	return {
+		username,
+		name,
+		email,
+		enabled
+	};
+}
+// backend/employeeRoutes.mjs
+const routes = /* @__PURE__ */ new Set([
+	"GET /admin/employees",
+	"GET /admin/employee",
+	"POST /admin/employee/tasks",
+	"GET /my-tasks",
+	"POST /my-tasks/status",
+	"POST /my-tasks/contributions"
+]);
+const validId = (value) => typeof value === "string" && /^\d{13}-[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(value);
+const validUsername = (value) => typeof value === "string" && /^[\p{L}\p{M}\p{S}\p{N}\p{P}]{1,128}$/u.test(value);
+const text = (value, max) => typeof value === "string" && value.trim().length <= max ? value.trim() : null;
+function validDueDate(value) {
+	if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+	const date = new Date(value);
+	return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
+}
+function isEmployeeRoute(routeKey) {
+	return routes.has(routeKey);
+}
+function createEmployeeRoutes({ store, respond, readBody, now = () => /* @__PURE__ */ new Date(), uuid = randomUUID }) {
+	const failure = (status, error) => respond(status, { error });
+	const makeEvent = (type, actor, date, fields) => ({
+		id: `${date.getTime()}-${uuid()}`,
+		type,
+		actor,
+		at: date.toISOString(),
+		...fields
+	});
+	const assignTask = async (body, employee, actor) => {
+		const title = text(body.title, 140);
+		const description = text(body.description ?? "", 2e3);
+		const dueDate = body.dueDate || null;
+		if (!validId(body.id) || !title || description === null || dueDate && !validDueDate(dueDate)) return failure(400, "Provide a task title, a valid due date if needed, and a description of up to 2,000 characters.");
+		const date = now();
+		const task = {
+			id: body.id,
+			title,
+			description,
+			dueDate,
+			status: "assigned",
+			assignedAt: date.toISOString(),
+			assignedBy: actor
+		};
+		try {
+			await store.saveTask(employee.sub, task, makeEvent("task_assigned", actor, date, {
+				title,
+				taskId: task.id
+			}));
+		} catch (error) {
+			if (error.name !== "TransactionCanceledException") throw error;
+			const previous = await store.getTask(employee.sub, body.id);
+			if (previous?.assignedBy === actor && previous.title === title && previous.description === description && previous.dueDate === dueDate) return respond(200, previous);
+			return failure(409, "The assignment could not be saved. Refresh and try again.");
+		}
+		return respond(201, task);
+	};
+	const changeStatus = async (sub, body, actor) => {
+		const { id, status } = body;
+		const note = text(body.note ?? "", 1e3);
+		if (!validId(id) || !["in_progress", "completed"].includes(status) || note === null || status === "in_progress" && note) return failure(400, "Choose a valid task status and keep completion notes to 1,000 characters.");
+		const existing = await store.getTask(sub, id);
+		if (!existing) return failure(404, "Task not found.");
+		const matches = (task) => task?.status === status && (status !== "completed" || task.completionNote === note);
+		const conflict = () => failure(409, "The task changed or was already completed. Refresh to see the latest status.");
+		if (matches(existing)) return respond(200, existing);
+		if (existing.status === "completed") return conflict();
+		const date = now();
+		const task = {
+			...existing,
+			status
+		};
+		const completed = status === "completed";
+		if (completed) {
+			task.completedAt = date.toISOString();
+			task.completionNote = note;
+		} else task.startedAt = date.toISOString();
+		const event = makeEvent(completed ? "task_completed" : "task_started", actor, date, {
+			title: task.title,
+			taskId: id,
+			...completed && note ? { note } : {}
+		});
+		try {
+			await store.saveTask(sub, task, event, existing.status);
+		} catch (error) {
+			if (error.name !== "TransactionCanceledException") throw error;
+			const current = await store.getTask(sub, id);
+			return matches(current) ? respond(200, current) : conflict();
+		}
+		return respond(200, task);
+	};
+	const addContribution = async (sub, body, actor) => {
+		const title = text(body.title, 140);
+		const note = text(body.note, 2e3);
+		if (!validId(body.id) || !title || !note) return failure(400, "Enter a title and contribution details of up to 2,000 characters.");
+		const event = {
+			id: body.id,
+			type: "contribution",
+			actor,
+			title,
+			note,
+			at: now().toISOString()
+		};
+		try {
+			await store.saveEvent(sub, event);
+		} catch (error) {
+			if (error.name !== "ConditionalCheckFailedException") throw error;
+			const previous = await store.getEvent(sub, body.id);
+			if (previous?.type === "contribution" && previous.title === title && previous.note === note) return respond(200, previous);
+			return failure(409, "This contribution has already been recorded. Refresh the activity log.");
+		}
+		return respond(201, event);
+	};
+	return async (event, claims, { isAdmin, isEmployee }) => {
+		const route = event.routeKey;
+		const adminRoute = route.includes(" /admin/");
+		if (adminRoute ? !isAdmin : !isEmployee) return failure(403, "You do not have permission to access this employee information.");
+		if (!store) return failure(503, "Employee records are not configured on the server.");
+		try {
+			const { section = "tasks", cursor, username } = event.queryStringParameters || {};
+			if (route === "GET /admin/employees") {
+				if (cursor !== void 0 && (typeof cursor !== "string" || !/^\S{1,4096}$/.test(cursor))) return failure(400, "Invalid directory cursor.");
+				return respond(200, await store.listEmployees(cursor));
+			}
+			if (route.startsWith("GET ")) {
+				if (!["tasks", "activity"].includes(section) || cursor !== void 0 && !validId(cursor)) return failure(400, "Invalid employee records page.");
+				if (!adminRoute) return respond(200, await store.readSection(claims.sub, section, cursor));
+				if (!validUsername(username)) return failure(400, "Choose an employee from the directory.");
+				const employee = await store.findEmployee(username);
+				if (!employee) return failure(404, "Employee not found.");
+				return respond(200, {
+					...await store.readSection(employee.sub, section, cursor),
+					employee: publicEmployee(employee)
+				});
+			}
+			let body;
+			try {
+				body = readBody(event);
+			} catch {
+				return failure(400, "Invalid JSON.");
+			}
+			const actor = claims.username || claims["cognito:username"] || claims.sub;
+			if (route === "POST /admin/employee/tasks") {
+				if (!validUsername(body.username)) return failure(400, "Choose an employee from the directory.");
+				const employee = await store.findEmployee(body.username);
+				if (!employee) return failure(404, "Employee not found.");
+				if (!employee.enabled) return failure(409, "Tasks can only be assigned to an enabled employee.");
+				return await assignTask(body, employee, actor);
+			}
+			if (route === "POST /my-tasks/status") return await changeStatus(claims.sub, body, actor);
+			return await addContribution(claims.sub, body, actor);
+		} catch (error) {
+			if (error.name === "InvalidParameterException") return failure(400, "The employee request could not be validated.");
+			if (error.name === "TooManyRequestsException" || error.name === "ThrottlingException") return failure(429, "The employee service is busy. Try again shortly.");
+			console.error("Employee API error", {
+				requestId: event.requestContext?.requestId,
+				route,
+				errorName: error.name
+			});
+			return failure(500, "The employee service could not complete the request.");
+		}
+	};
+}
 // backend/lambda.mjs
 const ROOT = "company/";
 const MAX_FILE_SIZE = 0x6400000;
@@ -38489,9 +61017,11 @@ function getPermissions(claims) {
 	const value = claims["cognito:groups"];
 	const groups = (Array.isArray(value) ? value : typeof value === "string" ? value.replace(/^\[|\]$/g, "").split(",") : []).filter((entry) => typeof entry === "string").map((entry) => entry.trim().replace(/^"|"$/g, "").toLowerCase());
 	const isAdmin = groups.includes("admin");
-	const canWrite = isAdmin || groups.includes("employee");
+	const isEmployee = groups.includes("employee");
+	const canWrite = isAdmin || isEmployee;
 	return {
 		isAdmin,
+		isEmployee,
 		canWrite,
 		canRead: canWrite || groups.includes("readonly")
 	};
@@ -38532,10 +61062,25 @@ function parseBody(event) {
 	if (!body || typeof body !== "object" || Array.isArray(body)) throw new Error("Invalid JSON object");
 	return body;
 }
+function configuredEmployeeStore() {
+	const { COGNITO_USER_POOL_ID, EMPLOYEE_TABLE_NAME, AWS_REGION_NAME, AWS_REGION } = process.env;
+	if (!COGNITO_USER_POOL_ID || !EMPLOYEE_TABLE_NAME) return null;
+	return createEmployeeStore({
+		cognito: new import_dist_cjs$3.CognitoIdentityProviderClient({ region: COGNITO_USER_POOL_ID.split("_")[0] }),
+		db: import_dist_cjs$4.DynamoDBDocumentClient.from(new import_dist_cjs$2.DynamoDBClient({ region: AWS_REGION || AWS_REGION_NAME || "us-east-2" })),
+		userPoolId: COGNITO_USER_POOL_ID,
+		tableName: EMPLOYEE_TABLE_NAME
+	});
+}
 function createStorageHandler({ s3 = new import_dist_cjs.S3Client({
 	region: process.env.AWS_REGION_NAME || process.env.AWS_REGION || "us-east-2",
 	requestChecksumCalculation: "WHEN_REQUIRED"
-}), bucket = process.env.BUCKET_NAME, sign = import_dist_cjs$1.getSignedUrl } = {}) {
+}), bucket = process.env.BUCKET_NAME, sign = import_dist_cjs$1.getSignedUrl, employeeStore = configuredEmployeeStore() } = {}) {
+	const employeeRoutes = createEmployeeRoutes({
+		store: employeeStore,
+		respond: json,
+		readBody: parseBody
+	});
 	async function listFiles(folder, cursor) {
 		const result = await s3.send(new import_dist_cjs.ListObjectsV2Command({
 			Bucket: bucket,
@@ -38663,7 +61208,9 @@ function createStorageHandler({ s3 = new import_dist_cjs.S3Client({
 		try {
 			const claims = getPrincipal(event);
 			if (!claims) return json(401, { error: "Unauthorized" });
-			const { isAdmin, canWrite, canRead } = getPermissions(claims);
+			const permissions = getPermissions(claims);
+			if (isEmployeeRoute(event.routeKey)) return await employeeRoutes(event, claims, permissions);
+			const { isAdmin, canWrite, canRead } = permissions;
 			if (!canRead) return json(403, { error: "Access denied" });
 			if (!bucket) return json(500, { error: "Storage bucket is not configured" });
 			const route = event.routeKey;

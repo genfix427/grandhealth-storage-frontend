@@ -2,7 +2,7 @@ import { Bell, Menu, Search } from 'lucide-react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../auth/useAuth.js'
 
-const titles = { '/dashboard': 'Dashboard', '/files': 'My Files', '/profile': 'Profile', '/settings': 'Settings', '/admin': 'Admin Overview' }
+const titles = { '/dashboard': 'Dashboard', '/files': 'My Files', '/tasks': 'My Tasks', '/profile': 'Profile', '/settings': 'Settings', '/admin': 'Admin Overview', '/admin/employees': 'Employees' }
 
 export default function Header({ onMenu }) {
   const { pathname } = useLocation()
