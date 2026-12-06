@@ -17,6 +17,7 @@ export default function UploadFolderPicker({ onClose, onSelect, onSelectFiles, i
   const folders = [...new Set(query.data?.pages.flatMap((page) => page.folders || []) || [])]
   const files = onSelectFiles ? mergeFolderFiles(query.data?.pages, recentFiles).filter((file) => !isFolderMarker(file)) : []
   const selection = files.filter((file) => selectedFiles.has(file.key))
+  const allSelected = files.length > 0 && selection.length === files.length
 
   const navigate = (destination) => {
     if (busy || destination === folder) return
@@ -43,6 +44,12 @@ export default function UploadFolderPicker({ onClose, onSelect, onSelectFiles, i
           </div> : <p>No subfolders in this location.</p>}
       {onSelectFiles && !query.isLoading && !query.isError && (
         <div className="picker-files" role="group" aria-label="Files in this folder">
+          {files.length > 1 && <label className="picker-select-all">
+            <input type="checkbox" checked={allSelected} ref={(input) => {
+              if (input) input.indeterminate = selection.length > 0 && !allSelected
+            }} onChange={(event) => setSelectedFiles(new Set(event.target.checked ? files.map((file) => file.key) : []))} />
+            <span>Select all loaded files</span>
+          </label>}
           {files.length ? files.map((file) => (
             <label key={file.key}>
               <input type="checkbox" checked={selectedFiles.has(file.key)} onChange={(event) => toggleFile(file.key, event.target.checked)} />

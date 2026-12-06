@@ -16,6 +16,7 @@ import { isFolderMarker, normalizeFolder } from '../utils/validators.js'
 import Button from '../components/ui/Button.jsx'
 import LoadingSkeleton from '../components/ui/LoadingSkeleton.jsx'
 import ErrorState from '../components/ui/ErrorState.jsx'
+import FileBatchDeletion from '../components/files/FileBatchDeletion.jsx'
 import FileIcon from '../components/files/FileIcon.jsx'
 import FolderCard from '../components/files/FolderCard.jsx'
 import FileClipboard from '../components/files/FileClipboard.jsx'
@@ -34,6 +35,8 @@ export default function Dashboard() {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const { identity, can } = useAuth()
+  const canCopy = can(PERMISSIONS.COPY_FILES)
+  const canDelete = can(PERMISSIONS.DELETE_FILES)
   const query = useFiles('')
   const recentRootFiles = useRecentFolderFiles('')
   const filesApi = useFilesApi()
@@ -56,7 +59,10 @@ export default function Dashboard() {
 
   return <div className="page dashboard-page">
     <section className="welcome-card"><div><span className="eyebrow light"><ShieldCheck size={15} />Secure workspace</span><h2>Welcome to Grand Health Storage</h2><p>Your secure workspace for company files.</p><div className="welcome-actions">{can(PERMISSIONS.UPLOAD_FILES) && <Button variant="white" onClick={() => setChoosingUploadFolder(true)}><Plus size={18} />Quick upload</Button>}<Button variant="glass" onClick={() => navigate('/files')}><FolderOpen size={18} />Browse files</Button></div></div><div className="welcome-orb" aria-hidden="true"><Cloud size={54} /><span className="orb-lock"><LockKeyhole size={18} /></span></div></section>
-    {can(PERMISSIONS.COPY_FILES) && <FileClipboard filesApi={filesApi} canMove={can(PERMISSIONS.MOVE_FILES)} />}
+    {(canCopy || canDelete) && <div className="file-management-tools">
+      {canCopy && <FileClipboard filesApi={filesApi} canMove={can(PERMISSIONS.MOVE_FILES)} />}
+      {canDelete && <FileBatchDeletion filesApi={filesApi} />}
+    </div>}
     <div className="section-heading"><div><h2>Workspace snapshot</h2><p>Calculated from the results currently loaded from the API.</p></div><span className="data-scope">Loaded results only</span></div>
     {query.isLoading ? <LoadingSkeleton rows={4} cards /> : query.isError ? <ErrorState message={query.error.status === 500 ? 'The request reached AWS, but the storage service failed. Check the Lambda logs and its S3 permissions.' : query.error.message} requestId={query.error.requestId} onRetry={query.refetch} /> : <div className="stats-grid"><StatCard icon={Files} label="Files loaded" value={files.length} note="Current root results" tone="blue" /><StatCard icon={FolderOpen} label="Folders loaded" value={folders.length} note="Current root results" tone="teal" /><StatCard icon={HardDrive} label="Loaded file size" value={formatBytes(totalSize)} note="Not total storage usage" tone="violet" /><StatCard icon={UserRound} label="Current role" value={identity.role} note="From Cognito groups" tone="amber" /></div>}
     {(folders.length > 0 || query.hasNextPage) && <section className="folder-section" aria-labelledby="dashboard-folders">

@@ -237,6 +237,115 @@ describe('Dashboard copy and paste', () => {
   })
 })
 
+describe('Dashboard bulk deletion', () => {
+  it('requires typed confirmation and retries only the files that failed to delete', async () => {
+    const folder = 'Reports/Team A/'
+    const [first, second] = filesByPath[folder]
+    deleteFile.mockResolvedValueOnce({ key: first.key })
+      .mockRejectedValueOnce(new Error('Temporary storage failure'))
+      .mockResolvedValueOnce({ key: second.key })
+
+    const invalidate = renderPage(<Dashboard />, '/dashboard')
+    fireEvent.click(screen.getByRole('button', { name: 'Delete files' }))
+    const picker = within(screen.getByRole('dialog', { name: 'Select files to delete' }))
+    fireEvent.click(picker.getByRole('button', { name: 'Open folder Reports' }))
+    fireEvent.click(picker.getByRole('button', { name: 'Open folder Team A' }))
+    const review = picker.getByRole('button', { name: 'Review deletion' })
+    expect(review).toBeDisabled()
+    fireEvent.click(picker.getByRole('checkbox', { name: first.name }))
+    const selectAll = picker.getByRole('checkbox', { name: 'Select all loaded files' })
+    expect(selectAll).toBePartiallyChecked()
+    fireEvent.click(selectAll)
+    expect(picker.getByRole('checkbox', { name: second.name })).toBeChecked()
+    fireEvent.click(review)
+
+    const confirmation = within(screen.getByRole('dialog', { name: 'Delete 2 files?' }))
+    expect(confirmation.getByText(first.name)).toBeInTheDocument()
+    expect(confirmation.getByText(second.name)).toBeInTheDocument()
+    const input = confirmation.getByLabelText('Type delete to confirm')
+    const submit = confirmation.getByRole('button', { name: 'Delete permanently' })
+    fireEvent.change(input, { target: { value: 'DELETE' } })
+    expect(submit).toBeDisabled()
+    expect(deleteFile).not.toHaveBeenCalled()
+    fireEvent.change(input, { target: { value: 'delete' } })
+    fireEvent.click(submit)
+
+    const retry = within(await screen.findByRole('dialog', { name: 'Delete 1 file?' }))
+    expect(retry.queryByText(first.name)).not.toBeInTheDocument()
+    expect(retry.getByText('Temporary storage failure')).toBeInTheDocument()
+    expect(retry.getByRole('button', { name: 'Delete permanently' })).toBeDisabled()
+    expect(deleteFile).toHaveBeenNthCalledWith(1, first.key, expect.any(AbortSignal))
+    expect(deleteFile).toHaveBeenNthCalledWith(2, second.key, expect.any(AbortSignal))
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: ['files', folder], exact: true })
+
+    fireEvent.change(retry.getByLabelText('Type delete to confirm'), { target: { value: 'delete' } })
+    fireEvent.click(retry.getByRole('button', { name: 'Delete permanently' }))
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    expect(deleteFile).toHaveBeenNthCalledWith(3, second.key, expect.any(AbortSignal))
+    expect(deleteFile).toHaveBeenCalledTimes(3)
+  })
+
+  it('hides the action for users without the delete permission', () => {
+    can.mockImplementation((permission) => permission !== 'delete:files')
+    renderPage(<Dashboard />, '/dashboard')
+    expect(screen.queryByRole('button', { name: 'Delete files' })).not.toBeInTheDocument()
+  })
+})
+
+describe('My Files bulk deletion', () => {
+  const folder = 'Reports/Team A/'
+  const [first, second] = filesByPath[folder]
+  const path = `/files?${new URLSearchParams({ folder })}`
+
+  it('uses the checked files across grid and list views and confirms the exact nested batch', async () => {
+    deleteFile.mockResolvedValue({})
+    const invalidate = renderPage(<MyFiles />, path)
+    fireEvent.click(screen.getByRole('button', { name: 'Grid view' }))
+    fireEvent.click(screen.getByRole('checkbox', { name: `Select ${first.name}` }))
+    fireEvent.click(screen.getByRole('button', { name: 'List view' }))
+    expect(screen.getByRole('checkbox', { name: `Select ${first.name}` })).toBeChecked()
+    fireEvent.click(screen.getByRole('checkbox', { name: `Select ${second.name}` }))
+    fireEvent.click(screen.getByRole('button', { name: 'Delete 2 selected files' }))
+
+    const confirmation = within(screen.getByRole('dialog', { name: 'Delete 2 files?' }))
+    expect(confirmation.getByText('My Files / Reports / Team A')).toBeInTheDocument()
+    expect(confirmation.getByText(first.name)).toBeInTheDocument()
+    expect(confirmation.getByText(second.name)).toBeInTheDocument()
+    const deleteButton = confirmation.getByRole('button', { name: 'Delete permanently' })
+    expect(deleteButton).toBeDisabled()
+    expect(deleteFile).not.toHaveBeenCalled()
+    fireEvent.change(confirmation.getByLabelText('Type delete to confirm'), { target: { value: 'delete' } })
+    fireEvent.click(deleteButton)
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    expect(deleteFile).toHaveBeenCalledTimes(2)
+    expect(deleteFile).toHaveBeenNthCalledWith(1, first.key, expect.any(AbortSignal))
+    expect(deleteFile).toHaveBeenNthCalledWith(2, second.key, expect.any(AbortSignal))
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: ['files', folder], exact: true })
+    expect(screen.getByRole('button', { name: 'Delete files', exact: true })).toBeInTheDocument()
+  })
+
+  it('opens the picker in the current folder and clears checked files after navigation', () => {
+    renderPage(<MyFiles />, path)
+    fireEvent.click(screen.getByRole('button', { name: 'Delete files', exact: true }))
+    const picker = within(screen.getByRole('dialog', { name: 'Select files to delete' }))
+    expect(picker.getByRole('checkbox', { name: first.name })).toBeInTheDocument()
+    fireEvent.click(picker.getByRole('button', { name: 'Cancel' }))
+    fireEvent.click(screen.getByRole('checkbox', { name: `Select ${second.name}` }))
+    fireEvent.click(screen.getByRole('button', { name: 'Go back' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Open folder Team A' }))
+    expect(screen.getByRole('checkbox', { name: `Select ${second.name}` })).not.toBeChecked()
+    expect(deleteFile).not.toHaveBeenCalled()
+  })
+
+  it('hides bulk deletion controls for users without the delete permission', () => {
+    can.mockImplementation((permission) => permission !== 'delete:files')
+    renderPage(<MyFiles />, path)
+    expect(screen.queryByRole('button', { name: 'Delete files' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('checkbox', { name: `Select ${first.name}` })).not.toBeInTheDocument()
+  })
+})
+
 it('moves selected files from the open My Files folder and retries only the incomplete move', async () => {
   const [first, second] = filesByPath['Reports/Team A/']
   const source = 'Reports/Team A/'
