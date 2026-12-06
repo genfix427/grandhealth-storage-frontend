@@ -1,4 +1,5 @@
 import { ApiError } from './apiClient.js'
+import { isFileInFolder } from '../utils/validators.js'
 
 const conflictMessage = 'The file changed in cloud storage. Download your edits, then reopen the latest file before saving again.'
 
@@ -41,8 +42,12 @@ export function createFilesApi(apiRequest, putImpl = putPresignedFile) {
     createPreviewUrl(key, signal) {
       return apiRequest('/files/download-url', { method: 'POST', body: { key }, signal })
     },
-    copyFile(key, folder, signal) {
-      return apiRequest('/files/copy', { method: 'POST', body: { key, folder }, signal })
+    async copyFile(key, folder, signal) {
+      const copied = await apiRequest('/files/copy', { method: 'POST', body: { key, folder }, signal })
+      if (!isFileInFolder(copied?.key, folder) || copied.key === key) {
+        throw new ApiError('Storage did not confirm a copy in the selected folder.', { code: 'INVALID_COPY_DESTINATION' })
+      }
+      return copied
     },
     async replaceFile({ key, filename, folder = '', data, signal, expectedETag }) {
       if (typeof key !== 'string' || !key) {

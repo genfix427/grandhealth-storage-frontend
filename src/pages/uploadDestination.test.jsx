@@ -5,26 +5,31 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import Dashboard from './Dashboard.jsx'
 import MyFiles from './MyFiles.jsx'
 
-const { createUploadUrl, copyFile, deleteFile, list, refetch } = vi.hoisted(() => ({
+const { createUploadUrl, copyFile, deleteFile, list, refetch, can } = vi.hoisted(() => ({
   createUploadUrl: vi.fn(),
   copyFile: vi.fn(),
   deleteFile: vi.fn(),
   list: vi.fn(),
   refetch: vi.fn(),
+  can: vi.fn(),
 }))
 const nestedFolder = 'Reports 2023/Dr Example Sleep Interpretations/'
 const foldersByPath = {
   '': ['company/Reports/', 'company/AI Lewis/'],
   'Reports/': ['company/Reports/Team A/'],
+  'AI Lewis/': ['company/AI Lewis/Destination/'],
 }
 const filesByPath = {
+  'Reports/Team A/': ['first.txt', 'second.txt'].map((name) => ({
+    key: `company/Reports/Team A/${name}`, name, size: 100, lastModified: '2026-01-01',
+  })),
   [nestedFolder]: Array.from({ length: 99 }, (_, index) => ({
     key: `company/${nestedFolder}archive-${index}.txt`, name: `archive-${index}.txt`, size: 100, lastModified: '2026-01-01',
   })),
 }
 
 vi.mock('../auth/useAuth.js', () => ({
-  useAuth: () => ({ identity: { role: 'Admin' }, can: () => true }),
+  useAuth: () => ({ identity: { role: 'Admin' }, can }),
 }))
 vi.mock('../hooks/useFiles.js', () => ({
   useFilesApi: () => ({ createUploadUrl, copyFile, deleteFile, list }),
@@ -42,6 +47,7 @@ beforeEach(() => {
   deleteFile.mockReset()
   list.mockReset()
   refetch.mockReset()
+  can.mockReset().mockReturnValue(true)
   put.mockClear()
   vi.stubGlobal('XMLHttpRequest', class {
     status = 200
@@ -182,4 +188,49 @@ it.each([
   expect(list).toHaveBeenCalledWith({ folder: 'AI Lewis/', cursor: undefined, signal: expect.any(AbortSignal) })
   expect(write).toHaveBeenCalled()
   expect(createObjectURL).not.toHaveBeenCalled()
+})
+
+describe('Dashboard copy and paste', () => {
+  it('copies a selected batch into a nested folder and retries only the files that failed', async () => {
+    const [first, second] = filesByPath['Reports/Team A/']
+    const destination = 'AI Lewis/Destination/'
+    copyFile.mockResolvedValueOnce({ ...first, key: `company/${destination}copy-1.txt` })
+      .mockRejectedValueOnce(new Error('Temporary storage failure'))
+      .mockResolvedValueOnce({ ...second, key: `company/${destination}copy-2.txt` })
+
+    const invalidate = renderPage(<Dashboard />, '/dashboard')
+    fireEvent.click(screen.getByRole('button', { name: 'Copy files' }))
+    const source = within(screen.getByRole('dialog', { name: 'Copy files' }))
+    fireEvent.click(source.getByRole('button', { name: 'Open folder Reports' }))
+    fireEvent.click(source.getByRole('button', { name: 'Open folder Team A' }))
+    const copy = source.getByRole('button', { name: 'Copy selected' })
+    expect(copy).toBeDisabled()
+    fireEvent.click(source.getByRole('checkbox', { name: 'first.txt' }))
+    fireEvent.click(source.getByRole('checkbox', { name: 'second.txt' }))
+    fireEvent.click(copy)
+
+    expect(screen.getByText('2 files ready to paste')).toBeInTheDocument()
+    expect(copyFile).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByRole('button', { name: 'Paste files' }))
+    const paste = within(screen.getByRole('dialog', { name: 'Paste files' }))
+    fireEvent.click(paste.getByRole('button', { name: 'Open folder AI Lewis' }))
+    fireEvent.click(paste.getByRole('button', { name: 'Open folder Destination' }))
+    fireEvent.click(paste.getByRole('button', { name: 'Paste here' }))
+
+    expect(await screen.findByText('1 file ready to paste')).toBeInTheDocument()
+    expect(copyFile).toHaveBeenNthCalledWith(1, first.key, destination, expect.any(AbortSignal))
+    expect(copyFile).toHaveBeenNthCalledWith(2, second.key, destination, expect.any(AbortSignal))
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: ['files', destination], exact: true })
+    fireEvent.click(paste.getByRole('button', { name: 'Paste here' }))
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Paste files' })).not.toBeInTheDocument())
+    expect(copyFile).toHaveBeenNthCalledWith(3, second.key, destination, expect.any(AbortSignal))
+    expect(copyFile).toHaveBeenCalledTimes(3)
+    expect(deleteFile).not.toHaveBeenCalled()
+  })
+
+  it('hides the workflow for users without the copy permission', () => {
+    can.mockImplementation((permission) => permission !== 'copy:files')
+    renderPage(<Dashboard />, '/dashboard')
+    expect(screen.queryByRole('button', { name: 'Copy files' })).not.toBeInTheDocument()
+  })
 })

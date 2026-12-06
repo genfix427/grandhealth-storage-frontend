@@ -12,7 +12,7 @@ import { useFilePreview } from '../hooks/useFilePreview.js'
 import { useFolderDownload } from '../hooks/useFolderDownload.js'
 import { getFileType } from '../utils/fileTypes.js'
 import { folderFromObjectKey } from '../utils/fileEditing.js'
-import { isFileInFolder, isFolderMarker, normalizeFolder, normalizeRelativeFolder } from '../utils/validators.js'
+import { isFolderMarker, normalizeFolder, normalizeRelativeFolder } from '../utils/validators.js'
 import Button from '../components/ui/Button.jsx'
 import EmptyState from '../components/ui/EmptyState.jsx'
 import ErrorState from '../components/ui/ErrorState.jsx'
@@ -102,9 +102,6 @@ export default function MyFiles() {
     setCopying(true)
     try {
       const copied = await filesApi.copyFile(copySource.key, destination)
-      if (!isFileInFolder(copied?.key, destination) || copied.key === copySource.key) {
-        throw new Error('Storage did not confirm a copy in the selected folder.')
-      }
       setCopySource(null)
       if (destination === folder) { setSearch(''); setType('all') }
       await recordFolderFiles(queryClient, destination, [copied])

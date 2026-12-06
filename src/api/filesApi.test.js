@@ -24,6 +24,20 @@ describe('files API workflows', () => {
     await createFilesApi(request).createPreviewUrl('company/reports/scan.pdf')
     expect(request).toHaveBeenCalledWith('/files/download-url', expect.objectContaining({ method: 'POST', body: { key: 'company/reports/scan.pdf' } }))
   })
+  it('accepts a copy only when storage returns a new key inside the selected folder', async () => {
+    const key = 'company/Reports/Team A/source.txt'
+    const folder = 'AI Lewis/Destination/'
+    const copied = { key: `company/${folder}copy-source.txt` }
+    const request = vi.fn()
+      .mockResolvedValueOnce(copied)
+      .mockResolvedValueOnce({ key: 'company/copy-source.txt' })
+      .mockResolvedValueOnce({ key })
+    const api = createFilesApi(request)
+    await expect(api.copyFile(key, folder)).resolves.toBe(copied)
+    expect(request).toHaveBeenCalledWith('/files/copy', expect.objectContaining({ method: 'POST', body: { key, folder } }))
+    await expect(api.copyFile(key, folder)).rejects.toMatchObject({ code: 'INVALID_COPY_DESTINATION' })
+    await expect(api.copyFile(key, 'Reports/Team A/')).rejects.toMatchObject({ code: 'INVALID_COPY_DESTINATION' })
+  })
   it('replaces the original object only when the backend returns the same key', async () => {
     const key = 'company/Report Files/Team A/uuid--Report, A.doc'
     const request = vi.fn().mockResolvedValue({ url: 'https://s3.example/upload-edit', key, ifMatch: '"original"' })

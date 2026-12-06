@@ -10,5 +10,10 @@ describe('role permissions', () => {
   })
   it('prevents Employee deletion', () => expect(hasPermission([ROLES.EMPLOYEE], PERMISSIONS.DELETE_FILES)).toBe(false))
   it('prevents ReadOnly uploads', () => expect(hasPermission([ROLES.READ_ONLY], PERMISSIONS.UPLOAD_FILES)).toBe(false))
+  it('limits the Dashboard copy and paste workflow to admins', () => {
+    expect(hasPermission([ROLES.ADMIN], PERMISSIONS.COPY_FILES)).toBe(true)
+    expect(hasPermission([ROLES.EMPLOYEE], PERMISSIONS.COPY_FILES)).toBe(false)
+    expect(hasPermission([ROLES.READ_ONLY], PERMISSIONS.COPY_FILES)).toBe(false)
+  })
   it('defaults unrecognized users to ReadOnly', () => expect(getPrimaryRole(['External'])).toBe(ROLES.READ_ONLY))
 })
