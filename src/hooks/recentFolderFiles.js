@@ -24,7 +24,17 @@ export function recordFolderFiles(client, folder, files) {
 }
 
 export function forgetFolderFile(client, folder, key) {
-  client.setQueryData(recentKey(folder), (files) => files?.filter((file) => file.key !== key))
+  forgetFolderFiles(client, folder, [key])
+}
+
+export function forgetFolderFiles(client, folder, keys) {
+  const removed = new Set(keys)
+  const keepFile = (file) => !removed.has(file.key)
+  client.setQueryData(recentKey(folder), (files) => files?.filter(keepFile))
+  client.setQueryData(['files', folder], (listing) => listing && ({
+    ...listing,
+    pages: listing.pages.map((page) => ({ ...page, files: page.files?.filter(keepFile) })),
+  }))
 }
 
 export function forgetFolderTree(client, folder) {

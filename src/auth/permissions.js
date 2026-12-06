@@ -5,6 +5,7 @@ export const PERMISSIONS = Object.freeze({
   UPLOAD_FILES: 'upload:files',
   DOWNLOAD_FILES: 'download:files',
   COPY_FILES: 'copy:files',
+  MOVE_FILES: 'move:files',
   DELETE_FILES: 'delete:files',
   DELETE_FOLDERS: 'delete:folders',
   VIEW_ADMIN: 'view:admin',

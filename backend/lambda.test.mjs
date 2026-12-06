@@ -51,6 +51,7 @@ describe.each(folders)('storage routes for %s', (folder) => {
     expect(send.mock.calls[0][0].input).toMatchObject({ Prefix: root + folder, ContinuationToken: 'first-page' })
     const preview = await call(handler, 'POST /files/download-url', { key })
     expect(preview.statusCode).toBe(200)
+    expect(JSON.parse(preview.body)).toMatchObject({ copyViaUploadUrl: true })
     expect(sign.mock.calls[0][1].input.Key).toBe(key)
     const edit = await call(handler, 'POST /files/upload-url', { replaceKey: key, size: 12, expectedETag: '"original"' })
     expect(edit.statusCode).toBe(200)
@@ -66,10 +67,10 @@ describe.each(folders)('storage routes for %s', (folder) => {
       return {}
     })
     const handler = createStorageHandler({ bucket, s3: { send } })
-    expect((await call(handler, 'POST /files/copy', { key, folder: destination }, { group: 'ReadOnly' })).statusCode).toBe(403)
+    expect((await call(handler, 'POST /files/upload-url', { copySourceKey: key, folder: destination }, { group: 'ReadOnly' })).statusCode).toBe(403)
     expect((await call(handler, 'DELETE /files', { key }, { group: 'Employee' })).statusCode).toBe(403)
     expect(send).not.toHaveBeenCalled()
-    const copy = await call(handler, 'POST /files/copy', { key, folder: destination }, { group: 'Employee' })
+    const copy = await call(handler, 'POST /files/upload-url', { copySourceKey: key, folder: destination }, { group: 'Employee' })
     const copied = JSON.parse(copy.body)
     expect(copy.statusCode).toBe(201)
     expect(copied).toMatchObject({ size: 10, name: 'Sample #1, José + %.doc' })
@@ -83,5 +84,74 @@ describe.each(folders)('storage routes for %s', (folder) => {
     expect((await call(handler, 'DELETE /folders', { folder })).statusCode).toBe(200)
     expect(send.mock.calls[3][0].input.Prefix).toBe(root + folder)
     expect(send.mock.calls[4][0].input.Delete.Objects).toEqual([{ Key: key }])
+  })
+})
+
+describe('moving existing files', () => {
+  const key = 'company/Source/Nested/Report #1.pdf'
+  const body = { moveSourceKey: key, folder: 'Destination/Nested/', moveId: '55aec4ed-664b-4186-b69f-2684b600b3ee' }
+  const missing = () => Object.assign(new Error('Not found'), { $metadata: { httpStatusCode: 404 } })
+  const source = {
+    ETag: '"source"', ContentLength: 13, ContentType: 'application/pdf',
+    Metadata: { owner: 'test' }, LastModified: new Date('2026-01-01'),
+  }
+
+  it('requires admin permission and rejects a move to the source folder', async () => {
+    const send = vi.fn()
+    const handler = createStorageHandler({ bucket, s3: { send } })
+    expect((await call(handler, 'POST /files/upload-url', body, { group: 'Employee' })).statusCode).toBe(403)
+    expect((await call(handler, 'POST /files/upload-url', { ...body, folder: 'Source/Nested/' })).statusCode).toBe(400)
+    expect(send).not.toHaveBeenCalled()
+  })
+
+  it('reuses a verified destination when retried after a failed delete or lost response', async () => {
+    const objects = new Map([[key, source]])
+    let deleteAttempts = 0
+    const send = vi.fn((command) => {
+      const input = command.input
+      if (command.constructor.name === 'HeadObjectCommand') {
+        if (!objects.has(input.Key)) throw missing()
+        return objects.get(input.Key)
+      }
+      if (command.constructor.name === 'CopyObjectCommand') {
+        expect(input).toMatchObject({
+          IfNoneMatch: '*', CopySourceIfMatch: source.ETag, MetadataDirective: 'REPLACE',
+          Metadata: { owner: 'test', 'ghs-move-source-etag': source.ETag },
+          ContentType: source.ContentType,
+        })
+        expect(decodeURIComponent(input.CopySource)).toBe(`${bucket}/${key}`)
+        objects.set(input.Key, { ...source, ETag: '"copy"', Metadata: input.Metadata })
+        return { CopyObjectResult: { ETag: '"copy"' } }
+      }
+      expect(command.constructor.name).toBe('DeleteObjectCommand')
+      expect(input).toMatchObject({ Key: key, IfMatch: source.ETag })
+      if (deleteAttempts++ === 0) throw new Error('Temporary deletion failure')
+      objects.delete(input.Key)
+      return {}
+    })
+    const handler = createStorageHandler({ bucket, s3: { send } })
+    expect((await call(handler, 'POST /files/upload-url', body)).statusCode).toBe(409)
+    expect(objects.has(key)).toBe(true)
+    expect(objects.size).toBe(2)
+
+    const retry = await call(handler, 'POST /files/upload-url', body)
+    expect(retry.statusCode).toBe(200)
+    const movedKey = JSON.parse(retry.body).key
+    expect(movedKey).toMatch(/^company\/Destination\/Nested\//u)
+    expect([...objects.keys()]).toEqual([movedKey])
+    expect(JSON.parse((await call(handler, 'POST /files/upload-url', body)).body).key).toBe(movedKey)
+    expect(send.mock.calls.filter(([command]) => command.constructor.name === 'CopyObjectCommand')).toHaveLength(1)
+    expect(deleteAttempts).toBe(2)
+  })
+
+  it('does not delete the source if the copied object cannot be verified', async () => {
+    const send = vi.fn((command) => {
+      if (command.constructor.name === 'CopyObjectCommand') return { CopyObjectResult: { ETag: '"copy"' } }
+      if (command.input.Key === key) return source
+      throw missing()
+    })
+    const handler = createStorageHandler({ bucket, s3: { send } })
+    expect((await call(handler, 'POST /files/upload-url', body)).statusCode).toBe(409)
+    expect(send.mock.calls.some(([command]) => command.constructor.name === 'DeleteObjectCommand')).toBe(false)
   })
 })

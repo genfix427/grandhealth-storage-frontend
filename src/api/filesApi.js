@@ -1,7 +1,48 @@
 import { ApiError } from './apiClient.js'
-import { isFileInFolder } from '../utils/validators.js'
+import { isFileInFolder, MAX_FILE_SIZE } from '../utils/validators.js'
 
 const conflictMessage = 'The file changed in cloud storage. Download your edits, then reopen the latest file before saving again.'
+const copySizeMessage = 'This file is empty or larger than 100 MB. Copying it requires the updated storage Lambda.'
+
+function confirmCopyDestination(result, key, folder) {
+  if (!isFileInFolder(result?.key, folder) || result.key === key) {
+    throw new ApiError('Storage did not confirm a copy in the selected folder.', { code: 'INVALID_COPY_DESTINATION' })
+  }
+}
+
+async function readCopySource(url, signal, fetchImpl) {
+  let response
+  try {
+    response = await fetchImpl(url, { signal, credentials: 'omit', cache: 'no-store' })
+  } catch (error) {
+    if (signal?.aborted) throw signal.reason
+    throw new ApiError('Could not read the source file from private storage.', { code: 'COPY_SOURCE_FETCH_FAILED' })
+  }
+  if (!response.ok) {
+    throw new ApiError('Could not download the source file to copy it.', { status: response.status, code: 'COPY_SOURCE_FETCH_FAILED' })
+  }
+
+  const reader = response.body?.getReader()
+  const chunks = []
+  let size = 0
+  try {
+    if (!reader || Number(response.headers.get('content-length')) > MAX_FILE_SIZE) {
+      throw new ApiError(copySizeMessage, { code: 'COPY_SIZE_UNSUPPORTED' })
+    }
+    for (;;) {
+      const { done, value } = await reader.read()
+      if (done) break
+      size += value.byteLength
+      if (size > MAX_FILE_SIZE) throw new ApiError(copySizeMessage, { code: 'COPY_SIZE_UNSUPPORTED' })
+      chunks.push(value)
+    }
+    if (!size) throw new ApiError(copySizeMessage, { code: 'COPY_SIZE_UNSUPPORTED' })
+    return new Blob(chunks)
+  } finally {
+    await reader?.cancel().catch(() => {})
+    reader?.releaseLock()
+  }
+}
 
 export async function putPresignedFile(url, data, { signal, ifMatch, fetchImpl = fetch } = {}) {
   let response
@@ -15,16 +56,16 @@ export async function putPresignedFile(url, data, { signal, ifMatch, fetchImpl =
     })
   } catch (cause) {
     if (cause?.name === 'AbortError') throw cause
-    throw new ApiError('Unable to upload the edited file. Check your connection.', { code: 'NETWORK_ERROR' })
+    throw new ApiError('Unable to upload the file to private storage. Check your connection.', { code: 'NETWORK_ERROR' })
   }
-  if ([404, 409, 412].includes(response.status)) {
+  if (ifMatch && [404, 409, 412].includes(response.status)) {
     throw new ApiError(conflictMessage, { status: response.status, code: 'REPLACEMENT_CONFLICT' })
   }
-  if (!response.ok) throw new ApiError('The edited file could not be saved to secure storage.', { status: response.status, code: 'S3_UPLOAD_FAILED' })
+  if (!response.ok) throw new ApiError('The file could not be saved to private storage.', { status: response.status, code: 'S3_UPLOAD_FAILED' })
   return { etag: response.headers.get('etag') }
 }
 
-export function createFilesApi(apiRequest, putImpl = putPresignedFile) {
+export function createFilesApi(apiRequest, putImpl = putPresignedFile, fetchImpl = fetch) {
   return {
     list({ folder = '', cursor, signal } = {}) {
       const params = new URLSearchParams()
@@ -43,11 +84,39 @@ export function createFilesApi(apiRequest, putImpl = putPresignedFile) {
       return apiRequest('/files/download-url', { method: 'POST', body: { key }, signal })
     },
     async copyFile(key, folder, signal) {
-      const copied = await apiRequest('/files/copy', { method: 'POST', body: { key, folder }, signal })
-      if (!isFileInFolder(copied?.key, folder) || copied.key === key) {
-        throw new ApiError('Storage did not confirm a copy in the selected folder.', { code: 'INVALID_COPY_DESTINATION' })
+      const source = await apiRequest('/files/download-url', { method: 'POST', body: { key }, signal })
+      if (source?.copyViaUploadUrl === true) {
+        const copied = await apiRequest('/files/upload-url', {
+          method: 'POST', body: { copySourceKey: key, folder }, signal,
+        })
+        confirmCopyDestination(copied, key, folder)
+        return copied
       }
-      return copied
+
+      // Older deployments already support private downloads and uploads.
+      if (!source?.url) throw new ApiError('Storage did not return a download link for the source file.', { code: 'COPY_SOURCE_MISSING' })
+      const filename = source.filename || key.slice(key.lastIndexOf('/') + 1)
+      const data = await readCopySource(source.url, signal, fetchImpl)
+      const target = await apiRequest('/files/upload-url', {
+        method: 'POST', body: { filename, folder, size: data.size }, signal,
+      })
+      confirmCopyDestination(target, key, folder)
+      if (!target.url) throw new ApiError('Storage did not return an upload link for the copy.', { code: 'INVALID_UPLOAD_RESPONSE' })
+      await putImpl(target.url, data, { signal })
+      return { key: target.key, name: target.filename || filename, size: data.size, lastModified: new Date().toISOString() }
+    },
+    async moveFile(key, folder, moveId, signal) {
+      const source = await apiRequest('/files/download-url', { method: 'POST', body: { key }, signal })
+      if (source?.moveViaUploadUrl !== true) {
+        throw new ApiError('File moves require the updated storage Lambda.', { code: 'MOVE_UNAVAILABLE' })
+      }
+      const moved = await apiRequest('/files/upload-url', {
+        method: 'POST', body: { moveSourceKey: key, folder, moveId }, signal,
+      })
+      if (!isFileInFolder(moved?.key, folder) || moved.key === key) {
+        throw new ApiError('Storage did not confirm the move to the selected folder.', { code: 'INVALID_MOVE_DESTINATION' })
+      }
+      return moved
     },
     async replaceFile({ key, filename, folder = '', data, signal, expectedETag }) {
       if (typeof key !== 'string' || !key) {

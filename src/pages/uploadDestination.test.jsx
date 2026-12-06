@@ -5,9 +5,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import Dashboard from './Dashboard.jsx'
 import MyFiles from './MyFiles.jsx'
 
-const { createUploadUrl, copyFile, deleteFile, list, refetch, can } = vi.hoisted(() => ({
+const { createUploadUrl, copyFile, moveFile, deleteFile, list, refetch, can } = vi.hoisted(() => ({
   createUploadUrl: vi.fn(),
   copyFile: vi.fn(),
+  moveFile: vi.fn(),
   deleteFile: vi.fn(),
   list: vi.fn(),
   refetch: vi.fn(),
@@ -32,7 +33,7 @@ vi.mock('../auth/useAuth.js', () => ({
   useAuth: () => ({ identity: { role: 'Admin' }, can }),
 }))
 vi.mock('../hooks/useFiles.js', () => ({
-  useFilesApi: () => ({ createUploadUrl, copyFile, deleteFile, list }),
+  useFilesApi: () => ({ createUploadUrl, copyFile, moveFile, deleteFile, list }),
   useFiles: (folder) => ({
     refetch, hasNextPage: folder === nestedFolder,
     data: { pages: [{ files: filesByPath[folder] || [], folders: foldersByPath[folder] || [] }] },
@@ -44,6 +45,7 @@ const put = vi.fn()
 beforeEach(() => {
   createUploadUrl.mockReset()
   copyFile.mockReset()
+  moveFile.mockReset()
   deleteFile.mockReset()
   list.mockReset()
   refetch.mockReset()
@@ -233,4 +235,51 @@ describe('Dashboard copy and paste', () => {
     renderPage(<Dashboard />, '/dashboard')
     expect(screen.queryByRole('button', { name: 'Copy files' })).not.toBeInTheDocument()
   })
+})
+
+it('moves selected files from the open My Files folder and retries only the incomplete move', async () => {
+  const [first, second] = filesByPath['Reports/Team A/']
+  const source = 'Reports/Team A/'
+  const destination = 'AI Lewis/Destination/'
+  moveFile.mockResolvedValueOnce({ ...first, key: `company/${destination}move-1.txt` })
+    .mockRejectedValueOnce(new Error('Source removal could not be confirmed'))
+    .mockResolvedValueOnce({ ...second, key: `company/${destination}move-2.txt` })
+
+  const invalidate = renderPage(<MyFiles />, `/files?${new URLSearchParams({ folder: source })}`)
+  fireEvent.click(screen.getByRole('button', { name: 'Move files' }))
+  const selection = within(screen.getByRole('dialog', { name: 'Move files' }))
+  fireEvent.click(selection.getByRole('checkbox', { name: 'first.txt' }))
+  fireEvent.click(selection.getByRole('checkbox', { name: 'second.txt' }))
+  fireEvent.click(selection.getByRole('button', { name: 'Choose destination' }))
+  const picker = within(screen.getByRole('dialog', { name: 'Move files' }))
+  fireEvent.click(picker.getByRole('button', { name: 'Open folder AI Lewis' }))
+  fireEvent.click(picker.getByRole('button', { name: 'Open folder Destination' }))
+  fireEvent.click(picker.getByRole('button', { name: 'Move here' }))
+
+  expect(await screen.findByText('1 file ready to move')).toBeInTheDocument()
+  expect(moveFile).toHaveBeenNthCalledWith(1, first.key, destination, expect.any(String), expect.any(AbortSignal))
+  expect(moveFile).toHaveBeenNthCalledWith(2, second.key, destination, expect.any(String), expect.any(AbortSignal))
+  expect(invalidate).toHaveBeenCalledWith({ queryKey: ['files', source], exact: true })
+  expect(invalidate).toHaveBeenCalledWith({ queryKey: ['files', destination], exact: true })
+
+  const retryId = moveFile.mock.calls[1][2]
+  fireEvent.click(picker.getByRole('button', { name: 'Move here' }))
+  await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Move files' })).not.toBeInTheDocument())
+  expect(moveFile).toHaveBeenNthCalledWith(3, second.key, destination, retryId, expect.any(AbortSignal))
+  expect(moveFile).toHaveBeenCalledTimes(3)
+  expect(copyFile).not.toHaveBeenCalled()
+  expect(deleteFile).not.toHaveBeenCalled()
+})
+
+it('opens the destination picker directly from a file’s Move action', async () => {
+  const file = filesByPath['Reports/Team A/'][0]
+  moveFile.mockResolvedValue({ ...file, key: 'company/AI Lewis/moved-first.txt' })
+  renderPage(<MyFiles />, '/files?folder=Reports%2FTeam+A%2F')
+  fireEvent.click(screen.getByRole('button', { name: 'Actions for first.txt' }))
+  fireEvent.click(screen.getByRole('menuitem', { name: 'Move file' }))
+  const picker = within(screen.getByRole('dialog', { name: 'Move files' }))
+  fireEvent.click(picker.getByRole('button', { name: 'Open folder AI Lewis' }))
+  fireEvent.click(picker.getByRole('button', { name: 'Move here' }))
+  await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Move files' })).not.toBeInTheDocument())
+  expect(moveFile).toHaveBeenCalledWith(file.key, 'AI Lewis/', expect.any(String), expect.any(AbortSignal))
 })

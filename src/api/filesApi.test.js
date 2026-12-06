@@ -24,19 +24,82 @@ describe('files API workflows', () => {
     await createFilesApi(request).createPreviewUrl('company/reports/scan.pdf')
     expect(request).toHaveBeenCalledWith('/files/download-url', expect.objectContaining({ method: 'POST', body: { key: 'company/reports/scan.pdf' } }))
   })
-  it('accepts a copy only when storage returns a new key inside the selected folder', async () => {
+  it('uses the deployed upload route for server-side copies and checks the destination', async () => {
     const key = 'company/Reports/Team A/source.txt'
     const folder = 'AI Lewis/Destination/'
     const copied = { key: `company/${folder}copy-source.txt` }
     const request = vi.fn()
+      .mockResolvedValueOnce({ copyViaUploadUrl: true })
       .mockResolvedValueOnce(copied)
+      .mockResolvedValueOnce({ copyViaUploadUrl: true })
       .mockResolvedValueOnce({ key: 'company/copy-source.txt' })
+      .mockResolvedValueOnce({ copyViaUploadUrl: true })
       .mockResolvedValueOnce({ key })
-    const api = createFilesApi(request)
+    const fetchImpl = vi.fn()
+    const api = createFilesApi(request, vi.fn(), fetchImpl)
     await expect(api.copyFile(key, folder)).resolves.toBe(copied)
-    expect(request).toHaveBeenCalledWith('/files/copy', expect.objectContaining({ method: 'POST', body: { key, folder } }))
+    expect(request).toHaveBeenNthCalledWith(2, '/files/upload-url', expect.objectContaining({ method: 'POST', body: { copySourceKey: key, folder } }))
+    expect(fetchImpl).not.toHaveBeenCalled()
     await expect(api.copyFile(key, folder)).rejects.toMatchObject({ code: 'INVALID_COPY_DESTINATION' })
     await expect(api.copyFile(key, 'Reports/Team A/')).rejects.toMatchObject({ code: 'INVALID_COPY_DESTINATION' })
+  })
+  it('copies the exact bytes using existing signed routes on an older deployment', async () => {
+    const key = 'company/AASM 2023/AI Lewis/MSDS Index/Thumbs.db'
+    const folder = 'AASM 2023/AI Lewis/Upload/'
+    const destination = `company/${folder}id-Thumbs.db`
+    const bytes = Uint8Array.of(0, 255, 13, 10, 128)
+    const request = vi.fn()
+      .mockResolvedValueOnce({ url: 'https://s3.example/source', filename: 'Thumbs.db' })
+      .mockResolvedValueOnce({ url: 'https://s3.example/copy', key: destination })
+    const fetchImpl = vi.fn().mockResolvedValue(new Response(bytes))
+    const put = vi.fn()
+    const signal = new AbortController().signal
+
+    await expect(createFilesApi(request, put, fetchImpl).copyFile(key, folder, signal)).resolves.toMatchObject({
+      key: destination, name: 'Thumbs.db', size: bytes.byteLength,
+    })
+    expect(request.mock.calls.map(([path, { body }]) => [path, body])).toEqual([
+      ['/files/download-url', { key }],
+      ['/files/upload-url', { filename: 'Thumbs.db', folder, size: bytes.byteLength }],
+    ])
+    expect(fetchImpl).toHaveBeenCalledWith('https://s3.example/source', { signal, credentials: 'omit', cache: 'no-store' })
+    expect(put).toHaveBeenCalledWith('https://s3.example/copy', expect.any(Blob), { signal })
+    expect(new Uint8Array(await put.mock.calls[0][1].arrayBuffer())).toEqual(bytes)
+  })
+  it('does not write when an older deployment signs a different destination', async () => {
+    const request = vi.fn()
+      .mockResolvedValueOnce({ url: 'https://s3.example/source', filename: 'sample.txt' })
+      .mockResolvedValueOnce({ url: 'https://s3.example/wrong', key: 'company/uuid-sample.txt' })
+    const put = vi.fn()
+    const api = createFilesApi(request, put, async () => new Response('file'))
+    await expect(api.copyFile('company/Source/sample.txt', 'Team A/Nested/')).rejects.toMatchObject({ code: 'INVALID_COPY_DESTINATION' })
+    expect(put).not.toHaveBeenCalled()
+  })
+  it('rejects an oversized source before requesting an upload on an older deployment', async () => {
+    const request = vi.fn().mockResolvedValue({ url: 'https://s3.example/source' })
+    const response = new Response('sample', { headers: { 'content-length': String(101 * 1024 * 1024) } })
+    const put = vi.fn()
+    const api = createFilesApi(request, put, async () => response)
+    await expect(api.copyFile('company/Source/sample.txt', 'Destination/')).rejects.toMatchObject({ code: 'COPY_SIZE_UNSUPPORTED' })
+    expect(request).toHaveBeenCalledOnce()
+    expect(put).not.toHaveBeenCalled()
+  })
+  it('moves through the existing upload route using the same operation ID on retry', async () => {
+    const key = 'company/Source/report.txt'
+    const folder = 'Destination/Nested/'
+    const moveId = '55aec4ed-664b-4186-b69f-2684b600b3ee'
+    const record = { key: 'company/Destination/Nested/moved-report.txt' }
+    const request = vi.fn().mockResolvedValueOnce({ moveViaUploadUrl: true }).mockResolvedValueOnce(record)
+    await expect(createFilesApi(request).moveFile(key, folder, moveId)).resolves.toBe(record)
+    expect(request).toHaveBeenNthCalledWith(2, '/files/upload-url', expect.objectContaining({
+      method: 'POST', body: { moveSourceKey: key, folder, moveId },
+    }))
+  })
+  it('does not attempt to remove a source on an older deployed Lambda', async () => {
+    const request = vi.fn().mockResolvedValue({ url: 'https://s3.example/source' })
+    await expect(createFilesApi(request).moveFile('company/Source/report.txt', 'Destination/', 'move'))
+      .rejects.toMatchObject({ code: 'MOVE_UNAVAILABLE' })
+    expect(request).toHaveBeenCalledOnce()
   })
   it('replaces the original object only when the backend returns the same key', async () => {
     const key = 'company/Report Files/Team A/uuid--Report, A.doc'

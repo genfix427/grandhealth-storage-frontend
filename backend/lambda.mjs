@@ -1,4 +1,4 @@
-import { randomUUID } from 'node:crypto'
+import { createHash, randomUUID } from 'node:crypto'
 import {
   S3Client,
   ListObjectsV2Command,
@@ -81,6 +81,14 @@ function getOriginalFilename(key) {
   return key.slice(key.lastIndexOf('/') + 1).replace(UUID_PREFIX, '')
 }
 
+function copySourcePath(bucket, key) {
+  return `${bucket}/${key.split('/').map((segment) => encodeURIComponent(segment)).join('/')}`
+}
+
+function validETag(value) {
+  return typeof value === 'string' && /^"[^"\s]+"$/u.test(value)
+}
+
 function getDownloadDisposition(filename) {
   const encoded = encodeURIComponent(filename).replace(/['()*]/g, (character) =>
     `%${character.charCodeAt(0).toString(16).toUpperCase()}`,
@@ -119,6 +127,80 @@ export function createStorageHandler({
       folders: (result.CommonPrefixes || []).map((item) => item.Prefix),
       nextCursor: result.NextContinuationToken || null,
     }
+  }
+
+  async function headIfPresent(key) {
+    try {
+      return await s3.send(new HeadObjectCommand({ Bucket: bucket, Key: key }))
+    } catch (error) {
+      if (error?.$metadata?.httpStatusCode === 404) return null
+      throw error
+    }
+  }
+
+  async function moveFile({ moveSourceKey: key, moveId, folder = '' }) {
+    if (!validFileKey(key) || getOriginalFilename(key) === '.folder' || !validFolder(folder)
+      || typeof moveId !== 'string' || moveId.length !== 36 || !UUID_PREFIX.test(`${moveId}-`)) {
+      return json(400, { error: 'Invalid source file, destination folder, or move ID.' })
+    }
+    if (key.slice(0, key.lastIndexOf('/') + 1) === ROOT + folder) {
+      return json(400, { error: 'Choose a different destination folder.' })
+    }
+
+    const name = getOriginalFilename(key)
+    const fingerprint = createHash('sha256').update(JSON.stringify([key, moveId])).digest('hex')
+    const destinationId = fingerprint.replace(/^(........)(....)(....)(....)(............).*$/u, '$1-$2-$3-$4-$5')
+    const destination = `${ROOT}${folder}${destinationId}-${name}`
+    if (Buffer.byteLength(destination) > MAX_KEY_BYTES) return json(400, { error: 'The folder path and filename are too long together.' })
+
+    const [source, existing] = await Promise.all([headIfPresent(key), headIfPresent(destination)])
+    if (!source && !existing) return json(404, { error: 'The source file no longer exists in storage.' })
+    let target = existing
+    if (!target) {
+      if (!validETag(source.ETag)) return json(409, { error: 'Storage could not verify the source file version.' })
+      const result = await s3.send(new CopyObjectCommand({
+        Bucket: bucket,
+        Key: destination,
+        CopySource: copySourcePath(bucket, key),
+        CopySourceIfMatch: source.ETag,
+        IfNoneMatch: '*',
+        MetadataDirective: 'REPLACE',
+        Metadata: {
+          ...source.Metadata,
+          'ghs-move-id': fingerprint,
+          'ghs-move-source-etag': source.ETag,
+          'ghs-move-source-date': source.LastModified?.toISOString() || '',
+        },
+        ContentType: source.ContentType,
+        ContentEncoding: source.ContentEncoding,
+        ContentLanguage: source.ContentLanguage,
+        ContentDisposition: source.ContentDisposition,
+        CacheControl: source.CacheControl,
+        Expires: source.Expires,
+        WebsiteRedirectLocation: source.WebsiteRedirectLocation,
+      }))
+      target = await headIfPresent(destination)
+      if (!target || !validETag(result.CopyObjectResult?.ETag) || target.ETag !== result.CopyObjectResult.ETag) {
+        return json(409, { error: 'Storage could not verify the destination copy. Retry in the same folder.' })
+      }
+    }
+
+    const sourceETag = target.Metadata?.['ghs-move-source-etag']
+    if (target.Metadata?.['ghs-move-id'] !== fingerprint || !validETag(sourceETag)) {
+      return json(409, { error: 'The destination already contains a different file.' })
+    }
+    if (source) {
+      if (source.ETag !== sourceETag || source.ContentLength !== target.ContentLength
+        || (source.LastModified?.toISOString() || '') !== target.Metadata['ghs-move-source-date']) {
+        return json(409, { error: 'The source file changed. The destination copy was kept.' })
+      }
+      try {
+        await s3.send(new DeleteObjectCommand({ Bucket: bucket, Key: key, IfMatch: sourceETag }))
+      } catch {
+        return json(409, { error: 'The destination copy was verified, but source removal could not be confirmed. Retry in the same folder.' })
+      }
+    }
+    return json(200, { key: destination, name, size: target.ContentLength, lastModified: target.LastModified ?? new Date().toISOString() })
   }
 
   async function deleteFolder(folder) {
@@ -173,6 +255,32 @@ export function createStorageHandler({
         return json(400, { error: 'Invalid JSON' })
       }
 
+      if (route === 'POST /files/upload-url' && Object.hasOwn(body, 'moveSourceKey')) {
+        if (!isAdmin) return json(403, { error: 'Only administrators can move files.' })
+        return await moveFile(body)
+      }
+
+      const copyViaUpload = route === 'POST /files/upload-url' && Object.hasOwn(body, 'copySourceKey')
+      if (route === 'POST /files/copy' || copyViaUpload) {
+        if (!canWrite) return json(403, { error: 'Copy permission denied' })
+        const key = copyViaUpload ? body.copySourceKey : body.key
+        const { folder = '' } = body
+        if (!validFileKey(key) || getOriginalFilename(key) === '.folder' || !validFolder(folder)) {
+          return json(400, { error: 'Invalid source file or destination folder' })
+        }
+        const name = getOriginalFilename(key)
+        const destination = `${ROOT}${folder}${randomUUID()}-${name}`
+        if (Buffer.byteLength(destination) > MAX_KEY_BYTES) return json(400, { error: 'The folder path and filename are too long together.' })
+        const metadata = await s3.send(new HeadObjectCommand({ Bucket: bucket, Key: key }))
+        const result = await s3.send(new CopyObjectCommand({
+          Bucket: bucket, Key: destination, CopySource: copySourcePath(bucket, key), CopySourceIfMatch: metadata.ETag,
+        }))
+        return json(201, {
+          key: destination, name, size: metadata.ContentLength,
+          lastModified: result.CopyObjectResult?.LastModified ?? new Date().toISOString(),
+        })
+      }
+
       if (route === 'POST /files/upload-url') {
         if (!canWrite) return json(403, { error: 'Upload permission denied' })
         const { filename, folder = '', size } = body
@@ -186,26 +294,6 @@ export function createStorageHandler({
         return json(200, { url, key, filename, expiresIn: EXPIRES_IN })
       }
 
-      if (route === 'POST /files/copy') {
-        if (!canWrite) return json(403, { error: 'Copy permission denied' })
-        const { key, folder = '' } = body
-        if (!validFileKey(key) || getOriginalFilename(key) === '.folder' || !validFolder(folder)) {
-          return json(400, { error: 'Invalid source file or destination folder' })
-        }
-        const name = getOriginalFilename(key)
-        const destination = `${ROOT}${folder}${randomUUID()}-${name}`
-        if (Buffer.byteLength(destination) > MAX_KEY_BYTES) return json(400, { error: 'The folder path and filename are too long together.' })
-        const metadata = await s3.send(new HeadObjectCommand({ Bucket: bucket, Key: key }))
-        const source = key.split('/').map((segment) => encodeURIComponent(segment)).join('/')
-        const result = await s3.send(new CopyObjectCommand({
-          Bucket: bucket, Key: destination, CopySource: `${bucket}/${source}`, CopySourceIfMatch: metadata.ETag,
-        }))
-        return json(201, {
-          key: destination, name, size: metadata.ContentLength,
-          lastModified: result.CopyObjectResult?.LastModified ?? new Date().toISOString(),
-        })
-      }
-
       if (route === 'POST /files/download-url') {
         const { key } = body
         if (!validFileKey(key)) return json(400, { error: 'Invalid file key' })
@@ -214,7 +302,7 @@ export function createStorageHandler({
           Bucket: bucket, Key: key, ResponseContentDisposition: getDownloadDisposition(filename),
         })
         const url = await sign(s3, command, { expiresIn: EXPIRES_IN })
-        return json(200, { url, filename, expiresIn: EXPIRES_IN })
+        return json(200, { url, filename, expiresIn: EXPIRES_IN, copyViaUploadUrl: canWrite, moveViaUploadUrl: isAdmin })
       }
 
       if (route === 'DELETE /files') {
