@@ -1,14 +1,15 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import Dashboard from './Dashboard.jsx'
 import MyFiles from './MyFiles.jsx'
 
-const { createUploadUrl, copyFile, deleteFile, refetch } = vi.hoisted(() => ({
+const { createUploadUrl, copyFile, deleteFile, list, refetch } = vi.hoisted(() => ({
   createUploadUrl: vi.fn(),
   copyFile: vi.fn(),
   deleteFile: vi.fn(),
+  list: vi.fn(),
   refetch: vi.fn(),
 }))
 const nestedFolder = 'Reports 2023/Dr Example Sleep Interpretations/'
@@ -26,7 +27,7 @@ vi.mock('../auth/useAuth.js', () => ({
   useAuth: () => ({ identity: { role: 'Admin' }, can: () => true }),
 }))
 vi.mock('../hooks/useFiles.js', () => ({
-  useFilesApi: () => ({ createUploadUrl, copyFile, deleteFile }),
+  useFilesApi: () => ({ createUploadUrl, copyFile, deleteFile, list }),
   useFiles: (folder) => ({
     refetch, hasNextPage: folder === nestedFolder,
     data: { pages: [{ files: filesByPath[folder] || [], folders: foldersByPath[folder] || [] }] },
@@ -39,6 +40,7 @@ beforeEach(() => {
   createUploadUrl.mockReset()
   copyFile.mockReset()
   deleteFile.mockReset()
+  list.mockReset()
   refetch.mockReset()
   put.mockClear()
   vi.stubGlobal('XMLHttpRequest', class {
@@ -156,4 +158,21 @@ describe('upload destination', () => {
     fireEvent.click(deleteButton)
     expect(deleteFile).toHaveBeenCalledWith(source.key)
   })
+})
+
+it.each([
+  ['Dashboard', <Dashboard />, '/dashboard'],
+  ['My Files', <MyFiles />, '/files'],
+])('downloads the selected folder from %s', async (_page, page, path) => {
+  const write = vi.fn()
+  const close = vi.fn()
+  const save = vi.fn().mockResolvedValue({ createWritable: async () => new WritableStream({ write, close }) })
+  vi.stubGlobal('showSaveFilePicker', save)
+  list.mockResolvedValue({ files: [], folders: [] })
+  renderPage(page, path)
+  fireEvent.click(screen.getByRole('button', { name: 'Download folder AI Lewis' }))
+  expect(save).toHaveBeenCalledWith(expect.objectContaining({ suggestedName: 'AI Lewis.zip' }))
+  await waitFor(() => expect(close).toHaveBeenCalledOnce())
+  expect(list).toHaveBeenCalledWith({ folder: 'AI Lewis/', cursor: undefined, signal: expect.any(AbortSignal) })
+  expect(write).toHaveBeenCalled()
 })
