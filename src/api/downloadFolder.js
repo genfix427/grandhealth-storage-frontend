@@ -75,9 +75,14 @@ export async function downloadFolderArchive(filesApi, folder, { signal, writable
     }
 
     signal?.throwIfAborted()
-    const archive = await writer.close(undefined, { preventClose: Boolean(writable) })
+    if (writable) {
+      await writer.close(undefined, { preventClose: true })
+      signal?.throwIfAborted()
+      await writable.close()
+      return
+    }
+    const archive = await writer.close()
     signal?.throwIfAborted()
-    if (writable) await writable.close()
     return archive
   } catch (error) {
     if (destination) await destination.abort(error).catch(() => {})

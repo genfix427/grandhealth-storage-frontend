@@ -42,7 +42,7 @@ export function useFolderDownload(filesApi) {
         }),
       })
 
-      if (archive) {
+      if (!writable) {
         const url = URL.createObjectURL(archive)
         const link = document.createElement('a')
         link.href = url

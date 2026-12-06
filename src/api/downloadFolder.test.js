@@ -58,6 +58,29 @@ describe('folder download', () => {
     expect(close).not.toHaveBeenCalled()
   })
 
+  it('saves a valid ZIP directly to the selected file and returns no browser download payload', async () => {
+    const chunks = []
+    const close = vi.fn()
+    const writable = new WritableStream({ write: (chunk) => chunks.push(chunk), close })
+    const nestedFolder = `${folder}Scans/`
+    const api = {
+      list: vi.fn()
+        .mockResolvedValueOnce({ files: [], folders: [`company/${nestedFolder}`] })
+        .mockResolvedValueOnce({ files: [file('scan.txt', `company/${nestedFolder}scan.txt`)] }),
+      createDownloadUrl: vi.fn().mockResolvedValue({ url: 'https://s3.example/test' }),
+    }
+
+    await expect(downloadFolderArchive(api, folder, {
+      writable, fetchImpl: async () => new Response('Saved file content'),
+    })).resolves.toBeUndefined()
+    expect(close).toHaveBeenCalledOnce()
+    const reader = new ZipReader(new BlobReader(new Blob(chunks, { type: 'application/zip' })))
+    const entries = await reader.getEntries()
+    expect(entries.map(({ filename }) => filename)).toEqual(['Team A/', 'Team A/Scans/', 'Team A/Scans/scan.txt'])
+    expect(await entries[2].getData(new TextWriter())).toBe('Saved file content')
+    await reader.close()
+  })
+
   it('only signs files inside the selected folder', async () => {
     const api = {
       list: vi.fn().mockResolvedValue({ files: [file('outside.txt', 'company/Reports 2023/Team B/outside.txt')] }),
