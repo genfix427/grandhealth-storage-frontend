@@ -60,10 +60,11 @@ export default function FileEditorModal({ file, kind, filesApi, onClose, onDownl
   const originalETagRef = useRef(null)
   const savedKeyRef = useRef(file.key)
   const upgradeOperation = useRef(null)
-  const [desktopMode, setDesktopMode] = useState(false)
-  const direct = canEditInBrowser(kind) && !desktopMode
+  const originalDownload = useRef(null)
   const legacyWord = kind === PREVIEW_KINDS.LEGACY_DOC
   const word = kind === PREVIEW_KINDS.DOCX || legacyWord
+  const [desktopMode, setDesktopMode] = useState(word)
+  const direct = canEditInBrowser(kind) && !desktopMode
   const outputName = legacyWord ? file.name.replace(/\.doc$/i, '.docx') : file.name
   const [status, setStatus] = useState(direct ? 'loading' : 'ready')
   const [wordLoadingMessage, setWordLoadingMessage] = useState('')
@@ -71,6 +72,7 @@ export default function FileEditorModal({ file, kind, filesApi, onClose, onDownl
   const [error, setError] = useState('')
   const [dirty, setDirty] = useState(false)
   const [saving, setSaving] = useState(false)
+  const [downloadingOriginal, setDownloadingOriginal] = useState(false)
   const [savedName, setSavedName] = useState('')
   const [text, setText] = useState('')
   const [originalText, setOriginalText] = useState('')
@@ -79,6 +81,8 @@ export default function FileEditorModal({ file, kind, filesApi, onClose, onDownl
   const [sheetSearch, setSheetSearch] = useState('')
   const [revisedFile, setRevisedFile] = useState(null)
   const [failedSaveExport, setFailedSaveExport] = useState(null)
+
+  useEffect(() => () => originalDownload.current?.abort(), [])
 
   useEffect(() => {
     if (!direct) return undefined
@@ -212,6 +216,43 @@ export default function FileEditorModal({ file, kind, filesApi, onClose, onDownl
     onClose()
   }
 
+  const downloadForWord = async () => {
+    if (originalDownload.current || saving) return
+    if (Number(file.size) > MAX_FILE_SIZE) return onDownload(file)
+    const controller = new AbortController()
+    const { signal } = controller
+    originalDownload.current = controller
+    setDownloadingOriginal(true)
+    setError('')
+    setSavedName('')
+    try {
+      const source = await filesApi.createPreviewUrl(file.key, signal)
+      if (!source?.url) throw new Error('PREVIEW_FETCH_FAILED')
+      const { buffer, etag } = await fetchPreviewContent(source.url, { signal, maxBytes: MAX_FILE_SIZE })
+      signal.throwIfAborted()
+      originalETagRef.current = etag
+      downloadBlob(new Blob([buffer], { type: legacyWord ? 'application/msword' : DOCX_MIME }), file.name)
+    } catch (cause) {
+      if (!signal.aborted) setError(previewErrorMessage(cause))
+    } finally {
+      originalDownload.current = null
+      if (!signal.aborted) setDownloadingOriginal(false)
+    }
+  }
+
+  const switchWordEditor = (useDesktop) => {
+    if (saving || downloadingOriginal) return
+    if (dirty && !window.confirm('Discard the unsaved revision and switch editors?')) return
+    setDirty(false)
+    setSavedName('')
+    setRevisedFile(null)
+    setFailedSaveExport(null)
+    upgradeOperation.current = null
+    setError('')
+    setStatus(useDesktop ? 'ready' : 'loading')
+    setDesktopMode(useDesktop)
+  }
+
   useEffect(() => {
     const keydown = (event) => {
       if (event.key === 'Escape') { event.stopImmediatePropagation(); requestClose() }
@@ -263,10 +304,10 @@ export default function FileEditorModal({ file, kind, filesApi, onClose, onDownl
   }
 
   const save = async (downloadAfterSave = false) => {
-    if (saving) return
+    if (saving || downloadingOriginal) return
     setError('')
     if (direct && kind === PREVIEW_KINDS.TEXT && !validateText()) return
-    const overwriteWarning = recoveredWord
+    const overwriteWarning = direct && recoveredWord
       ? 'This replaces the original with the recovered content. Some formatting, headers, images, or embedded objects may be missing.'
       : 'This saves over the existing cloud file and cannot be undone unless S3 versioning is enabled.'
     const upgrading = legacyWord && savedKeyRef.current === file.key
@@ -339,7 +380,7 @@ export default function FileEditorModal({ file, kind, filesApi, onClose, onDownl
 
   return <section className="file-editor-modal" role="dialog" aria-modal="true" aria-label={`Edit ${file.name}`}>
     <header className="file-editor-header">
-      <div><span><FilePenLine size={18} />{direct ? 'Browser editor' : 'Native app workflow'}</span><h2>{file.name}</h2><p>{legacyWord ? <>Saving upgrades this document to <strong>{outputName}</strong> in the same folder.</> : <>Saving replaces <strong>{file.name}</strong> in secure storage.</>}</p></div>
+      <div><span><FilePenLine size={18} />{direct ? 'Browser editor' : word ? 'Microsoft Word desktop' : 'Native app workflow'}</span><h2>{file.name}</h2><p>{legacyWord ? <>Saving upgrades this document to <strong>{outputName}</strong> in the same folder.</> : <>Saving replaces <strong>{file.name}</strong> in secure storage.</>}</p></div>
       <button onClick={requestClose} disabled={saving} aria-label="Close editor"><X size={22} /></button>
     </header>
 
@@ -353,7 +394,7 @@ export default function FileEditorModal({ file, kind, filesApi, onClose, onDownl
       <PreviewLoading label={wordLoadingMessage || (legacyWord ? 'Opening legacy Word editor. The first load may take a minute…' : 'Preparing secure editor…')} />
     </div>}
     {direct && status === 'error' && <div className="external-editor-workflow">
-      <Button variant="secondary" onClick={() => { setError(''); setStatus('ready'); setDesktopMode(true) }}>Use desktop editing</Button>
+      <Button variant="secondary" onClick={() => switchWordEditor(true)}>Use desktop editing</Button>
     </div>}
       {direct && kind === PREVIEW_KINDS.TEXT && status === 'ready' && <div className="file-editor-text-wrap" inert={saving}>
         <div className="file-editor-status"><span>{text.split('\n').length.toLocaleString()} lines</span><span>{text.length.toLocaleString()} characters</span><span>{dirty ? 'Unsaved changes' : 'No unsaved changes'}</span></div>
@@ -374,13 +415,23 @@ export default function FileEditorModal({ file, kind, filesApi, onClose, onDownl
 
       {!direct && <div className="external-editor-workflow" inert={saving}>
         <div className="external-editor-steps">
-          <article><b>1</b><div><strong>Download the file</strong><p>Open it in your desktop application and make your changes.</p><Button variant="secondary" onClick={() => onDownload(file)}><Download size={17} />Download file</Button></div></article>
-          <article><b>2</b><div><strong>Select your revised file</strong><p>{legacyWord ? 'In Word, save your revision as a Word Document (.docx).' : 'Keep the same file extension.'}</p>
-            <Button variant="secondary" onClick={() => inputRef.current?.click()}><Upload size={17} />Choose revised file</Button>
-            <input ref={inputRef} type="file" hidden accept={getFileExtension(outputName) ? `.${getFileExtension(outputName)}` : undefined} onChange={(event) => { selectRevision(event.target.files?.[0]); event.target.value = '' }} />
-            {revisedFile && <span className="selected-revision"><CheckCircle2 size={16} /><strong>{revisedFile.name}</strong> · {formatBytes(revisedFile.size)}</span>}
+          <article><b>1</b><div><strong>{word ? 'Open the original in Microsoft Word' : 'Download the file'}</strong><p>{word ? 'Download the file and open it in your installed Word app to view the original layout and make edits.' : 'Open it in your desktop application and make your changes.'}</p>
+            <Button variant="secondary" disabled={downloadingOriginal || (word && dirty)} loading={downloadingOriginal} onClick={word ? downloadForWord : () => onDownload(file)}><Download size={17} />{word ? 'Download for Word' : 'Download file'}</Button>
           </div></article>
-          <article><b>3</b><div><strong>Replace the existing file</strong><p>The revised file is saved to the same workspace folder.</p></div></article>
+          <article><b>2</b><div><strong>Select your revised file</strong><p>{word ? 'In Word, save your revision as a Word Document (.docx).' : 'Keep the same file extension.'}</p>
+            <Button variant="secondary" disabled={downloadingOriginal} onClick={() => inputRef.current?.click()}><Upload size={17} />Choose revised file</Button>
+            <input ref={inputRef} type="file" hidden accept={getFileExtension(outputName) ? `.${getFileExtension(outputName)}` : undefined} onChange={(event) => { selectRevision(event.target.files?.[0]); event.target.value = '' }} />
+            {revisedFile && <div className="selected-revision"><CheckCircle2 size={16} /><strong>{revisedFile.name}</strong> · {formatBytes(revisedFile.size)}
+              {word && dirty && <Button variant="ghost" onClick={() => {
+                setRevisedFile(null)
+                setDirty(false)
+                setError('')
+                setFailedSaveExport(null)
+                upgradeOperation.current = null
+              }}>Remove</Button>}
+            </div>}
+          </div></article>
+          <article><b>3</b><div><strong>Save to Grand Health Storage</strong><p>{word ? 'Click Save changes to upload the Word revision to this folder.' : 'The revised file is saved to the same workspace folder.'}</p></div></article>
         </div>
       </div>}
 
@@ -388,19 +439,11 @@ export default function FileEditorModal({ file, kind, filesApi, onClose, onDownl
 
     <footer className="file-editor-footer">
       <Button variant="ghost" disabled={saving} onClick={requestClose}>Close</Button>
-      {direct && word && status !== 'error' && <Button variant="ghost" disabled={saving} onClick={() => {
-        if (dirty && !window.confirm('Discard browser edits and switch to desktop editing?')) return
-        setDirty(false)
-        setFailedSaveExport(null)
-        upgradeOperation.current = null
-        setError('')
-        setStatus('ready')
-        setDesktopMode(true)
-      }}>Use desktop editing</Button>}
+      {word && status !== 'error' && <Button variant="ghost" disabled={saving || downloadingOriginal} onClick={() => switchWordEditor(direct)}>{direct ? 'Use desktop Word' : 'Edit in browser'}</Button>}
       {failedSaveExport
         ? <Button variant="secondary" onClick={() => downloadBlob(failedSaveExport, outputName)}><Download size={17} />Download edited file</Button>
-        : <Button variant="secondary" disabled={!canSave || saving || status !== 'ready'} loading={saving} onClick={() => save(true)}><Download size={17} />Save & download</Button>}
-      <Button disabled={!canSave || saving || status !== 'ready'} loading={saving} onClick={() => save(false)}><Save size={17} />Save changes</Button>
+        : <Button variant="secondary" disabled={!canSave || saving || downloadingOriginal || status !== 'ready'} loading={saving} onClick={() => save(true)}><Download size={17} />Save & download</Button>}
+      <Button disabled={!canSave || saving || downloadingOriginal || status !== 'ready'} loading={saving} onClick={() => save(false)}><Save size={17} />Save changes</Button>
     </footer>
   </section>
 }

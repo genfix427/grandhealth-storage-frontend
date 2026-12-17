@@ -33,6 +33,7 @@ export default function FilePreviewModal({ file, filesApi, canEdit = false, onCl
   const [editorFile, setEditorFile] = useState(null)
   const previewNeedsRefresh = useRef(false)
   const kind = getPreviewKind(file)
+  const word = kind === PREVIEW_KINDS.DOCX || kind === PREVIEW_KINDS.LEGACY_DOC
   const limitError = getPreviewLimitError(file, kind)
 
   useEffect(() => {
@@ -92,7 +93,7 @@ export default function FilePreviewModal({ file, filesApi, canEdit = false, onCl
     const props = { url: source?.url, file, signal: sourceSignal, zoom, rotation, fitMode, onFit: fit, onError: rendererError, onDownload }
     if (kind === PREVIEW_KINDS.IMAGE) content = <ImagePreview {...props} />
     else if (kind === PREVIEW_KINDS.PDF) content = <PdfPreview {...props} />
-    else if (kind === PREVIEW_KINDS.DOCX || kind === PREVIEW_KINDS.LEGACY_DOC) content = <WordLayoutPreview key={file.key} kind={kind} {...props} />
+    else if (word) content = <WordLayoutPreview key={file.key} kind={kind} {...props} />
     else if (kind === PREVIEW_KINDS.SPREADSHEET) content = <SpreadsheetPreview {...props} />
     else if (kind === PREVIEW_KINDS.TEXT) content = <TextPreview {...props} />
     else if (kind === PREVIEW_KINDS.VIDEO) content = <VideoPreview {...props} />
@@ -102,7 +103,7 @@ export default function FilePreviewModal({ file, filesApi, canEdit = false, onCl
   }
 
   return createPortal(<div className="file-preview-modal" ref={rootRef} role="dialog" aria-modal="true" aria-label={`Preview ${file.name}`}>
-    <PreviewHeader file={file} canEdit={canEdit} onEdit={() => setEditorFile(file)} onDownload={onDownload} onClose={onClose} />
+    <PreviewHeader file={file} canEdit={canEdit} word={word} onEdit={() => setEditorFile(file)} onDownload={onDownload} onClose={onClose} />
     <PreviewToolbar hasPrevious={hasPrevious} hasNext={hasNext} onPrevious={onPrevious} onNext={onNext} zoom={zoom} onZoom={changeZoom} canZoom={supportsZoom(kind)} canRotate={supportsRotation(kind)} onRotate={() => setRotation((value) => (value + 90) % 360)} onFit={fit} onOriginal={original} fullscreen={fullscreen} onFullscreen={toggleFullscreen} />
     <main className={`preview-canvas preview-kind-${kind}`}><Suspense fallback={<PreviewLoading label="Loading preview tools…" />}>{(!canEdit || !editorFile) && content}</Suspense></main>
     {canEdit && editorFile && <Suspense fallback={<PreviewLoading label="Loading editor…" />}>

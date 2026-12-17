@@ -5,6 +5,7 @@ import { PREVIEW_KINDS, PREVIEW_LIMITS } from '../../utils/previewTypes.js'
 import { isOleDocument, isZipDocument } from '../../utils/wordFormat.js'
 import LegacyWordPreview from './LegacyWordPreview.jsx'
 import PreviewLoading from './PreviewLoading.jsx'
+import PreviewError from './PreviewError.jsx'
 import WordPreview from './WordPreview.jsx'
 
 const PdfPreview = lazy(() => import('./PdfPreview.jsx'))
@@ -13,7 +14,7 @@ export default function WordLayoutPreview({ url, file, signal, kind, onError, ..
   const [documentBytes, setDocumentBytes] = useState(null)
   const [pdfUrl, setPdfUrl] = useState(null)
   const [layoutAttempt, setLayoutAttempt] = useState(1)
-  const [showLayout, setShowLayout] = useState(true)
+  const [quickPreview, setQuickPreview] = useState(false)
   const [layoutFailed, setLayoutFailed] = useState(false)
 
   useEffect(() => {
@@ -39,7 +40,7 @@ export default function WordLayoutPreview({ url, file, signal, kind, onError, ..
   }, [url, signal, kind, file.size, onError])
 
   useEffect(() => {
-    if (!documentBytes || !layoutAttempt) return undefined
+    if (!documentBytes) return undefined
     let active = true
     let converter
     let objectUrl
@@ -76,45 +77,30 @@ export default function WordLayoutPreview({ url, file, signal, kind, onError, ..
   const BasicPreview = isOleDocument(documentBytes) || (kind === PREVIEW_KINDS.LEGACY_DOC && !isZipDocument(documentBytes))
     ? LegacyWordPreview
     : WordPreview
-  const isPreparing = layoutAttempt > 0 && !pdfUrl && !layoutFailed
-  const useLayout = showLayout && Boolean(pdfUrl) && !layoutFailed
-  const toggleLayout = () => {
-    if (isPreparing) {
-      setLayoutAttempt(0)
-      setShowLayout(false)
-    } else if (useLayout) {
-      setShowLayout(false)
-    } else {
-      setShowLayout(true)
-      if (!pdfUrl || layoutFailed) {
-        setPdfUrl(null)
-        setLayoutFailed(false)
-        setLayoutAttempt((attempt) => attempt + 1)
-      }
-    }
+  const retryLayout = () => {
+    setPdfUrl(null)
+    setLayoutFailed(false)
+    setLayoutAttempt((attempt) => attempt + 1)
   }
+  let content
+  if (quickPreview) content = <BasicPreview {...viewerProps} file={file} documentBytes={documentBytes} />
+  else if (layoutFailed) content = <PreviewError message="The page layout could not be rendered. Download the original and open it in Microsoft Word, or choose Quick preview." onRetry={retryLayout} onDownload={() => viewerProps.onDownload(file)} />
+  else if (pdfUrl) content = <PdfPreview {...viewerProps} url={pdfUrl} file={file} wordLayout onError={() => setLayoutFailed(true)} />
+  else content = <PreviewLoading label="Preparing the document page layout…" />
 
   return (
     <div className="word-layout-preview">
       <div className="word-layout-toolbar">
         <span role="status">
-          {layoutFailed
-            ? 'Full layout unavailable. You can continue reading in Quick preview.'
-            : isPreparing
-              ? 'Quick preview while the page layout loads…'
-              : useLayout ? 'Document layout' : 'Quick preview'}
+          {quickPreview ? 'Quick preview · Formatting may differ' : layoutFailed ? 'Page layout unavailable' : pdfUrl ? 'Document layout' : 'Preparing page layout'}
         </span>
-        <button type="button" onClick={toggleLayout}>
-          {isPreparing ? 'Cancel full layout' : useLayout ? 'Show quick preview' : layoutFailed ? 'Retry full layout' : 'Show full layout'}
+        <button type="button" onClick={() => setQuickPreview((current) => !current)}>
+          {quickPreview ? 'Show page layout' : 'Show quick preview'}
         </button>
       </div>
       <div className="word-layout-content">
         <Suspense fallback={<PreviewLoading label="Loading Word preview…" />}>
-          {useLayout ? (
-            <PdfPreview {...viewerProps} url={pdfUrl} file={file} wordLayout onError={() => setLayoutFailed(true)} />
-          ) : (
-            <BasicPreview {...viewerProps} file={file} documentBytes={documentBytes} />
-          )}
+          {content}
         </Suspense>
       </div>
     </div>

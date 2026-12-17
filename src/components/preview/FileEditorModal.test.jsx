@@ -107,6 +107,38 @@ describe('file editor', () => {
     await waitFor(() => expect(filesApi.replaceFile).toHaveBeenCalledWith(expect.objectContaining({ key: 'company/scan.pdf', filename: 'scan.pdf', data: expect.any(File) })))
   })
 
+  it('defaults to desktop Word and uploads its revision with the downloaded original’s version', async () => {
+    wordMocks.importDocx.mockClear()
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('original document', { headers: { etag: '"downloaded-version"' } })))
+    vi.stubGlobal('confirm', vi.fn().mockReturnValue(true))
+    vi.stubGlobal('URL', class extends URL {
+      static createObjectURL = vi.fn(() => 'blob:original-document')
+      static revokeObjectURL = vi.fn()
+    })
+    const clickDownload = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
+    const file = { key: 'company/Reports/sample.doc', name: 'sample.doc', size: 17 }
+    const filesApi = {
+      createPreviewUrl: vi.fn().mockResolvedValue({ url: 'https://s3.example/sample.doc' }),
+      upgradeWordFile: vi.fn().mockResolvedValue({ key: 'company/Reports/sample.docx', replacedKey: file.key }),
+    }
+    const onSaved = vi.fn()
+    const { container } = render(<FileEditorModal file={file} kind={PREVIEW_KINDS.LEGACY_DOC} filesApi={filesApi} onClose={vi.fn()} onDownload={vi.fn()} onSaved={onSaved} />)
+
+    expect(screen.getByText('Microsoft Word desktop')).toBeInTheDocument()
+    expect(filesApi.createPreviewUrl).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByRole('button', { name: 'Download for Word' }))
+    await waitFor(() => expect(clickDownload).toHaveBeenCalledOnce())
+    const revised = new File(['Word-saved revision'], 'sample-revised.docx')
+    fireEvent.change(container.querySelector('input[type="file"]'), { target: { files: [revised] } })
+    fireEvent.click(screen.getByRole('button', { name: 'Save changes' }))
+
+    await waitFor(() => expect(onSaved).toHaveBeenCalled())
+    expect(filesApi.upgradeWordFile).toHaveBeenCalledWith(expect.objectContaining({
+      key: file.key, filename: 'sample.docx', data: revised, expectedETag: '"downloaded-version"',
+    }))
+    expect(wordMocks.importDocx).not.toHaveBeenCalled()
+  })
+
   it('opens DOCX files in the browser editor and saves an exported DOCX revision', async () => {
     wordMocks.toBlob.mockResolvedValue(new Blob(['edited docx']))
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('docx bytes', { status: 200, headers: { 'content-length': '10' } })))
@@ -116,6 +148,7 @@ describe('file editor', () => {
       replaceFile: vi.fn().mockResolvedValue({ key: 'company/report.docx' }),
     }
     render(<FileEditorModal file={{ key: 'company/report.docx', name: 'report.docx', size: 10 }} kind={PREVIEW_KINDS.DOCX} filesApi={filesApi} onClose={vi.fn()} onDownload={vi.fn()} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Edit in browser' }))
     await waitFor(() => expect(wordMocks.importDocx).toHaveBeenCalledWith(expect.objectContaining({ name: 'report.docx' })))
     expect(screen.queryByText(/native app workflow/i)).not.toBeInTheDocument()
     act(() => wordMocks.onUpdate())
@@ -139,6 +172,7 @@ describe('file editor', () => {
       upgradeWordFile: vi.fn().mockResolvedValue({ key: file.key.replace(/\.doc$/i, '.docx'), replacedKey: file.key }),
     }
     render(<FileEditorModal file={file} kind={PREVIEW_KINDS.LEGACY_DOC} filesApi={filesApi} onClose={vi.fn()} onDownload={vi.fn()} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Edit in browser' }))
     await waitFor(() => expect(wordMocks.importDocx).toHaveBeenCalledWith(expect.objectContaining({ name: '-Report, A.docx' })))
     expect(filesApi.createPreviewUrl).toHaveBeenCalledWith(file.key, expect.any(AbortSignal))
     expect(legacyMocks.convert).toHaveBeenNthCalledWith(1, legacyMocks.converter, expect.any(ArrayBuffer), 'doc', 'docx')
@@ -166,6 +200,7 @@ describe('file editor', () => {
       upgradeWordFile: vi.fn().mockResolvedValue({ key: file.key.replace(/\.doc$/i, '.docx'), replacedKey: file.key }),
     }
     render(<FileEditorModal file={file} kind={PREVIEW_KINDS.LEGACY_DOC} filesApi={filesApi} onClose={vi.fn()} onDownload={vi.fn()} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Edit in browser' }))
     expect(await screen.findByText(/recovered content. review it/i)).toBeInTheDocument()
     expect(wordMocks.setDocument).toHaveBeenCalledWith('<p>Recovered report</p>')
     act(() => wordMocks.onUpdate())

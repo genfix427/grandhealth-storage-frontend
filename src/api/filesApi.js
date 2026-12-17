@@ -79,6 +79,19 @@ export function folderListingMessage(error) {
   return 'AWS could not run the storage request. Check that index.mjs is at the root of the Lambda ZIP and that the handler is index.handler. If the issue continues, check the Lambda and API Gateway logs.'
 }
 
+async function assertDocxRevision(data) {
+  const { BlobReader, ZipReader } = await import('@zip.js/zip.js')
+  const reader = new ZipReader(new BlobReader(data), { useWebWorkers: false })
+  try {
+    const parts = new Set((await reader.getEntries()).map(({ filename }) => filename))
+    if (!parts.has('[Content_Types].xml') || !parts.has('word/document.xml')) throw new Error('DOCX parts missing')
+  } catch {
+    throw new ApiError('The revision must be a valid Word Document (.docx).', { code: 'WORD_UPGRADE_INVALID_EXPORT' })
+  } finally {
+    await reader.close()
+  }
+}
+
 export function createFilesApi(apiRequest, putImpl = putPresignedFile, fetchImpl = fetch) {
   async function completeWordUpgrade({ key, filename, operationId, signal }) {
     const result = await apiRequest('/files/upload-url', {
@@ -148,6 +161,7 @@ export function createFilesApi(apiRequest, putImpl = putPresignedFile, fetchImpl
       if (typeof key !== 'string' || !key) {
         throw new ApiError('The existing file key is missing. Reopen the file and try again.', { code: 'MISSING_REPLACEMENT_KEY' })
       }
+      if (/\.docx$/i.test(key)) await assertDocxRevision(data)
       const upload = await apiRequest('/files/upload-url', {
         method: 'POST',
         body: { filename, folder, size: data.size, replaceKey: key, ...(expectedETag ? { expectedETag } : {}) },
@@ -167,16 +181,7 @@ export function createFilesApi(apiRequest, putImpl = putPresignedFile, fetchImpl
       return { key, filename, size: data.size, etag: result?.etag ?? null }
     },
     async upgradeWordFile({ key, filename, data, operationId, expectedETag, signal }) {
-      const { BlobReader, ZipReader } = await import('@zip.js/zip.js')
-      const packageReader = new ZipReader(new BlobReader(data), { useWebWorkers: false })
-      try {
-        const parts = new Set((await packageReader.getEntries()).map(({ filename: part }) => part))
-        if (!parts.has('[Content_Types].xml') || !parts.has('word/document.xml')) throw new Error('DOCX parts missing')
-      } catch {
-        throw new ApiError('The revision must be a valid Word Document (.docx).', { code: 'WORD_UPGRADE_INVALID_EXPORT' })
-      } finally {
-        await packageReader.close()
-      }
+      await assertDocxRevision(data)
       const target = key.replace(/\.doc$/i, '.docx')
       let upload
       try {

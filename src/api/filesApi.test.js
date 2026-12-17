@@ -148,6 +148,23 @@ describe('files API workflows', () => {
     expect(put).toHaveBeenCalledWith('https://s3.example/upload-edit', data, { signal: undefined, ifMatch: '"original"' })
     expect(result).toEqual({ key, filename: '-Report, A.doc', size: data.size, etag: '"saved"' })
   })
+  it('sends the original DOCX revision bytes to the existing object after validating the package', async () => {
+    const key = 'company/reports/report.docx'
+    const request = vi.fn().mockResolvedValue({ url: 'https://s3.example/upload-edit', key, ifMatch: '"original"' })
+    const put = vi.fn().mockResolvedValue({ etag: '"saved"' })
+    const api = createFilesApi(request, put)
+    const revision = { key, filename: 'report.docx', folder: 'reports/' }
+
+    await expect(api.replaceFile({ ...revision, data: new File(['legacy binary'], 'report.docx') })).rejects.toThrow('valid Word Document')
+    expect(request).not.toHaveBeenCalled()
+
+    const writer = new ZipWriter(new BlobWriter(), { useWebWorkers: false })
+    await writer.add('[Content_Types].xml', new TextReader('<Types/>'))
+    await writer.add('word/document.xml', new TextReader('<document/>'))
+    const data = new File([await writer.close()], 'revised.docx')
+    await expect(api.replaceFile({ ...revision, data })).resolves.toMatchObject({ key, etag: '"saved"' })
+    expect(put).toHaveBeenCalledWith('https://s3.example/upload-edit', data, { signal: undefined, ifMatch: '"original"' })
+  })
   it('replaces one existing nested object through the Lambda replacement handler', async () => {
     const key = 'company/Report Files/Team A/uuid-report.doc'
     const objects = new Map([[key, new Blob(['original'])]])

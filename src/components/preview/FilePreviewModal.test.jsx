@@ -44,21 +44,24 @@ describe('file preview modal', () => {
     expect(filesApi.createPreviewUrl).toHaveBeenCalledWith('company/Data/professional portfolio.env', expect.any(AbortSignal))
   })
 
-  it('loads a signed URL and opens legacy doc files in the local Word renderer', async () => {
+  it('waits for the page layout and only displays a quick preview when requested', async () => {
     openConverter.mockReturnValueOnce({ initialize: () => new Promise(() => {}), destroy: destroyConverter })
     const bytes = Uint8Array.of(0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1)
     const fetch = vi.fn().mockResolvedValue(new Response(bytes))
     vi.stubGlobal('fetch', fetch)
     const filesApi = { createPreviewUrl: vi.fn().mockResolvedValue({ url: 'https://s3.example/private-doc' }) }
     render(<FilePreviewModal {...baseProps} file={{ key: 'records/letter.doc', name: 'letter.doc', size: 1536, lastModified: '2026-01-01' }} filesApi={filesApi} />)
-    expect(await screen.findByText('Legacy Word preview ready for letter.doc', {}, { timeout: 3000 })).toBeInTheDocument()
-    expect(screen.getByText(/quick preview while the page layout loads/i)).toBeInTheDocument()
+    expect(await screen.findByText('Preparing the document page layout…')).toBeInTheDocument()
+    expect(screen.queryByText('Legacy Word preview ready for letter.doc')).not.toBeInTheDocument()
     expect(openConverter).toHaveBeenCalledOnce()
     expect(filesApi.createPreviewUrl).toHaveBeenCalledWith('records/letter.doc', expect.any(AbortSignal))
     expect(fetch).toHaveBeenCalledOnce()
-    fireEvent.click(screen.getByRole('button', { name: 'Cancel full layout' }))
-    expect(destroyConverter).toHaveBeenCalledOnce()
-    expect(screen.getByText('Quick preview')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Show quick preview' }))
+    expect(screen.getByText('Legacy Word preview ready for letter.doc')).toBeInTheDocument()
+    expect(screen.getByText(/formatting may differ/i)).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Show page layout' }))
+    expect(screen.getByText('Preparing the document page layout…')).toBeInTheDocument()
+    expect(openConverter).toHaveBeenCalledOnce()
   })
 
   it('only exposes the editor to users with edit permission', async () => {
