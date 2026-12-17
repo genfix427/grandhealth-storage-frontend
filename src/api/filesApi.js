@@ -79,7 +79,7 @@ export function folderListingMessage(error) {
   return 'AWS could not run the storage request. Check that index.mjs is at the root of the Lambda ZIP and that the handler is index.handler. If the issue continues, check the Lambda and API Gateway logs.'
 }
 
-async function assertDocxRevision(data) {
+export async function assertDocxRevision(data) {
   const { BlobReader, ZipReader } = await import('@zip.js/zip.js')
   const reader = new ZipReader(new BlobReader(data), { useWebWorkers: false })
   try {

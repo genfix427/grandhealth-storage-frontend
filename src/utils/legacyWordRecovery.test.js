@@ -1,5 +1,8 @@
-import { describe, expect, it } from 'vitest'
-import { sanitizeRecoveredWordHtml } from './legacyWordRecovery.js'
+import { describe, expect, it, vi } from 'vitest'
+import { recoverLegacyWordPreview, sanitizeRecoveredWordHtml } from './legacyWordRecovery.js'
+import { readLegacyWord } from './readLegacyWord.js'
+
+vi.mock('./readLegacyWord.js', () => ({ readLegacyWord: vi.fn() }))
 
 describe('legacy Word recovery', () => {
   it('retains editable text, basic styles and embedded raster images', () => {
@@ -34,5 +37,12 @@ describe('legacy Word recovery', () => {
 
   it('fails if there is no recovered content to review', () => {
     expect(() => sanitizeRecoveredWordHtml('<p> &nbsp; </p>')).toThrow('LEGACY_EDIT_RECOVERY_FAILED')
+  })
+
+  it('keeps embedded vector images in read-only previews and removes external images', async () => {
+    const vector = 'data:image/svg+xml;base64,PHN2Zy8+'
+    readLegacyWord.mockResolvedValueOnce({ html: `<img src="${vector}" alt="Chart" onload="bad()"><img src="https://example.test/external">` })
+    const html = await recoverLegacyWordPreview(new ArrayBuffer(8), new AbortController().signal)
+    expect(html).toBe(`<img src="${vector}" alt="Chart">`)
   })
 })

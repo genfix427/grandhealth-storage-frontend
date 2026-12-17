@@ -8,25 +8,15 @@ import { getFileExtension } from '../../utils/fileTypes.js'
 import { MAX_FILE_SIZE } from '../../utils/validators.js'
 import { columnLabel, fetchPreviewContent, previewErrorMessage } from '../../utils/previewHelpers.js'
 import { PREVIEW_KINDS, PREVIEW_LIMITS } from '../../utils/previewTypes.js'
-import { canEditInBrowser, folderFromObjectKey, hasMatchingExtension, textMimeType } from '../../utils/fileEditing.js'
+import { canEditInBrowser, downloadBlob, folderFromObjectKey, hasMatchingExtension, textMimeType } from '../../utils/fileEditing.js'
 import { isOleDocument, isZipDocument } from '../../utils/wordFormat.js'
 import { setWordEditorContent } from '../../utils/wordEditorContent.js'
 import PreviewLoading from './PreviewLoading.jsx'
+import NativeWordSession from './NativeWordSession.jsx'
 import '@raazkhnl/rk-editor-ui/styles.css'
 
 const CELL_WIDTH = 160
 const DOCX_MIME = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
-
-function downloadBlob(blob, filename) {
-  const url = URL.createObjectURL(blob)
-  const link = document.createElement('a')
-  link.href = url
-  link.download = filename
-  document.body.appendChild(link)
-  link.click()
-  link.remove()
-  setTimeout(() => URL.revokeObjectURL(url), 1000)
-}
 
 function SheetEditorGrid({ rows, search, onChange }) {
   const viewportRef = useRef(null)
@@ -81,6 +71,7 @@ export default function FileEditorModal({ file, kind, filesApi, onClose, onDownl
   const [sheetSearch, setSheetSearch] = useState('')
   const [revisedFile, setRevisedFile] = useState(null)
   const [failedSaveExport, setFailedSaveExport] = useState(null)
+  const [nativeSession, setNativeSession] = useState(false)
 
   useEffect(() => () => originalDownload.current?.abort(), [])
 
@@ -212,6 +203,7 @@ export default function FileEditorModal({ file, kind, filesApi, onClose, onDownl
 
   const requestClose = () => {
     if (saving) return
+    if (nativeSession && !window.confirm('Close this Word session? Cloud sync will stop. Your local Word file will remain on this computer.')) return
     if (dirty && !window.confirm('Discard your unsaved changes?')) return
     onClose()
   }
@@ -242,6 +234,7 @@ export default function FileEditorModal({ file, kind, filesApi, onClose, onDownl
 
   const switchWordEditor = (useDesktop) => {
     if (saving || downloadingOriginal) return
+    if (nativeSession && !window.confirm('Switch editors and stop Word cloud sync? Your local Word file will remain on this computer.')) return
     if (dirty && !window.confirm('Discard the unsaved revision and switch editors?')) return
     setDirty(false)
     setSavedName('')
@@ -414,6 +407,7 @@ export default function FileEditorModal({ file, kind, filesApi, onClose, onDownl
       </div>}
 
       {!direct && <div className="external-editor-workflow" inert={saving}>
+        {word && !legacyWord && <NativeWordSession file={file} filesApi={filesApi} onSaved={onSaved} onClose={onClose} onActivityChange={setNativeSession} />}
         <div className="external-editor-steps">
           <article><b>1</b><div><strong>{word ? 'Open the original in Microsoft Word' : 'Download the file'}</strong><p>{word ? 'Download the file and open it in your installed Word app to view the original layout and make edits.' : 'Open it in your desktop application and make your changes.'}</p>
             <Button variant="secondary" disabled={downloadingOriginal || (word && dirty)} loading={downloadingOriginal} onClick={word ? downloadForWord : () => onDownload(file)}><Download size={17} />{word ? 'Download for Word' : 'Download file'}</Button>

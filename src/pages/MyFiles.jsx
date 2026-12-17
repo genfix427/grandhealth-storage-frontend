@@ -187,12 +187,14 @@ export default function MyFiles() {
     }
     void recordFolderFiles(queryClient, savedFolder, [updated])
   }
-  const wordFilesConverted = (convertedFolder, results) => {
-    const replacedKeys = results.map((result) => result.replacedKey)
+  const wordFilesConverted = (_convertedFolder, results) => {
     const lastModified = new Date().toISOString()
-    forgetFolderFiles(queryClient, convertedFolder, replacedKeys)
-    handleRemovedFiles(replacedKeys)
-    void recordFolderFiles(queryClient, convertedFolder, results.map(({ key, filename, size }) => ({ key, name: filename, size, lastModified })))
+    const byFolder = Map.groupBy(results, ({ key }) => folderFromObjectKey(key))
+    for (const [convertedFolder, converted] of byFolder) {
+      forgetFolderFiles(queryClient, convertedFolder, converted.map(({ replacedKey }) => replacedKey))
+      void recordFolderFiles(queryClient, convertedFolder, converted.map(({ key, filename, size }) => ({ key, name: filename, size, lastModified })))
+    }
+    handleRemovedFiles(results.map(({ replacedKey }) => replacedKey))
   }
   const confirmDelete = async () => {
     if (!deleteTarget) return

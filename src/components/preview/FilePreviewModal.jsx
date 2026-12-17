@@ -1,5 +1,5 @@
 /* eslint-disable react-hooks/set-state-in-effect -- signed preview state intentionally resets when its external file key or retry changes. */
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
+import { Component, lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import PreviewHeader from './PreviewHeader.jsx'
 import PreviewToolbar from './PreviewToolbar.jsx'
@@ -10,7 +10,7 @@ import { isInteractiveTarget, previewErrorMessage } from '../../utils/previewHel
 
 const ImagePreview = lazy(() => import('./ImagePreview.jsx'))
 const PdfPreview = lazy(() => import('./PdfPreview.jsx'))
-const WordLayoutPreview = lazy(() => import('./WordLayoutPreview.jsx'))
+const WordDocumentViewer = lazy(() => import('./WordDocumentViewer.jsx'))
 const SpreadsheetPreview = lazy(() => import('./SpreadsheetPreview.jsx'))
 const TextPreview = lazy(() => import('./TextPreview.jsx'))
 const VideoPreview = lazy(() => import('./VideoPreview.jsx'))
@@ -18,6 +18,22 @@ const AudioPreview = lazy(() => import('./AudioPreview.jsx'))
 const UnsupportedPreview = lazy(() => import('./UnsupportedPreview.jsx'))
 const GoogleWorkspacePreview = lazy(() => import('./GoogleWorkspacePreview.jsx'))
 const FileEditorModal = lazy(() => import('./FileEditorModal.jsx'))
+
+class PreviewBoundary extends Component {
+  state = { failed: false }
+
+  static getDerivedStateFromError() {
+    return { failed: true }
+  }
+
+  render() {
+    if (this.state.failed) {
+      return <PreviewError message="The preview tools failed to load. Reload the page to try again."
+        retryLabel="Reload page" onRetry={() => window.location.reload()} onDownload={this.props.onDownload} />
+    }
+    return this.props.children
+  }
+}
 
 export default function FilePreviewModal({ file, filesApi, canEdit = false, onClose, onDownload, onSaved, onPrevious, onNext, hasPrevious, hasNext }) {
   const rootRef = useRef(null)
@@ -93,7 +109,7 @@ export default function FilePreviewModal({ file, filesApi, canEdit = false, onCl
     const props = { url: source?.url, file, signal: sourceSignal, zoom, rotation, fitMode, onFit: fit, onError: rendererError, onDownload }
     if (kind === PREVIEW_KINDS.IMAGE) content = <ImagePreview {...props} />
     else if (kind === PREVIEW_KINDS.PDF) content = <PdfPreview {...props} />
-    else if (word) content = <WordLayoutPreview key={file.key} kind={kind} {...props} />
+    else if (word) content = <WordDocumentViewer key={file.key} kind={kind} onEdit={canEdit ? () => setEditorFile(file) : undefined} {...props} />
     else if (kind === PREVIEW_KINDS.SPREADSHEET) content = <SpreadsheetPreview {...props} />
     else if (kind === PREVIEW_KINDS.TEXT) content = <TextPreview {...props} />
     else if (kind === PREVIEW_KINDS.VIDEO) content = <VideoPreview {...props} />
@@ -103,9 +119,13 @@ export default function FilePreviewModal({ file, filesApi, canEdit = false, onCl
   }
 
   return createPortal(<div className="file-preview-modal" ref={rootRef} role="dialog" aria-modal="true" aria-label={`Preview ${file.name}`}>
-    <PreviewHeader file={file} canEdit={canEdit} word={word} onEdit={() => setEditorFile(file)} onDownload={onDownload} onClose={onClose} />
+    <PreviewHeader file={file} canEdit={canEdit} onEdit={() => setEditorFile(file)} onDownload={onDownload} onClose={onClose} />
     <PreviewToolbar hasPrevious={hasPrevious} hasNext={hasNext} onPrevious={onPrevious} onNext={onNext} zoom={zoom} onZoom={changeZoom} canZoom={supportsZoom(kind)} canRotate={supportsRotation(kind)} onRotate={() => setRotation((value) => (value + 90) % 360)} onFit={fit} onOriginal={original} fullscreen={fullscreen} onFullscreen={toggleFullscreen} />
-    <main className={`preview-canvas preview-kind-${kind}`}><Suspense fallback={<PreviewLoading label="Loading preview tools…" />}>{(!canEdit || !editorFile) && content}</Suspense></main>
+    <main className={`preview-canvas preview-kind-${kind}`}>
+      <PreviewBoundary key={file.key} onDownload={() => onDownload(file)}>
+        <Suspense fallback={<PreviewLoading label="Loading preview tools…" />}>{(!canEdit || !editorFile) && content}</Suspense>
+      </PreviewBoundary>
+    </main>
     {canEdit && editorFile && <Suspense fallback={<PreviewLoading label="Loading editor…" />}>
       <FileEditorModal
         key={editorFile.key}

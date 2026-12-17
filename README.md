@@ -175,8 +175,8 @@ The activity log includes task assignments, starts, completions, and employee-en
 | --- | --- |
 | JPG, JPEG, PNG, WEBP, GIF, BMP, SVG | Native image element with fit, original size, zoom, rotation, pan/scroll, fullscreen, and previous/next navigation. SVG is loaded as an image resource; raw SVG markup is never injected. |
 | PDF | `react-pdf`/PDF.js with one page rendered at a time, selectable text, page navigation, current-page search, zoom, fit controls, and a Vite-compatible worker. |
-| DOCX | `docx-preview` rendered in a detached DOM, altChunk rendering disabled, generated markup sanitized with DOMPurify, and then inserted into the viewer. |
-| Legacy DOC | `@file-viewer/doc` parses Word 97–2003 OLE files locally, sanitizes generated markup, and blocks external links/resources. ZIP-based DOCX files with a `.doc` extension are detected and rendered through the DOCX path. |
+| DOCX | Self-hosted Silurus OOXML viewer with paginated canvas rendering, embedded charts and images, page navigation, zoom, and search. |
+| Legacy DOC | A local reading view opens recovered content while the browser converts Word 97–2003 files to DOCX for full page layout. The reading view stays available if DOCX conversion fails. ZIP-based DOCX files with a `.doc` extension use the DOCX path directly. |
 | XLSX, XLS, CSV | SheetJS read-only parsing with worksheet tabs, row/column headers, formatted display values, search, and virtualized rows. Formulas, macros, and external links are not executed. |
 | TXT, JSON, XML, MD, LOG, JS/JSX, TS/TSX, CSS, HTML, SQL, PY, JAVA, YAML and similar text | UTF-8 read-only viewer with line numbers, virtualized rows, syntax highlighting, search, wrap toggle, and copy. JSON is formatted when valid. Markdown uses safe React rendering, skips raw HTML, and does not load embedded remote images. |
 | MP4, WEBM, OGV | Native streaming video with metadata preloading, seek, volume, fullscreen, and speed selection. Codec support still depends on the browser. |
@@ -188,15 +188,24 @@ Double-clicking a grid card or list row opens preview. Single click still select
 
 Users with upload permission see **Edit** in the preview header. Read-only users do not.
 
-- **Edit** on a DOC or DOCX opens the desktop Word workflow. Download the original, make changes in the installed Microsoft Word app, choose the revised DOCX in GHI, and click **Save changes**. GHI uploads the Word revision as saved. Revisions of legacy DOC files use the DOCX upgrade path in the same folder.
+- **Edit** on a DOCX offers native Microsoft Word editing on Windows. The Windows setup below enables saving in Word and syncing back to the existing cloud object. The download and revised-file upload workflow is available on other devices and for legacy DOC files.
 - **Edit in browser** opens the optional editor with formatting, tables, lists, images, find/replace, and DOCX export. This editor can simplify complex Word formatting, charts, and tracked changes. Saving a legacy DOC without browser edits uses the DOCX from the original LibreOffice conversion.
-- In **My Files**, an administrator can use **Convert DOC files** for the current folder or select specific DOCs before converting. The dialog shows the files, reports progress, and can retry unfinished conversions. Conversion runs locally while the browser tab stays open.
+- In **My Files**, an administrator can use **Convert DOC files** for the current folder, select specific DOCs, or use **Convert DOC files in subfolders**. Start the recursive conversion from the root to include the entire workspace. Review the inventory before confirming. Conversion runs locally while the browser tab stays open and reports files that need review or retry. A conflicting DOCX is left in place along with its source DOC.
 - Text, code, JSON, Markdown, configuration, and similar UTF-8 files use the full-screen source editor. Invalid JSON is blocked from saving.
 - XLSX, XLS, and CSV use an editable, virtualized worksheet grid. Editing a formula cell intentionally replaces that formula with the entered value; complex formatting and macros may not round-trip exactly.
 - PDF, PowerPoint, images, audio, video, archives, and unknown formats use the native-app workflow. It is also available when a browser editor cannot open a document.
 - Revised files are limited to 100 MB. **Save & download** also downloads the saved format. Closing with unsaved changes requires confirmation.
 
-Word previews wait for the self-hosted LibreOffice worker to produce the continuous PDF page layout. **Show quick preview** opens the approximate layout on demand. For Word’s rendering, use **Download for Word** and open the original in the installed app. Embedding Microsoft 365 for the web with direct saves to existing private storage requires an approved WOPI integration. [Microsoft WOPI integration requirements](https://learn.microsoft.com/en-us/microsoft-365/cloud-storage-partner-program/online/overview)
+The browser renders the DOCX directly with a background worker. The viewer supports embedded tables, charts, and images. Open the file in Microsoft Word to check documents with complex layout, linked content, older embedded objects, or missing fonts. Embedding Microsoft 365 for the web against private storage requires an approved WOPI integration. [Silurus DOCX viewer](https://ooxml.silurus.dev/docx/) · [Microsoft WOPI integration requirements](https://learn.microsoft.com/en-us/microsoft-365/cloud-storage-partner-program/online/overview)
+
+#### Windows Word setup
+
+1. Use Chrome or Edge on a Windows workstation with Microsoft Word installed. Open a DOCX, click **Edit**, and download the Windows launcher. Install it once for your Windows account using `Install-GhiWordLauncher.ps1` under your organization's PowerShell policy. The installer displays the `%LOCALAPPDATA%\Grand Health Word` working folder.
+2. Click **Prepare Word session**, select that working folder, and click **Open in Microsoft Word**. The launcher receives only a generated identifier. The dashboard keeps the sign-in and cloud upload URLs in the browser.
+3. Leave the dashboard tab open, then use Word's regular **Save** command. The dashboard sends the revised bytes to the same S3 object, with a version check to protect concurrent changes. Wait for the cloud confirmation. **Sync now** can retry a failed upload. If a cloud conflict is reported, keep local edits and reopen the latest version before reconciling them.
+4. Close the document in Word and click **Finish after closing Word** to verify the last cloud save and remove the working file. Closing or refreshing the tab ends automatic sync and can leave the working file on the workstation.
+
+Make sure the live Lambda supports the existing same-key replacement and DOCX upgrade routes. S3 must expose `ETag` on GET and PUT and allow `If-Match` on PUT for native Word sync. Your hosting build must include `dist/word-desktop/Install-GhiWordLauncher.ps1` as a downloadable static file.
 
 Deploy the updated `backend/index.mjs` and frontend together for DOCX upgrades. The Lambda stages the upload in `company/.ghs-word-staging/`, verifies the DOCX copy, and conditionally deletes the matching legacy revision. If the final step returns a retry message, retry **Save changes** in the same editor so it can resume the operation. The reserved staging prefix uses the existing `company/*` IAM permissions. A bucket lifecycle rule for this prefix can expire uploads left behind by an interrupted browser session. [Amazon S3 conditional copy](https://docs.aws.amazon.com/AmazonS3/latest/API/API_CopyObject.html) · [Amazon S3 conditional delete](https://docs.aws.amazon.com/AmazonS3/latest/API/API_DeleteObject.html)
 
@@ -214,7 +223,7 @@ Images, video, and audio use the signed URL directly instead of loading the comp
 ### Backend-dependent formats and limitations
 
 - **PPT/PPTX:** needs a trusted conversion worker that produces PDF or slide images. Do not send private S3 documents to public Office/Google viewers. A production design should enqueue a conversion job, run LibreOffice or another pinned converter in an organization-controlled container runtime, write derived previews to a private preview prefix, and return a short-lived URL through an authorized API.
-- **Legacy DOC limitations:** browser preview is best-effort for Word 97–2003 files. Password-protected, damaged, very old Word 6/95, and unusually complex documents may still require downloading and opening in Microsoft Word. For pixel-identical pagination, use an organization-controlled conversion worker rather than a public document viewer.
+- **Legacy DOC limitations:** password-protected, damaged, very old Word 6/95, and unusually complex documents may require opening the original in Microsoft Word and saving a DOCX there. The dashboard keeps a source DOC when conversion or cloud verification fails.
 - **Google Docs, Sheets, and Slides:** needs separate Google OAuth endpoints, read-only Google Drive scopes, server-side encrypted refresh-token storage, an explicit Cognito-to-Google account link, and Google file metadata in the listing response. The optional UI never reuses Cognito tokens or stores Google tokens in browser storage.
 
 ### Required S3 CORS

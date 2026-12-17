@@ -74,6 +74,12 @@ export function sanitizeRecoveredWordHtml(html) {
   return serializeRecoveredWord(recoveredWordFragment(html))
 }
 
+export async function recoverLegacyWordPreview(buffer, signal) {
+  const { html } = await readLegacyWord(buffer, signal)
+  signal.throwIfAborted()
+  return serializeRecoveredWord(recoveredWordFragment(html, true))
+}
+
 async function rasterizeRecoveredImage(image, signal) {
   // Load the SVG only as an image, where scripts and external resources are disabled.
   // Hand the editor raster bytes so its Word exporter can embed the graphic.
