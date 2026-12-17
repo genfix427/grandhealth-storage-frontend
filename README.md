@@ -86,7 +86,7 @@ The preview system deliberately reuses `POST /files/download-url`. It requests a
 
 The frontend never sends file bytes through API Gateway. It requests an upload URL and then performs an S3 `PUT` without the Cognito authorization header. Download URLs are used immediately and are not persisted.
 
-My Files follows the listing cursors to get the total files and immediate subfolders for the open folder. Its numbered pages show 500 files by default, with 1,000, 5,000, and 10,000 available. The browser requests up to 1,000 entries per API call. Rebuild and deploy the Lambda to enable the larger API batches.
+My Files shows the first storage batch as soon as it arrives and follows the remaining cursors in the background. The file and subfolder counts become final when the listing finishes. Its numbered pages show 500 files by default, with 1,000, 5,000, and 10,000 available. The browser requests up to 1,000 entries per API call.
 
 Saving edits calls `POST /files/upload-url` with `{ replaceKey, filename, folder, size, expectedETag }`. The exact key from the file listing goes in `replaceKey`, including any stored ID, spaces, and nested folder names. The editor sends `expectedETag` when the downloaded object exposes its version. The Lambda returns `{ url, key, expiresIn, ifMatch }` for a conditional PUT to the same key. Ordinary uploads omit `replaceKey` and continue through the new-file branch.
 
@@ -188,12 +188,15 @@ Double-clicking a grid card or list row opens preview. Single click still select
 Users with upload permission see **Edit** in the preview header. Read-only users do not.
 
 - DOCX files open in a responsive Word-style browser editor with formatting, tables, lists, images, find/replace, undo/redo, and DOCX export. Import uses a permissively licensed HTML editing model, so complex Word-only layout, fields, comments, and tracked changes may be simplified when the existing file is replaced.
-- Legacy Word (.doc) files open in the same editor. A self-hosted LibreOffice WebAssembly worker converts the document locally and exports Word 97–2003 bytes back to the existing .doc key. The first use downloads the converter runtime. Complex formatting can change during conversion.
+- Legacy Word (.doc) files open in the same editor. Saving exports a Word Document (.docx) to the same folder. Saving without browser edits uses the DOCX from the original LibreOffice conversion. For complex formatting, open the file in desktop Word and select its DOCX revision in the editor.
 - Text, code, JSON, Markdown, configuration, and similar UTF-8 files use the full-screen source editor. Invalid JSON is blocked from saving.
 - XLSX, XLS, and CSV use an editable, virtualized worksheet grid. Editing a formula cell intentionally replaces that formula with the entered value; complex formatting and macros may not round-trip exactly.
 - PDF, PowerPoint, images, audio, video, archives, and unknown formats use the native-app workflow. It is also available when a browser editor cannot open a document.
-- Revised files are limited to 100 MB, uploaded with the exact signed `application/octet-stream` contract to the original object key, and may be downloaded immediately with **Save & download**.
-- Closing with unsaved changes requires confirmation. Original objects are never deleted by the editor.
+- Revised files are limited to 100 MB. **Save & download** also downloads the saved format. Closing with unsaved changes requires confirmation.
+
+Word previews show a quick rendering while the self-hosted LibreOffice worker prepares a continuous PDF page layout. The page layout appears automatically when it is ready. Fonts that are unavailable to the converter and Word-specific elements can still render differently.
+
+Deploy the updated `backend/index.mjs` and frontend together for DOCX upgrades. The Lambda stages the upload in `company/.ghs-word-staging/`, verifies the DOCX copy, and conditionally deletes the matching legacy revision. If the final step returns a retry message, retry **Save changes** in the same editor so it can resume the operation. The reserved staging prefix uses the existing `company/*` IAM permissions. A bucket lifecycle rule for this prefix can expire uploads left behind by an interrupted browser session. [Amazon S3 conditional copy](https://docs.aws.amazon.com/AmazonS3/latest/API/API_CopyObject.html) · [Amazon S3 conditional delete](https://docs.aws.amazon.com/AmazonS3/latest/API/API_DeleteObject.html)
 
 Legacy Word editing needs a cross-origin-isolated page. Vite and the Amplify repository's `customHttp.yml` set the required response headers. For other hosts, serve `dist/word-converter/` with `dist` and set `Cross-Origin-Opener-Policy: same-origin` and `Cross-Origin-Embedder-Policy: require-corp`. Private media requests continue to use the configured S3 CORS rules.
 

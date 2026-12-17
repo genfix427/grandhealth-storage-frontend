@@ -7,7 +7,7 @@ import { toast } from 'sonner'
 import { useAuth } from '../auth/useAuth.js'
 import { PERMISSIONS } from '../auth/permissions.js'
 import { useFiles, useFilesApi } from '../hooks/useFiles.js'
-import { mergeFolderFiles, recordFolderFiles, useRecentFolderFiles } from '../hooks/recentFolderFiles.js'
+import { forgetFolderFile, mergeFolderFiles, recordFolderFiles, useRecentFolderFiles } from '../hooks/recentFolderFiles.js'
 import { useFilePreview } from '../hooks/useFilePreview.js'
 import { useFolderDownload } from '../hooks/useFolderDownload.js'
 import { formatBytes, formatRelativeDate } from '../utils/formatters.js'
@@ -49,6 +49,16 @@ export default function Dashboard() {
   const breakdown = useMemo(() => Object.entries(files.reduce((acc, file) => { const type = getFileType(file.name); acc[type] = (acc[type] || 0) + 1; return acc }, {})).map(([name, value]) => ({ name, value })), [files])
   const recent = [...files].sort((a, b) => new Date(b.lastModified) - new Date(a.lastModified)).slice(0, 5)
   const preview = useFilePreview(recent)
+  const fileSaved = (result) => {
+    if (!result?.key) return query.refetch()
+    const updated = { key: result.key, name: result.filename, size: result.size, lastModified: new Date().toISOString() }
+    if (result.replacedKey) {
+      forgetFolderFile(queryClient, '', result.replacedKey)
+      if (preview.file?.key === result.replacedKey) preview.openPreview(updated)
+      toast.success(`Saved ${updated.name}.`)
+    }
+    void recordFolderFiles(queryClient, '', [updated])
+  }
   const download = async (file) => {
     try {
       const { url } = await filesApi.createDownloadUrl(file.key)
@@ -64,6 +74,7 @@ export default function Dashboard() {
       {canDelete && <FileBatchDeletion filesApi={filesApi} />}
     </div>}
     <div className="section-heading"><div><h2>My Files overview</h2><p>Files and folders at the top level of the workspace.</p></div></div>
+    {query.incomplete && <p role="status">{query.listingStalled || query.isError ? 'Some workspace results could not be loaded.' : 'Finding more files and folders. Counts are updating.'}</p>}
     {query.isLoading ? <LoadingSkeleton rows={4} cards /> : query.isError ? <ErrorState message={query.error.status === 500 ? 'The request reached AWS, but the storage service failed. Check the Lambda logs and its S3 permissions.' : query.error.message} requestId={query.error.requestId} onRetry={query.refetch} /> : <div className="stats-grid"><StatCard icon={Files} label="Files" value={files.length.toLocaleString('en-US')} tone="blue" /><StatCard icon={FolderOpen} label="Folders" value={folders.length.toLocaleString('en-US')} tone="teal" /><StatCard icon={HardDrive} label="File size" value={formatBytes(totalSize)} tone="violet" /><StatCard icon={UserRound} label="Current role" value={identity.role} tone="amber" /></div>}
     {folders.length > 0 && <section className="folder-section" aria-labelledby="dashboard-folders">
       <h2 id="dashboard-folders">Folders</h2>
@@ -90,6 +101,6 @@ export default function Dashboard() {
       open onClose={() => setUploadFolder(null)} folder={uploadFolder} filesApi={filesApi}
       onComplete={(files) => recordFolderFiles(queryClient, uploadFolder, files)}
     />}
-    {preview.file && <Suspense fallback={null}><FilePreviewModal key={preview.file.key} file={preview.file} filesApi={filesApi} canEdit={can(PERMISSIONS.UPLOAD_FILES)} onClose={preview.closePreview} onDownload={download} onSaved={query.refetch} onPrevious={preview.previous} onNext={preview.next} hasPrevious={preview.hasPrevious} hasNext={preview.hasNext} /></Suspense>}
+    {preview.file && <Suspense fallback={null}><FilePreviewModal key={preview.file.key} file={preview.file} filesApi={filesApi} canEdit={can(PERMISSIONS.UPLOAD_FILES)} onClose={preview.closePreview} onDownload={download} onSaved={fileSaved} onPrevious={preview.previous} onNext={preview.next} hasPrevious={preview.hasPrevious} hasNext={preview.hasNext} /></Suspense>}
   </div>
 }

@@ -125,19 +125,18 @@ describe('file editor', () => {
     await waitFor(() => expect(filesApi.replaceFile).toHaveBeenCalledWith(expect.objectContaining({ key: 'company/report.docx', filename: 'report.docx', data: expect.any(Blob) })))
   })
 
-  it('opens a legacy Word file from a nested folder and saves DOC bytes back to the original key', async () => {
+  it('opens a legacy Word file from a nested folder and saves edits as DOCX', async () => {
     wordMocks.importDocx.mockClear()
     const doc = new Uint8Array([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1])
-    const editedDoc = new Blob([doc, 'converted changes'], { type: 'application/msword' })
-    legacyMocks.convert
-      .mockResolvedValueOnce(new Blob(['intermediate docx']))
-      .mockResolvedValueOnce(editedDoc)
+    const editedDocx = new Blob(['edited DOCX export'])
+    wordMocks.toBlob.mockResolvedValueOnce(editedDocx)
+    legacyMocks.convert.mockClear().mockResolvedValueOnce(new Blob(['intermediate docx']))
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(doc)))
     vi.stubGlobal('confirm', vi.fn().mockReturnValue(true))
     const file = { key: 'company/Reports 2026/Team A/-Report, A.DOC', name: '-Report, A.DOC', size: doc.byteLength }
     const filesApi = {
       createPreviewUrl: vi.fn().mockResolvedValue({ url: 'https://s3.example/legacy-report' }),
-      replaceFile: vi.fn().mockResolvedValue({ key: file.key }),
+      upgradeWordFile: vi.fn().mockResolvedValue({ key: file.key.replace(/\.doc$/i, '.docx'), replacedKey: file.key }),
     }
     render(<FileEditorModal file={file} kind={PREVIEW_KINDS.LEGACY_DOC} filesApi={filesApi} onClose={vi.fn()} onDownload={vi.fn()} />)
     await waitFor(() => expect(wordMocks.importDocx).toHaveBeenCalledWith(expect.objectContaining({ name: '-Report, A.docx' })))
@@ -146,18 +145,17 @@ describe('file editor', () => {
     expect(screen.queryByText(/native app workflow/i)).not.toBeInTheDocument()
     act(() => wordMocks.onUpdate())
     fireEvent.click(screen.getByRole('button', { name: /save changes/i }))
-    await waitFor(() => expect(filesApi.replaceFile).toHaveBeenCalledWith({
-      key: file.key, filename: file.name, folder: 'Reports 2026/Team A/', data: editedDoc,
+    await waitFor(() => expect(filesApi.upgradeWordFile).toHaveBeenCalledWith({
+      key: file.key, filename: '-Report, A.docx', data: editedDocx, operationId: expect.any(String),
     }))
-    expect(legacyMocks.convert).toHaveBeenNthCalledWith(2, legacyMocks.converter, expect.any(ArrayBuffer), 'docx', 'doc')
+    expect(legacyMocks.convert).toHaveBeenCalledOnce()
   })
 
   it('recovers editable content after a legacy import crash and confirms before replacing the original', async () => {
     const doc = Uint8Array.of(0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1)
-    const editedDoc = new Blob([doc, 'modified'], { type: 'application/msword' })
-    legacyMocks.convert
-      .mockRejectedValueOnce(new Error('LEGACY_EDIT_CONVERSION_FAILED'))
-      .mockResolvedValueOnce(editedDoc)
+    const editedDocx = new Blob(['recovered DOCX export'])
+    wordMocks.toBlob.mockResolvedValueOnce(editedDocx)
+    legacyMocks.convert.mockRejectedValueOnce(new Error('LEGACY_EDIT_CONVERSION_FAILED'))
     legacyMocks.recover.mockResolvedValueOnce('<p>Recovered report</p>')
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(doc)))
     const confirm = vi.fn().mockReturnValueOnce(false).mockReturnValueOnce(true)
@@ -165,7 +163,7 @@ describe('file editor', () => {
     const file = { key: 'company/Reports/Team/sample.doc', name: 'sample.doc', size: doc.byteLength }
     const filesApi = {
       createPreviewUrl: vi.fn().mockResolvedValue({ url: 'https://s3.example/legacy-report' }),
-      replaceFile: vi.fn().mockResolvedValue({ key: file.key }),
+      upgradeWordFile: vi.fn().mockResolvedValue({ key: file.key.replace(/\.doc$/i, '.docx'), replacedKey: file.key }),
     }
     render(<FileEditorModal file={file} kind={PREVIEW_KINDS.LEGACY_DOC} filesApi={filesApi} onClose={vi.fn()} onDownload={vi.fn()} />)
     expect(await screen.findByText(/recovered content. review it/i)).toBeInTheDocument()
@@ -174,10 +172,10 @@ describe('file editor', () => {
     const save = screen.getByRole('button', { name: /save changes/i })
     fireEvent.click(save)
     expect(confirm).toHaveBeenCalledWith(expect.stringContaining('replaces the original with the recovered content'))
-    expect(filesApi.replaceFile).not.toHaveBeenCalled()
+    expect(filesApi.upgradeWordFile).not.toHaveBeenCalled()
     fireEvent.click(save)
-    await waitFor(() => expect(filesApi.replaceFile).toHaveBeenCalledWith({
-      key: file.key, filename: file.name, folder: 'Reports/Team/', data: editedDoc,
+    await waitFor(() => expect(filesApi.upgradeWordFile).toHaveBeenCalledWith({
+      key: file.key, filename: 'sample.docx', data: editedDocx, operationId: expect.any(String),
     }))
   })
 })

@@ -49,7 +49,8 @@ export default function UploadFolderPicker({ onClose, onSelect, onSelectFiles, i
         : query.isError ? <ErrorState message={query.error.message} onRetry={query.refetch} />
           : folders.length > 0 ? <div className="folder-grid">
             {folders.map((item) => <FolderCard key={item} folder={item} onOpen={() => navigate(normalizeFolder(item))} />)}
-          </div> : <p>No subfolders in this location.</p>}
+          </div> : !query.incomplete && <p>No subfolders in this location.</p>}
+      {query.incomplete && !query.isError && <p role="status">{query.listingStalled ? 'Folder listing ended before all results were found.' : 'Finding more files and folders…'}</p>}
       {onSelectFiles && !query.isLoading && !query.isError && (
         <>
         <div className="picker-files" key={page} role="group" aria-label="Files in this folder">
@@ -67,14 +68,14 @@ export default function UploadFolderPicker({ onClose, onSelect, onSelectFiles, i
                 return next
               })
             }} />
-            <span>{lastPage > 1 ? 'Select all files on this page' : 'Select all files'}</span>
+            <span>{lastPage > 1 ? 'Select all files on this page' : query.incomplete ? 'Select all loaded files' : 'Select all files'}</span>
           </label>}
           {visibleFiles.length ? visibleFiles.map((file) => (
             <label key={file.key}>
               <input type="checkbox" checked={selectedFiles.has(file.key)} onChange={(event) => toggleFile(file.key, event.target.checked)} />
               <span>{file.name}</span>
             </label>
-          )) : <p>No files in this location.</p>}
+          )) : !query.incomplete && <p>No files in this location.</p>}
         </div>
         {lastPage > 1 && <div className="picker-page-controls">
           <Button variant="secondary" disabled={page === 1} onClick={() => setFilePage(page - 1)}>Previous</Button>

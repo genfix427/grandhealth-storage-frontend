@@ -45,20 +45,17 @@ describe('file preview modal', () => {
   })
 
   it('loads a signed URL and opens legacy doc files in the local Word renderer', async () => {
+    openConverter.mockReturnValueOnce({ initialize: () => new Promise(() => {}), destroy: destroyConverter })
     const bytes = Uint8Array.of(0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1)
     const fetch = vi.fn().mockResolvedValue(new Response(bytes))
     vi.stubGlobal('fetch', fetch)
     const filesApi = { createPreviewUrl: vi.fn().mockResolvedValue({ url: 'https://s3.example/private-doc' }) }
     render(<FilePreviewModal {...baseProps} file={{ key: 'records/letter.doc', name: 'letter.doc', size: 1536, lastModified: '2026-01-01' }} filesApi={filesApi} />)
     expect(await screen.findByText('Legacy Word preview ready for letter.doc', {}, { timeout: 3000 })).toBeInTheDocument()
-    expect(screen.getByText('Quick preview')).toBeInTheDocument()
-    expect(openConverter).not.toHaveBeenCalled()
+    expect(screen.getByText(/quick preview while the page layout loads/i)).toBeInTheDocument()
+    expect(openConverter).toHaveBeenCalledOnce()
     expect(filesApi.createPreviewUrl).toHaveBeenCalledWith('records/letter.doc', expect.any(AbortSignal))
     expect(fetch).toHaveBeenCalledOnce()
-    openConverter.mockReturnValueOnce({ initialize: () => new Promise(() => {}), destroy: destroyConverter })
-    fireEvent.click(screen.getByRole('button', { name: 'Show full layout' }))
-    expect(openConverter).toHaveBeenCalledOnce()
-    expect(screen.getByText('Legacy Word preview ready for letter.doc')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Cancel full layout' }))
     expect(destroyConverter).toHaveBeenCalledOnce()
     expect(screen.getByText('Quick preview')).toBeInTheDocument()

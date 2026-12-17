@@ -14,6 +14,7 @@ import { CognitoIdentityProviderClient } from '@aws-sdk/client-cognito-identity-
 import { DynamoDBClient } from '@aws-sdk/client-dynamodb'
 import { DynamoDBDocumentClient } from '@aws-sdk/lib-dynamodb'
 import { createS3ReplacementUpload, withReplacementUpload } from './replacementUpload.js'
+import { createWordUpgrade, WORD_STAGING_FOLDER } from './wordUpgrade.mjs'
 import { createEmployeeStore } from './employeeStore.mjs'
 import { createEmployeeRoutes, isEmployeeRoute } from './employeeRoutes.mjs'
 
@@ -59,6 +60,7 @@ function hasControlCharacters(value) {
 function validFolder(folder) {
   if (typeof folder !== 'string') return false
   if (folder === '') return true
+  if (folder.startsWith(WORD_STAGING_FOLDER)) return false
   if (Buffer.byteLength(ROOT + folder) >= MAX_KEY_BYTES || !folder.endsWith('/') || folder.includes('\\')) return false
   return folder.slice(0, -1).split('/').every((part) =>
     part && part !== '.' && part !== '..' && !hasControlCharacters(part),
@@ -143,7 +145,7 @@ export function createStorageHandler({
         .map((item) => ({
           key: item.Key, name: getOriginalFilename(item.Key), size: item.Size, lastModified: item.LastModified,
         })),
-      folders: (result.CommonPrefixes || []).map((item) => item.Prefix),
+      folders: (result.CommonPrefixes || []).map((item) => item.Prefix).filter((prefix) => prefix !== ROOT + WORD_STAGING_FOLDER),
       nextCursor: result.NextContinuationToken || null,
     }
   }
@@ -156,6 +158,11 @@ export function createStorageHandler({
       throw error
     }
   }
+
+  const upgradeWord = createWordUpgrade({
+    s3, bucket, sign, headIfPresent, validFileKey, validETag, copySourcePath, getOriginalFilename,
+    maxSize: MAX_FILE_SIZE, expiresIn: EXPIRES_IN, json,
+  })
 
   async function moveFile({ moveSourceKey: key, moveId, folder = '' }) {
     if (!validFileKey(key) || getOriginalFilename(key) === '.folder' || !validFolder(folder)
@@ -277,6 +284,12 @@ export function createStorageHandler({
         body = parseBody(event)
       } catch {
         return json(400, { error: 'Invalid JSON' })
+      }
+
+      const prepareWord = Object.hasOwn(body, 'upgradeWordKey')
+      if (route === 'POST /files/upload-url' && (prepareWord || Object.hasOwn(body, 'completeWordUpgradeKey'))) {
+        if (!canWrite) return json(403, { error: 'Word save permission denied.' })
+        return await upgradeWord({ body, principal: claims, prepare: prepareWord })
       }
 
       if (route === 'POST /files/upload-url' && Object.hasOwn(body, 'moveSourceKey')) {

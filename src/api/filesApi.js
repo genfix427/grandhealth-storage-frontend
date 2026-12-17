@@ -65,22 +65,13 @@ export async function putPresignedFile(url, data, { signal, ifMatch, fetchImpl =
   return { etag: response.headers.get('etag') }
 }
 
-export async function listFolderPages(filesApi, folder, signal) {
-  const pages = []
-  const seenCursors = new Set()
-  let cursor
-  do {
-    signal?.throwIfAborted()
-    const page = await filesApi.list({ folder, cursor, limit: 1000, signal })
-    if (!Array.isArray(page?.files) || !Array.isArray(page?.folders)
-      || (page.nextCursor != null && typeof page.nextCursor !== 'string') || seenCursors.has(page.nextCursor)) {
-      throw new ApiError('Storage returned an incomplete folder listing. Refresh the folder to try again.')
-    }
-    pages.push(page)
-    cursor = page.nextCursor
-    if (cursor) seenCursors.add(cursor)
-  } while (cursor)
-  return { pages }
+export async function readFolderPage(filesApi, folder, cursor, signal) {
+  const page = await filesApi.list({ folder, cursor, limit: 1000, signal })
+  if (!Array.isArray(page?.files) || !Array.isArray(page?.folders)
+    || (page.nextCursor != null && typeof page.nextCursor !== 'string') || (cursor && page.nextCursor === cursor)) {
+    throw new ApiError('Storage returned an incomplete folder listing. Refresh the folder to try again.')
+  }
+  return page
 }
 
 export function createFilesApi(apiRequest, putImpl = putPresignedFile, fetchImpl = fetch) {
@@ -158,6 +149,39 @@ export function createFilesApi(apiRequest, putImpl = putPresignedFile, fetchImpl
       }
       const result = await putImpl(upload.url, data, { signal, ifMatch: upload.ifMatch })
       return { key, filename, size: data.size, etag: result?.etag ?? null }
+    },
+    async upgradeWordFile({ key, filename, data, operationId, expectedETag, signal }) {
+      const { BlobReader, ZipReader } = await import('@zip.js/zip.js')
+      const packageReader = new ZipReader(new BlobReader(data), { useWebWorkers: false })
+      try {
+        const parts = new Set((await packageReader.getEntries()).map(({ filename: part }) => part))
+        if (!parts.has('[Content_Types].xml') || !parts.has('word/document.xml')) throw new Error('DOCX parts missing')
+      } catch {
+        throw new ApiError('The revision must be a valid Word Document (.docx).', { code: 'WORD_UPGRADE_INVALID_EXPORT' })
+      } finally {
+        await packageReader.close()
+      }
+      const target = key.replace(/\.doc$/i, '.docx')
+      let upload
+      try {
+        upload = await apiRequest('/files/upload-url', {
+          method: 'POST', body: { upgradeWordKey: key, operationId, size: data.size, expectedETag }, signal,
+        })
+      } catch (error) {
+        if (error?.status !== 400 || error.code?.startsWith('WORD_')) throw error
+        throw new ApiError('Saving as DOCX requires the updated storage Lambda. Your DOCX is available to download.', { code: 'WORD_UPGRADE_UNAVAILABLE' })
+      }
+      if (upload?.upgrade !== true || target === key || upload.key !== target || (!upload.uploaded && !upload.url)) {
+        throw new ApiError('Storage did not confirm the DOCX destination.', { code: 'WORD_UPGRADE_DESTINATION' })
+      }
+      if (!upload.uploaded) await putImpl(upload.url, data, { signal })
+      const result = await apiRequest('/files/upload-url', {
+        method: 'POST', body: { completeWordUpgradeKey: key, operationId }, signal,
+      })
+      if (result?.upgrade !== true || result.key !== target || result.replacedKey !== key || result.filename !== filename) {
+        throw new ApiError('Storage did not confirm the completed DOCX save. Retry Save changes.', { code: 'WORD_UPGRADE_UNCONFIRMED' })
+      }
+      return result
     },
     deleteFile(key, signal) {
       return apiRequest('/files', { method: 'DELETE', body: { key }, signal })

@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
-import { createFilesApi, listFolderPages, putPresignedFile } from './filesApi.js'
+import { BlobWriter, TextReader, ZipWriter } from '@zip.js/zip.js'
+import { createFilesApi, readFolderPage, putPresignedFile } from './filesApi.js'
 import { createReplacementUpload, createS3ReplacementUpload, withReplacementUpload } from '../../backend/replacementUpload.js'
 
 describe('files API workflows', () => {
@@ -8,26 +9,44 @@ describe('files API workflows', () => {
     await createFilesApi(request).list({ folder: 'reports/', cursor: 'next-page' })
     expect(request).toHaveBeenCalledWith('/files?folder=reports%2F&cursor=next-page', expect.any(Object))
   })
-  it('reads every page, including folders returned only after the first batch', async () => {
-    const first = { files: [{ key: 'company/reports/001.pdf' }], folders: [], nextCursor: 'a+b=' }
-    const second = { files: [], folders: ['company/reports/Archive/'], nextCursor: null }
-    const request = vi.fn().mockResolvedValueOnce(first).mockResolvedValueOnce(second)
+  it('requests the largest storage batch and preserves encoded cursors', async () => {
+    const page = { files: [], folders: ['company/reports/Archive/'], nextCursor: null }
+    const request = vi.fn().mockResolvedValue(page)
     const { signal } = new AbortController()
-    await expect(listFolderPages(createFilesApi(request), 'reports/', signal)).resolves.toEqual({ pages: [first, second] })
-    expect(request).toHaveBeenNthCalledWith(1, '/files?folder=reports%2F&limit=1000', { signal })
-    expect(request).toHaveBeenNthCalledWith(2, '/files?folder=reports%2F&cursor=a%2Bb%3D&limit=1000', { signal })
+    await expect(readFolderPage(createFilesApi(request), 'reports/', 'a+b=', signal)).resolves.toEqual(page)
+    expect(request).toHaveBeenCalledWith('/files?folder=reports%2F&cursor=a%2Bb%3D&limit=1000', { signal })
   })
 
   it('rejects a repeated cursor instead of reporting a partial total', async () => {
     const request = vi.fn().mockResolvedValue({ files: [], folders: [], nextCursor: 'repeat' })
-    await expect(listFolderPages(createFilesApi(request), '')).rejects.toThrow('incomplete folder listing')
-    expect(request).toHaveBeenCalledTimes(2)
+    await expect(readFolderPage(createFilesApi(request), '', 'repeat')).rejects.toThrow('incomplete folder listing')
+    expect(request).toHaveBeenCalledOnce()
   })
   it('requests an upload URL with file metadata only', async () => {
     const request = vi.fn().mockResolvedValue({ url: 'https://s3.example/upload' })
     const payload = { filename: 'report.pdf', folder: 'reports/', size: 1024 }
     await createFilesApi(request).createUploadUrl(payload)
     expect(request).toHaveBeenCalledWith('/files/upload-url', expect.objectContaining({ method: 'POST', body: payload }))
+  })
+  it('checks the DOCX package before uploading and confirms the verified replacement', async () => {
+    const key = 'company/reports/sample.doc'
+    const target = 'company/reports/sample.docx'
+    const operationId = '55aec4ed-664b-4186-b69f-2684b600b3ee'
+    const result = { upgrade: true, key: target, replacedKey: key, filename: 'sample.docx' }
+    const request = vi.fn().mockResolvedValueOnce({ upgrade: true, key: target, url: 'https://s3.example/staged' }).mockResolvedValueOnce(result)
+    const put = vi.fn().mockResolvedValue({})
+    const api = createFilesApi(request, put)
+    const options = { key, filename: 'sample.docx', operationId }
+    await expect(api.upgradeWordFile({ ...options, data: new Blob(['legacy binary']) })).rejects.toThrow('valid Word Document')
+    expect(request).not.toHaveBeenCalled()
+
+    const writer = new ZipWriter(new BlobWriter(), { useWebWorkers: false })
+    await writer.add('[Content_Types].xml', new TextReader('<Types/>'))
+    await writer.add('word/document.xml', new TextReader('<document/>'))
+    const data = await writer.close()
+    await expect(api.upgradeWordFile({ ...options, data })).resolves.toEqual(result)
+    expect(put).toHaveBeenCalledWith('https://s3.example/staged', data, { signal: undefined })
+    expect(request).toHaveBeenNthCalledWith(2, '/files/upload-url', expect.objectContaining({ body: { completeWordUpgradeKey: key, operationId } }))
   })
   it('uses the backend object key for secure downloads', async () => {
     const request = vi.fn().mockResolvedValue({ url: 'https://s3.example/download' })

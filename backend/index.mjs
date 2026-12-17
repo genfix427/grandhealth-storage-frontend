@@ -20710,7 +20710,7 @@ var init_EndpointParameters$3 = __esmMin((() => {
 	};
 }));
 // node_modules/@aws-sdk/nested-clients/package.json
-var version = "3.998.5";
+var version$1 = "3.998.5";
 // node_modules/@aws-sdk/nested-clients/dist-es/submodules/sso-oidc/endpoint/bdd.js
 var k$3, a$3, b$3, c$3, d$3, e$3, f$3, g$3, h$3, i$3, j$3, _data$3, root$3, nodes$3, bdd$3;
 var init_bdd$3 = __esmMin((() => {
@@ -21426,7 +21426,7 @@ var init_runtimeConfig$3 = __esmMin((() => {
 			defaultSocketTimeout: getDefaultSocketTimeout(config?.requestHandler, 3e5),
 			defaultUserAgentProvider: config?.defaultUserAgentProvider ?? createDefaultUserAgentProvider({
 				serviceId: clientSharedValues.serviceId,
-				clientVersion: version
+				clientVersion: version$1
 			}),
 			maxAttempts: config?.maxAttempts ?? loadConfig(NODE_MAX_ATTEMPT_CONFIG_OPTIONS, config),
 			region: config?.region ?? loadConfig(NODE_REGION_CONFIG_OPTIONS, {
@@ -22283,7 +22283,7 @@ var init_runtimeConfig$2 = __esmMin((() => {
 			defaultSocketTimeout: getDefaultSocketTimeout(config?.requestHandler, 3e5),
 			defaultUserAgentProvider: config?.defaultUserAgentProvider ?? createDefaultUserAgentProvider({
 				serviceId: clientSharedValues.serviceId,
-				clientVersion: version
+				clientVersion: version$1
 			}),
 			maxAttempts: config?.maxAttempts ?? loadConfig(NODE_MAX_ATTEMPT_CONFIG_OPTIONS, config),
 			region: config?.region ?? loadConfig(NODE_REGION_CONFIG_OPTIONS, {
@@ -23677,7 +23677,7 @@ var init_runtimeConfig$1 = __esmMin((() => {
 			defaultSocketTimeout: getDefaultSocketTimeout(config?.requestHandler, 3e5),
 			defaultUserAgentProvider: config?.defaultUserAgentProvider ?? createDefaultUserAgentProvider({
 				serviceId: clientSharedValues.serviceId,
-				clientVersion: version
+				clientVersion: version$1
 			}),
 			httpAuthSchemes: config?.httpAuthSchemes ?? [
 				{
@@ -24760,7 +24760,7 @@ var init_runtimeConfig = __esmMin((() => {
 			defaultSocketTimeout: getDefaultSocketTimeout(config?.requestHandler, 3e5),
 			defaultUserAgentProvider: config?.defaultUserAgentProvider ?? createDefaultUserAgentProvider({
 				serviceId: clientSharedValues.serviceId,
-				clientVersion: version
+				clientVersion: version$1
 			}),
 			maxAttempts: config?.maxAttempts ?? loadConfig(NODE_MAX_ATTEMPT_CONFIG_OPTIONS, config),
 			region: config?.region ?? loadConfig(NODE_REGION_CONFIG_OPTIONS, {
@@ -60554,11 +60554,11 @@ var require_dist_cjs = /* @__PURE__ */ __commonJSMin(((exports) => {
 	exports.TransactWriteCommand = TransactWriteCommand;
 }));
 // backend/replacementUpload.js
-var import_dist_cjs = require_dist_cjs$8();
-var import_dist_cjs$1 = require_dist_cjs$7();
-var import_dist_cjs$3 = require_dist_cjs$6();
-var import_dist_cjs$2 = require_dist_cjs$2();
-var import_dist_cjs$4 = require_dist_cjs();
+var import_dist_cjs$4 = require_dist_cjs$8();
+var import_dist_cjs = require_dist_cjs$7();
+var import_dist_cjs$2 = require_dist_cjs$6();
+var import_dist_cjs$1 = require_dist_cjs$2();
+var import_dist_cjs$3 = require_dist_cjs();
 const MAX_REPLACEMENT_SIZE = 0x6400000;
 const EXPIRATION_SECONDS = 300;
 const UPLOAD_ROUTE = "POST /files/upload-url";
@@ -60684,6 +60684,130 @@ function withReplacementUpload(existingHandler, { getPrincipal, replaceUpload, r
 		}
 	};
 }
+// backend/wordUpgrade.mjs
+const WORD_STAGING_FOLDER = ".ghs-word-staging/";
+const stagingPrefix = `company/${WORD_STAGING_FOLDER}`;
+const operationPattern = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+const docxType = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+const uploadType = "application/octet-stream";
+const hash = (values) => createHash("sha256").update(JSON.stringify(values)).digest("hex");
+const version = (file) => hash([
+	file.ETag,
+	file.VersionId,
+	file.LastModified?.toISOString(),
+	file.ContentLength
+]);
+function createWordUpgrade({ s3, bucket, sign, headIfPresent, validFileKey, validETag, copySourcePath, getOriginalFilename, maxSize, expiresIn, json }) {
+	const fail = (status, code, error) => json(status, {
+		code,
+		error
+	});
+	const conflict = () => fail(409, "WORD_UPGRADE_CONFLICT", "The original Word file changed. Reopen it before saving, or download your edits as DOCX.");
+	const collision = () => fail(409, "WORD_DOCX_EXISTS", "A DOCX with this storage name already exists. Download your edits as DOCX.");
+	const pending = () => fail(409, "WORD_UPGRADE_PENDING", "The DOCX was written. Retry Save changes to finish updating the folder.");
+	return async ({ body, principal, prepare }) => {
+		const key = prepare ? body.upgradeWordKey : body.completeWordUpgradeKey;
+		const { operationId, size, expectedETag } = body;
+		if (!validFileKey(key) || !/\.doc$/i.test(key) || typeof operationId !== "string" || !operationPattern.test(operationId)) return fail(400, "WORD_UPGRADE_INVALID", "Choose an existing DOC file to save as DOCX.");
+		const target = `${key.slice(0, -4)}.docx`;
+		if (!validFileKey(target)) return fail(400, "WORD_UPGRADE_INVALID", "The filename is too long to save as DOCX.");
+		const id = hash([
+			principal.sub,
+			key,
+			operationId
+		]);
+		const stagingKey = `${stagingPrefix}${id}.docx`;
+		const [original, existing] = await Promise.all([headIfPresent(key), headIfPresent(target)]);
+		if (existing && existing.Metadata?.["ghs-word-upgrade"] !== id) return collision();
+		if (prepare) {
+			if (existing) return json(200, {
+				upgrade: true,
+				key: target,
+				uploaded: true
+			});
+			if (!Number.isInteger(size) || size <= 0 || size > maxSize) return fail(400, "WORD_UPGRADE_SIZE", "The DOCX must be between 1 byte and 100 MB.");
+			if (!original) return fail(404, "WORD_UPGRADE_NOT_FOUND", "The original DOC file is no longer in storage.");
+			if (!validETag(original.ETag) || expectedETag && expectedETag !== original.ETag) return conflict();
+			return json(200, {
+				upgrade: true,
+				key: target,
+				url: await sign(s3, new import_dist_cjs$4.PutObjectCommand({
+					Bucket: bucket,
+					Key: stagingKey,
+					ContentType: uploadType,
+					ContentLength: size,
+					Metadata: { "ghs-doc-version": version(original) }
+				}), {
+					expiresIn,
+					signableHeaders: /* @__PURE__ */ new Set(["content-length", "content-type"])
+				})
+			});
+		}
+		let saved = existing;
+		if (!saved) {
+			if (!original) return fail(404, "WORD_UPGRADE_NOT_FOUND", "The original DOC file is no longer in storage.");
+			const uploaded = await headIfPresent(stagingKey);
+			if (!uploaded || !validETag(uploaded.ETag) || !Number.isInteger(uploaded.ContentLength) || uploaded.ContentLength < 4 || uploaded.ContentLength > maxSize) return fail(409, "WORD_UPGRADE_UPLOAD_MISSING", "Upload the DOCX again before completing the save.");
+			if (!validETag(original.ETag) || uploaded.Metadata?.["ghs-doc-version"] !== version(original)) return conflict();
+			const header = await s3.send(new import_dist_cjs$4.GetObjectCommand({
+				Bucket: bucket,
+				Key: stagingKey,
+				IfMatch: uploaded.ETag,
+				Range: "bytes=0-3"
+			}));
+			if (!Buffer.from(await header.Body.transformToByteArray()).equals(Buffer.from([
+				80,
+				75,
+				3,
+				4
+			]))) return fail(400, "WORD_UPGRADE_INVALID_EXPORT", "The revised file is not a valid DOCX export.");
+			const copy = await s3.send(new import_dist_cjs$4.CopyObjectCommand({
+				Bucket: bucket,
+				Key: target,
+				CopySource: copySourcePath(bucket, stagingKey),
+				CopySourceIfMatch: uploaded.ETag,
+				IfNoneMatch: "*",
+				MetadataDirective: "REPLACE",
+				ContentType: docxType,
+				Metadata: {
+					"ghs-word-upgrade": id,
+					"ghs-doc-version": version(original)
+				}
+			}));
+			saved = await headIfPresent(target);
+			if (!saved || saved.ETag !== copy.CopyObjectResult?.ETag) return pending();
+		}
+		if (!saved || !validETag(saved.ETag) || saved.Metadata?.["ghs-word-upgrade"] !== id) return pending();
+		if (original) {
+			if (!validETag(original.ETag) || saved.Metadata["ghs-doc-version"] !== version(original)) return conflict();
+			try {
+				await s3.send(new import_dist_cjs$4.DeleteObjectCommand({
+					Bucket: bucket,
+					Key: key,
+					IfMatch: original.ETag
+				}));
+			} catch {
+				return pending();
+			}
+		}
+		try {
+			await s3.send(new import_dist_cjs$4.DeleteObjectCommand({
+				Bucket: bucket,
+				Key: stagingKey
+			}));
+		} catch (error) {
+			console.warn("Word staging cleanup failed", { errorName: error?.name });
+		}
+		return json(200, {
+			upgrade: true,
+			key: target,
+			replacedKey: key,
+			filename: getOriginalFilename(target),
+			size: saved.ContentLength,
+			etag: saved.ETag
+		});
+	};
+}
 // backend/employeeStore.mjs
 const taskStatuses = [
 	"assigned",
@@ -60706,7 +60830,7 @@ function publicRecord({ pk: _pk, sk: _sk, ...record }) {
 }
 function createEmployeeStore({ cognito, db, userPoolId, tableName, group = "Employee" }) {
 	const get = async (sub, sk) => {
-		const result = await db.send(new import_dist_cjs$4.GetCommand({
+		const result = await db.send(new import_dist_cjs$3.GetCommand({
 			TableName: tableName,
 			Key: {
 				pk: employeeKey(sub),
@@ -60727,7 +60851,7 @@ function createEmployeeStore({ cognito, db, userPoolId, tableName, group = "Empl
 	});
 	return {
 		async listEmployees(cursor) {
-			const page = await cognito.send(new import_dist_cjs$3.ListUsersInGroupCommand({
+			const page = await cognito.send(new import_dist_cjs$2.ListUsersInGroupCommand({
 				UserPoolId: userPoolId,
 				GroupName: group,
 				Limit: 40,
@@ -60744,11 +60868,11 @@ function createEmployeeStore({ cognito, db, userPoolId, tableName, group = "Empl
 				Username: username
 			};
 			try {
-				const employee = profile(await cognito.send(new import_dist_cjs$3.AdminGetUserCommand(input)));
+				const employee = profile(await cognito.send(new import_dist_cjs$2.AdminGetUserCommand(input)));
 				if (!employee.sub || employee.username !== username) return null;
 				let cursor;
 				do {
-					const page = await cognito.send(new import_dist_cjs$3.AdminListGroupsForUserCommand({
+					const page = await cognito.send(new import_dist_cjs$2.AdminListGroupsForUserCommand({
 						...input,
 						Limit: 60,
 						NextToken: cursor
@@ -60765,7 +60889,7 @@ function createEmployeeStore({ cognito, db, userPoolId, tableName, group = "Empl
 		async readSection(sub, section, cursor) {
 			const pk = employeeKey(sub);
 			const prefix = section === "tasks" ? "TASK#" : "EVENT#";
-			const [page, counts] = await Promise.all([db.send(new import_dist_cjs$4.QueryCommand({
+			const [page, counts] = await Promise.all([db.send(new import_dist_cjs$3.QueryCommand({
 				TableName: tableName,
 				KeyConditionExpression: "pk = :pk AND begins_with(sk, :prefix)",
 				ExpressionAttributeValues: {
@@ -60800,7 +60924,7 @@ function createEmployeeStore({ cognito, db, userPoolId, tableName, group = "Empl
 				[previousStatus]: -1
 			} : { [task.status]: 1 };
 			const increments = Object.entries(changes);
-			await db.send(new import_dist_cjs$4.TransactWriteCommand({ TransactItems: [
+			await db.send(new import_dist_cjs$3.TransactWriteCommand({ TransactItems: [
 				{ Put: taskWrite },
 				{ Put: put(sub, `EVENT#${event.id}`, event) },
 				{ Update: {
@@ -60816,7 +60940,7 @@ function createEmployeeStore({ cognito, db, userPoolId, tableName, group = "Empl
 			] }));
 		},
 		async saveEvent(sub, event) {
-			await db.send(new import_dist_cjs$4.PutCommand(put(sub, `EVENT#${event.id}`, event)));
+			await db.send(new import_dist_cjs$3.PutCommand(put(sub, `EVENT#${event.id}`, event)));
 		}
 	};
 }
@@ -61032,6 +61156,7 @@ function hasControlCharacters(value) {
 function validFolder(folder) {
 	if (typeof folder !== "string") return false;
 	if (folder === "") return true;
+	if (folder.startsWith(".ghs-word-staging/")) return false;
 	if (Buffer.byteLength(ROOT + folder) >= MAX_KEY_BYTES || !folder.endsWith("/") || folder.includes("\\")) return false;
 	return folder.slice(0, -1).split("/").every((part) => part && part !== "." && part !== ".." && !hasControlCharacters(part));
 }
@@ -61066,23 +61191,23 @@ function configuredEmployeeStore() {
 	const { COGNITO_USER_POOL_ID, EMPLOYEE_TABLE_NAME, AWS_REGION_NAME, AWS_REGION } = process.env;
 	if (!COGNITO_USER_POOL_ID || !EMPLOYEE_TABLE_NAME) return null;
 	return createEmployeeStore({
-		cognito: new import_dist_cjs$3.CognitoIdentityProviderClient({ region: COGNITO_USER_POOL_ID.split("_")[0] }),
-		db: import_dist_cjs$4.DynamoDBDocumentClient.from(new import_dist_cjs$2.DynamoDBClient({ region: AWS_REGION || AWS_REGION_NAME || "us-east-2" })),
+		cognito: new import_dist_cjs$2.CognitoIdentityProviderClient({ region: COGNITO_USER_POOL_ID.split("_")[0] }),
+		db: import_dist_cjs$3.DynamoDBDocumentClient.from(new import_dist_cjs$1.DynamoDBClient({ region: AWS_REGION || AWS_REGION_NAME || "us-east-2" })),
 		userPoolId: COGNITO_USER_POOL_ID,
 		tableName: EMPLOYEE_TABLE_NAME
 	});
 }
-function createStorageHandler({ s3 = new import_dist_cjs.S3Client({
+function createStorageHandler({ s3 = new import_dist_cjs$4.S3Client({
 	region: process.env.AWS_REGION_NAME || process.env.AWS_REGION || "us-east-2",
 	requestChecksumCalculation: "WHEN_REQUIRED"
-}), bucket = process.env.BUCKET_NAME, sign = import_dist_cjs$1.getSignedUrl, employeeStore = configuredEmployeeStore() } = {}) {
+}), bucket = process.env.BUCKET_NAME, sign = import_dist_cjs.getSignedUrl, employeeStore = configuredEmployeeStore() } = {}) {
 	const employeeRoutes = createEmployeeRoutes({
 		store: employeeStore,
 		respond: json,
 		readBody: parseBody
 	});
 	async function listFiles(folder, cursor, limit) {
-		const result = await s3.send(new import_dist_cjs.ListObjectsV2Command({
+		const result = await s3.send(new import_dist_cjs$4.ListObjectsV2Command({
 			Bucket: bucket,
 			Prefix: ROOT + folder,
 			Delimiter: "/",
@@ -61096,13 +61221,13 @@ function createStorageHandler({ s3 = new import_dist_cjs.S3Client({
 				size: item.Size,
 				lastModified: item.LastModified
 			})),
-			folders: (result.CommonPrefixes || []).map((item) => item.Prefix),
+			folders: (result.CommonPrefixes || []).map((item) => item.Prefix).filter((prefix) => prefix !== ROOT + WORD_STAGING_FOLDER),
 			nextCursor: result.NextContinuationToken || null
 		};
 	}
 	async function headIfPresent(key) {
 		try {
-			return await s3.send(new import_dist_cjs.HeadObjectCommand({
+			return await s3.send(new import_dist_cjs$4.HeadObjectCommand({
 				Bucket: bucket,
 				Key: key
 			}));
@@ -61111,6 +61236,19 @@ function createStorageHandler({ s3 = new import_dist_cjs.S3Client({
 			throw error;
 		}
 	}
+	const upgradeWord = createWordUpgrade({
+		s3,
+		bucket,
+		sign,
+		headIfPresent,
+		validFileKey,
+		validETag,
+		copySourcePath,
+		getOriginalFilename,
+		maxSize: MAX_FILE_SIZE,
+		expiresIn: EXPIRES_IN,
+		json
+	});
 	async function moveFile({ moveSourceKey: key, moveId, folder = "" }) {
 		if (!validFileKey(key) || getOriginalFilename(key) === ".folder" || !validFolder(folder) || typeof moveId !== "string" || moveId.length !== 36 || !UUID_PREFIX.test(`${moveId}-`)) return json(400, { error: "Invalid source file, destination folder, or move ID." });
 		if (key.slice(0, key.lastIndexOf("/") + 1) === ROOT + folder) return json(400, { error: "Choose a different destination folder." });
@@ -61124,7 +61262,7 @@ function createStorageHandler({ s3 = new import_dist_cjs.S3Client({
 		let target = existing;
 		if (!target) {
 			if (!validETag(source.ETag)) return json(409, { error: "Storage could not verify the source file version." });
-			const result = await s3.send(new import_dist_cjs.CopyObjectCommand({
+			const result = await s3.send(new import_dist_cjs$4.CopyObjectCommand({
 				Bucket: bucket,
 				Key: destination,
 				CopySource: copySourcePath(bucket, key),
@@ -61153,7 +61291,7 @@ function createStorageHandler({ s3 = new import_dist_cjs.S3Client({
 		if (source) {
 			if (source.ETag !== sourceETag || source.ContentLength !== target.ContentLength || (source.LastModified?.toISOString() || "") !== target.Metadata["ghs-move-source-date"]) return json(409, { error: "The source file changed. The destination copy was kept." });
 			try {
-				await s3.send(new import_dist_cjs.DeleteObjectCommand({
+				await s3.send(new import_dist_cjs$4.DeleteObjectCommand({
 					Bucket: bucket,
 					Key: key,
 					IfMatch: sourceETag
@@ -61173,7 +61311,7 @@ function createStorageHandler({ s3 = new import_dist_cjs.S3Client({
 		const keys = [];
 		let cursor;
 		do {
-			const result = await s3.send(new import_dist_cjs.ListObjectsV2Command({
+			const result = await s3.send(new import_dist_cjs$4.ListObjectsV2Command({
 				Bucket: bucket,
 				Prefix: ROOT + folder,
 				MaxKeys: 1e3,
@@ -61187,7 +61325,7 @@ function createStorageHandler({ s3 = new import_dist_cjs.S3Client({
 			});
 			cursor = result.NextContinuationToken;
 		} while (cursor);
-		const result = keys.length ? await s3.send(new import_dist_cjs.DeleteObjectsCommand({
+		const result = keys.length ? await s3.send(new import_dist_cjs$4.DeleteObjectsCommand({
 			Bucket: bucket,
 			Delete: {
 				Objects: keys.map((Key) => ({ Key })),
@@ -61226,6 +61364,15 @@ function createStorageHandler({ s3 = new import_dist_cjs.S3Client({
 			} catch {
 				return json(400, { error: "Invalid JSON" });
 			}
+			const prepareWord = Object.hasOwn(body, "upgradeWordKey");
+			if (route === "POST /files/upload-url" && (prepareWord || Object.hasOwn(body, "completeWordUpgradeKey"))) {
+				if (!canWrite) return json(403, { error: "Word save permission denied." });
+				return await upgradeWord({
+					body,
+					principal: claims,
+					prepare: prepareWord
+				});
+			}
 			if (route === "POST /files/upload-url" && Object.hasOwn(body, "moveSourceKey")) {
 				if (!isAdmin) return json(403, { error: "Only administrators can move files." });
 				return await moveFile(body);
@@ -61239,11 +61386,11 @@ function createStorageHandler({ s3 = new import_dist_cjs.S3Client({
 				const name = getOriginalFilename(key);
 				const destination = `${ROOT}${folder}${randomUUID()}-${name}`;
 				if (Buffer.byteLength(destination) > MAX_KEY_BYTES) return json(400, { error: "The folder path and filename are too long together." });
-				const metadata = await s3.send(new import_dist_cjs.HeadObjectCommand({
+				const metadata = await s3.send(new import_dist_cjs$4.HeadObjectCommand({
 					Bucket: bucket,
 					Key: key
 				}));
-				const result = await s3.send(new import_dist_cjs.CopyObjectCommand({
+				const result = await s3.send(new import_dist_cjs$4.CopyObjectCommand({
 					Bucket: bucket,
 					Key: destination,
 					CopySource: copySourcePath(bucket, key),
@@ -61263,7 +61410,7 @@ function createStorageHandler({ s3 = new import_dist_cjs.S3Client({
 				const key = `${ROOT}${folder}${randomUUID()}-${filename}`;
 				if (Buffer.byteLength(key) > MAX_KEY_BYTES) return json(400, { error: "The folder path and filename are too long together." });
 				return json(200, {
-					url: await sign(s3, new import_dist_cjs.PutObjectCommand({
+					url: await sign(s3, new import_dist_cjs$4.PutObjectCommand({
 						Bucket: bucket,
 						Key: key,
 						ContentType: UPLOAD_CONTENT_TYPE,
@@ -61282,7 +61429,7 @@ function createStorageHandler({ s3 = new import_dist_cjs.S3Client({
 				if (!validFileKey(key)) return json(400, { error: "Invalid file key" });
 				const filename = getOriginalFilename(key);
 				return json(200, {
-					url: await sign(s3, new import_dist_cjs.GetObjectCommand({
+					url: await sign(s3, new import_dist_cjs$4.GetObjectCommand({
 						Bucket: bucket,
 						Key: key,
 						ResponseContentDisposition: getDownloadDisposition(filename)
@@ -61297,7 +61444,7 @@ function createStorageHandler({ s3 = new import_dist_cjs.S3Client({
 				if (!isAdmin) return json(403, { error: "Only administrators can delete files" });
 				const { key } = body;
 				if (!validFileKey(key)) return json(400, { error: "Invalid file key" });
-				await s3.send(new import_dist_cjs.DeleteObjectCommand({
+				await s3.send(new import_dist_cjs$4.DeleteObjectCommand({
 					Bucket: bucket,
 					Key: key
 				}));
@@ -61330,8 +61477,8 @@ function createStorageHandler({ s3 = new import_dist_cjs.S3Client({
 		replaceUpload: createS3ReplacementUpload({
 			s3,
 			bucket,
-			HeadObjectCommand: import_dist_cjs.HeadObjectCommand,
-			PutObjectCommand: import_dist_cjs.PutObjectCommand,
+			HeadObjectCommand: import_dist_cjs$4.HeadObjectCommand,
+			PutObjectCommand: import_dist_cjs$4.PutObjectCommand,
 			getSignedUrl: sign,
 			authorizeReplacement: (claims, key) => getPermissions(claims).canWrite && validFileKey(key) && getOriginalFilename(key) !== ".folder"
 		}),

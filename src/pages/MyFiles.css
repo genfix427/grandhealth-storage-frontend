@@ -56,3 +56,4 @@
   .file-table-window .file-table tbody tr:not(.file-table-spacer) { border-radius: 8px; }
   .folder-directory { max-height: 19rem; overflow: auto; padding: 2px; }
 }
+.folder-scan-status { margin: 0 0 12px; color: var(--muted); font-size: .82rem; }

@@ -56,11 +56,15 @@ export default function FileEditorModal({ file, kind, filesApi, onClose, onDownl
   const wordContainerRef = useRef(null)
   const wordShellRef = useRef(null)
   const converterRef = useRef(null)
+  const originalDocxRef = useRef(null)
   const originalETagRef = useRef(null)
+  const savedKeyRef = useRef(file.key)
+  const upgradeOperation = useRef(null)
   const [desktopMode, setDesktopMode] = useState(false)
   const direct = canEditInBrowser(kind) && !desktopMode
   const legacyWord = kind === PREVIEW_KINDS.LEGACY_DOC
   const word = kind === PREVIEW_KINDS.DOCX || legacyWord
+  const outputName = legacyWord ? file.name.replace(/\.doc$/i, '.docx') : file.name
   const [status, setStatus] = useState(direct ? 'loading' : 'ready')
   const [wordLoadingMessage, setWordLoadingMessage] = useState('')
   const [recoveredWord, setRecoveredWord] = useState(false)
@@ -86,6 +90,7 @@ export default function FileEditorModal({ file, kind, filesApi, onClose, onDownl
       setError('')
       setFailedSaveExport(null)
       originalETagRef.current = null
+      originalDocxRef.current = null
       setRecoveredWord(false)
       setWordLoadingMessage('')
       try {
@@ -128,7 +133,7 @@ export default function FileEditorModal({ file, kind, filesApi, onClose, onDownl
               const { convertWordDocument, openLegacyWordConverter } = await import('../../utils/legacyWordConverter.js')
               if (!active) return
               try {
-                const converter = openLegacyWordConverter({ initializeTimeout: 8_000, conversionTimeout: 8_000 })
+                const converter = openLegacyWordConverter()
                 converterRef.current = converter
                 await converter.initialize()
                 if (!active) return
@@ -136,11 +141,15 @@ export default function FileEditorModal({ file, kind, filesApi, onClose, onDownl
                 input = await convertWordDocument(converter, buffer, 'doc', 'docx')
               } catch {
                 if (!active) return
-                converterRef.current?.destroy()
-                converterRef.current = null
                 wordHtml = await recoverWord()
+              } finally {
+                if (active) {
+                  converterRef.current?.destroy()
+                  converterRef.current = null
+                }
               }
             }
+            if (!wordHtml) originalDocxRef.current = input instanceof Blob ? input : new Blob([input], { type: DOCX_MIME })
           }
           const { EditorShell } = await import('@raazkhnl/rk-editor-ui')
           if (!active || !wordContainerRef.current) return
@@ -157,6 +166,7 @@ export default function FileEditorModal({ file, kind, filesApi, onClose, onDownl
                 setDirty(true)
                 setSavedName('')
                 setFailedSaveExport(null)
+                upgradeOperation.current = null
               }
             },
           })
@@ -243,24 +253,11 @@ export default function FileEditorModal({ file, kind, filesApi, onClose, onDownl
       return new Blob([output], { type: 'application/octet-stream' })
     }
     if (direct && word && wordShellRef.current) {
+      if (legacyWord && !dirty && originalDocxRef.current) return originalDocxRef.current
       const { ExportEngine } = await import('@raazkhnl/rk-editor-core')
       const editor = wordShellRef.current.editor
       const exporter = new ExportEngine(editor.styleManager)
-      const filename = legacyWord ? file.name.replace(/\.doc$/i, '.docx') : file.name
-      const docx = await exporter.toBlob(editor.getJSON(), { filename, pageLayout: editor.getPageLayout() })
-      if (!legacyWord) return docx
-      const { convertWordDocument, openLegacyWordConverter } = await import('../../utils/legacyWordConverter.js')
-      try {
-        if (!converterRef.current) {
-          converterRef.current = openLegacyWordConverter()
-          await converterRef.current.initialize()
-        }
-        return await convertWordDocument(converterRef.current, await docx.arrayBuffer(), 'docx', 'doc')
-      } catch (cause) {
-        converterRef.current?.destroy()
-        converterRef.current = null
-        throw cause
-      }
+      return exporter.toBlob(editor.getJSON(), { filename: outputName, pageLayout: editor.getPageLayout() })
     }
     return revisedFile
   }
@@ -272,34 +269,42 @@ export default function FileEditorModal({ file, kind, filesApi, onClose, onDownl
     const overwriteWarning = recoveredWord
       ? 'This replaces the original with the recovered content. Some formatting, headers, images, or embedded objects may be missing.'
       : 'This saves over the existing cloud file and cannot be undone unless S3 versioning is enabled.'
-    if (!window.confirm(`Replace ${file.name}? ${overwriteWarning}`)) return
-    const filename = file.name
+    const upgrading = legacyWord && savedKeyRef.current === file.key
+    const confirmation = upgrading ? `Upgrade ${file.name} to ${outputName}?` : `Replace ${outputName}?`
+    if (!window.confirm(`${confirmation} ${overwriteWarning}`)) return
     setSaving(true)
     setFailedSaveExport(null)
     let data
     let stored = false
     try {
       try {
-        data = await createEditedBlob()
+        data = failedSaveExport ?? await createEditedBlob()
       } catch {
-        setError(`The edited file could not be exported as .${getFileExtension(filename)}. Your changes are still in the editor.`)
+        setError(`The edited file could not be exported as .${getFileExtension(outputName)}. Your changes are still in the editor.`)
         return
       }
       if (!data) { setError('Select the revised file from your computer first.'); return }
       if (data.size <= 0 || data.size > MAX_FILE_SIZE) { setError('The revised file must be larger than 0 bytes and no more than 100 MB.'); return }
-      const result = await filesApi.replaceFile({
-        key: file.key,
-        filename,
-        folder: folderFromObjectKey(file.key),
+      const replacement = {
+        key: savedKeyRef.current,
+        filename: outputName,
         data,
         ...(originalETagRef.current ? { expectedETag: originalETagRef.current } : {}),
-      })
+      }
+      let result
+      if (upgrading) {
+        upgradeOperation.current ??= crypto.randomUUID()
+        result = await filesApi.upgradeWordFile({ ...replacement, operationId: upgradeOperation.current })
+      } else {
+        result = await filesApi.replaceFile({ ...replacement, folder: folderFromObjectKey(replacement.key) })
+      }
       stored = true
+      savedKeyRef.current = result?.key ?? savedKeyRef.current
       originalETagRef.current = result?.etag ?? null
-      setSavedName(filename)
+      setSavedName(outputName)
       setDirty(false)
       if (kind === PREVIEW_KINDS.TEXT) setOriginalText(text)
-      if (downloadAfterSave) downloadBlob(data, filename)
+      if (downloadAfterSave) downloadBlob(data, outputName)
       await onSaved?.(result)
     } catch (cause) {
       if (data && !stored) setFailedSaveExport(data)
@@ -313,9 +318,10 @@ export default function FileEditorModal({ file, kind, filesApi, onClose, onDownl
     setSavedName('')
     if (!selected) return
     setFailedSaveExport(null)
-    if (!hasMatchingExtension(file.name, selected.name)) {
+    upgradeOperation.current = null
+    if (!hasMatchingExtension(outputName, selected.name)) {
       setRevisedFile(null)
-      setError(`Choose a .${getFileExtension(file.name) || 'matching'} file so the saved copy keeps the original format.`)
+      setError(`Choose a .${getFileExtension(outputName) || 'matching'} file for this revision.`)
       return
     }
     if (selected.size <= 0 || selected.size > MAX_FILE_SIZE) {
@@ -328,19 +334,19 @@ export default function FileEditorModal({ file, kind, filesApi, onClose, onDownl
     setDirty(true)
   }
 
-  const canSave = dirty && (direct || Boolean(revisedFile))
+  const canSave = direct ? dirty || (legacyWord && !recoveredWord && !savedName) : dirty && Boolean(revisedFile)
   const rows = sheetState?.rows[sheetName] || []
 
   return <section className="file-editor-modal" role="dialog" aria-modal="true" aria-label={`Edit ${file.name}`}>
     <header className="file-editor-header">
-      <div><span><FilePenLine size={18} />{direct ? 'Browser editor' : 'Native app workflow'}</span><h2>{file.name}</h2><p>Saving replaces <strong>{file.name}</strong> in secure storage. No duplicate file is created.</p></div>
+      <div><span><FilePenLine size={18} />{direct ? 'Browser editor' : 'Native app workflow'}</span><h2>{file.name}</h2><p>{legacyWord ? <>Saving upgrades this document to <strong>{outputName}</strong> in the same folder.</> : <>Saving replaces <strong>{file.name}</strong> in secure storage.</>}</p></div>
       <button onClick={requestClose} disabled={saving} aria-label="Close editor"><X size={22} /></button>
     </header>
 
     {direct && word && <div className="file-editor-docx" hidden={status === 'error'} inert={saving || status !== 'ready'}>
       <p><AlertTriangle size={15} />{recoveredWord
         ? 'Recovered content. Review it before saving over the original. Some layout, headers, images, or embedded objects may be missing.'
-        : `${legacyWord ? 'Edits will be saved in Word 97–2003 (.doc) format. ' : ''}Charts and complex Word formatting may be simplified when you save. Open Preview to see the full page layout.`}</p>
+        : 'Browser edits can simplify charts and complex formatting. Use desktop editing for documents that need to preserve them.'}</p>
       <div className="file-editor-docx-host" ref={wordContainerRef} />
     </div>}
     {status === 'loading' && <div className={word ? 'file-editor-loading overlay' : 'file-editor-loading'}>
@@ -367,15 +373,32 @@ export default function FileEditorModal({ file, kind, filesApi, onClose, onDownl
       </div>}
 
       {!direct && <div className="external-editor-workflow" inert={saving}>
-        <div className="external-editor-steps"><article><b>1</b><div><strong>Download the file</strong><p>Open it in the appropriate trusted desktop application and make your changes.</p><Button variant="secondary" onClick={() => onDownload(file)}><Download size={17} />Download file</Button></div></article><article><b>2</b><div><strong>Select your revised file</strong><p>Keep the same file extension. The browser checks the size and format before upload.</p><Button variant="secondary" onClick={() => inputRef.current?.click()}><Upload size={17} />Choose revised file</Button><input ref={inputRef} type="file" hidden accept={getFileExtension(file.name) ? `.${getFileExtension(file.name)}` : undefined} onChange={(event) => { selectRevision(event.target.files?.[0]); event.target.value = '' }} />{revisedFile && <span className="selected-revision"><CheckCircle2 size={16} /><strong>{revisedFile.name}</strong> · {formatBytes(revisedFile.size)}</span>}</div></article><article><b>3</b><div><strong>Replace the existing file</strong><p>The revised content is saved to the same secure cloud object without creating a duplicate.</p></div></article></div>
+        <div className="external-editor-steps">
+          <article><b>1</b><div><strong>Download the file</strong><p>Open it in your desktop application and make your changes.</p><Button variant="secondary" onClick={() => onDownload(file)}><Download size={17} />Download file</Button></div></article>
+          <article><b>2</b><div><strong>Select your revised file</strong><p>{legacyWord ? 'In Word, save your revision as a Word Document (.docx).' : 'Keep the same file extension.'}</p>
+            <Button variant="secondary" onClick={() => inputRef.current?.click()}><Upload size={17} />Choose revised file</Button>
+            <input ref={inputRef} type="file" hidden accept={getFileExtension(outputName) ? `.${getFileExtension(outputName)}` : undefined} onChange={(event) => { selectRevision(event.target.files?.[0]); event.target.value = '' }} />
+            {revisedFile && <span className="selected-revision"><CheckCircle2 size={16} /><strong>{revisedFile.name}</strong> · {formatBytes(revisedFile.size)}</span>}
+          </div></article>
+          <article><b>3</b><div><strong>Replace the existing file</strong><p>The revised file is saved to the same workspace folder.</p></div></article>
+        </div>
       </div>}
 
     {(error || savedName) && <div className={`file-editor-notice ${savedName ? 'success' : 'error'}`} role="status">{savedName ? <CheckCircle2 size={18} /> : <AlertTriangle size={18} />}<span>{savedName ? `Saved changes to ${savedName}.` : error}</span></div>}
 
     <footer className="file-editor-footer">
       <Button variant="ghost" disabled={saving} onClick={requestClose}>Close</Button>
+      {direct && word && status !== 'error' && <Button variant="ghost" disabled={saving} onClick={() => {
+        if (dirty && !window.confirm('Discard browser edits and switch to desktop editing?')) return
+        setDirty(false)
+        setFailedSaveExport(null)
+        upgradeOperation.current = null
+        setError('')
+        setStatus('ready')
+        setDesktopMode(true)
+      }}>Use desktop editing</Button>}
       {failedSaveExport
-        ? <Button variant="secondary" onClick={() => downloadBlob(failedSaveExport, file.name)}><Download size={17} />Download edited file</Button>
+        ? <Button variant="secondary" onClick={() => downloadBlob(failedSaveExport, outputName)}><Download size={17} />Download edited file</Button>
         : <Button variant="secondary" disabled={!canSave || saving || status !== 'ready'} loading={saving} onClick={() => save(true)}><Download size={17} />Save & download</Button>}
       <Button disabled={!canSave || saving || status !== 'ready'} loading={saving} onClick={() => save(false)}><Save size={17} />Save changes</Button>
     </footer>

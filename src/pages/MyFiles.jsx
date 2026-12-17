@@ -42,6 +42,7 @@ export default function MyFiles() {
   const pageParam = Number(params.get('page'))
   const queryClient = useQueryClient()
   const query = useFiles(folder)
+  const listingUnavailable = query.isError && !query.data
   const recentFiles = useRecentFolderFiles(folder)
   const filesApi = useFilesApi()
   const { downloadFolder, downloadingFolder } = useFolderDownload(filesApi)
@@ -98,7 +99,7 @@ export default function MyFiles() {
   const canWrite = can(PERMISSIONS.UPLOAD_FILES)
   const openUpload = () => setUploadFolder(folder)
   const checkedKeys = fileSelection?.folder === folder ? fileSelection.keys : undefined
-  const selectedForDeletion = canDeleteFiles && checkedKeys && !query.isError
+  const selectedForDeletion = canDeleteFiles && checkedKeys && !listingUnavailable
     ? files.filter((file) => checkedKeys.has(file.key)) : []
 
   const changePage = (nextPage, nextSize = pageSize, replace = false) => {
@@ -172,9 +173,17 @@ export default function MyFiles() {
   }
   const fileSaved = (result) => {
     if (!result?.key) return query.refetch()
-    return recordFolderFiles(queryClient, folderFromObjectKey(result.key), [{
+    const savedFolder = folderFromObjectKey(result.key)
+    const updated = {
       key: result.key, name: result.filename, size: result.size, lastModified: new Date().toISOString(),
-    }])
+    }
+    if (result.replacedKey) {
+      forgetFolderFile(queryClient, savedFolder, result.replacedKey)
+      handleRemovedFiles([result.replacedKey])
+      if (preview.file?.key === result.replacedKey) preview.openPreview(updated)
+      toast.success(`Saved ${updated.name}.`)
+    }
+    void recordFolderFiles(queryClient, savedFolder, [updated])
   }
   const confirmDelete = async () => {
     if (!deleteTarget) return
@@ -218,7 +227,7 @@ export default function MyFiles() {
     <div className="files-main">
       <div className="files-heading"><div>{folder && <button className="back-btn" onClick={goBack} aria-label="Go back"><ChevronLeft size={20} /></button>}<div>
         <FileBreadcrumbs folder={folder} onNavigate={navigateFolder} />
-        <p aria-live="polite">{query.isLoading ? 'Loading files and folders…' : query.isError ? 'Folder listing unavailable' : `${folderFiles.length.toLocaleString('en-US')} ${folderFiles.length === 1 ? 'file' : 'files'} · ${folders.length.toLocaleString('en-US')} ${folders.length === 1 ? 'folder' : 'folders'}`}</p>
+        <p aria-live="polite">{query.isLoading ? 'Loading files and folders…' : listingUnavailable ? 'Folder listing unavailable' : `${folderFiles.length.toLocaleString('en-US')} ${folderFiles.length === 1 ? 'file' : 'files'} · ${folders.length.toLocaleString('en-US')} ${folders.length === 1 ? 'folder' : 'folders'}${query.incomplete ? ' found so far' : ''}`}</p>
       </div></div></div>
       <FileToolbar
         search={search} onSearch={(value) => { setSearch(value); setFileSelection(null); changePage(1, pageSize, true) }}
@@ -243,14 +252,18 @@ export default function MyFiles() {
         />}
         {selectedForDeletion.length > 0 && <Button variant="ghost" onClick={() => setFileSelection(null)}>Clear file selection</Button>}
       </div>}
-      {query.isLoading ? <LoadingSkeleton rows={view === 'grid' ? 8 : 6} cards={view === 'grid'} /> : query.isError ? <ErrorState message={query.error.status === 500 ? 'The request reached AWS, but the storage service failed. Check the Lambda logs and its S3 permissions.' : query.error.message} requestId={query.error.requestId} onRetry={query.refetch} /> : <>
+      {query.isLoading ? <LoadingSkeleton rows={view === 'grid' ? 8 : 6} cards={view === 'grid'} /> : listingUnavailable ? <ErrorState message={query.error.status === 500 ? 'The request reached AWS, but the storage service failed. Check the Lambda logs and its S3 permissions.' : query.error.message} requestId={query.error.requestId} onRetry={query.refetch} /> : <>
+        {(query.listingStalled || query.isError) ? <div className="load-more">
+          <span role="status">{query.incomplete ? 'Some folder results could not be loaded.' : 'The folder could not be refreshed.'}</span>
+          <Button variant="secondary" onClick={() => query.isFetchNextPageError ? query.fetchNextPage() : query.refetch()}>Retry listing</Button>
+        </div> : query.incomplete && <p className="folder-scan-status" role="status">Finding the rest of the files and folders…</p>}
         {folders.length > 0 && <section className="folder-section" aria-labelledby="current-folders"><h2 id="current-folders">Folders</h2><div className="folder-grid folder-directory" tabIndex={folders.length > 5 ? 0 : undefined}>{folders.map((item) => <FolderCard key={item} folder={item} onOpen={() => navigateFolder(normalizeFolder(item))} onDownload={can(PERMISSIONS.DOWNLOAD_FILES) ? downloadFolder : undefined} downloadingFolder={downloadingFolder} onDelete={requestFolderDelete} canDelete={canDeleteFolders} />)}</div></section>}
         <section className="file-section" aria-labelledby="current-files">
           <div className="file-section-title"><h2 id="current-files">Files</h2></div>
-          <FilePagination page={page} pageSize={pageSize} total={files.length} onChange={changePage} />
+          <FilePagination page={page} pageSize={pageSize} total={files.length} onChange={changePage} incomplete={query.incomplete} />
           {pageFiles.length ? (view === 'grid' ? <FileGrid key={listingPageKey} files={pageFiles} selectedKey={selected?.key} onSelect={setSelected} checkedKeys={checkedKeys} {...fileActions} />
             : <FileTable key={listingPageKey} files={pageFiles} selectedKey={selected?.key} onSelect={setSelected} checkedKeys={checkedKeys} {...fileActions} />)
-            : <EmptyState icon={debouncedSearch || type !== 'all' ? SearchX : FolderOpen} title={debouncedSearch || type !== 'all' ? 'No matching files' : 'No files in this folder'} description={debouncedSearch || type !== 'all' ? 'Try changing your search or filter.' : canWrite ? 'Upload files here or open a subfolder.' : 'Check a subfolder for files.'} action={canWrite && !debouncedSearch && type === 'all' ? <div className="empty-actions"><Button variant="secondary" onClick={() => setCreateFolderOpen(true)}><FolderOpen size={17} />New folder</Button><Button onClick={openUpload}><CloudUpload size={17} />Upload files</Button></div> : null} />}
+            : !query.incomplete && <EmptyState icon={debouncedSearch || type !== 'all' ? SearchX : FolderOpen} title={debouncedSearch || type !== 'all' ? 'No matching files' : 'No files in this folder'} description={debouncedSearch || type !== 'all' ? 'Try changing your search or filter.' : canWrite ? 'Upload files here or open a subfolder.' : 'Check a subfolder for files.'} action={canWrite && !debouncedSearch && type === 'all' ? <div className="empty-actions"><Button variant="secondary" onClick={() => setCreateFolderOpen(true)}><FolderOpen size={17} />New folder</Button><Button onClick={openUpload}><CloudUpload size={17} />Upload files</Button></div> : null} />}
         </section>
       </>}
     </div>

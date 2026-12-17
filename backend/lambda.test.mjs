@@ -34,6 +34,71 @@ it('supports up to 1,000 S3 entries per request while preserving the default lis
   expect(send).toHaveBeenCalledTimes(2)
 })
 
+it('stages edited DOCX bytes, verifies the destination, and completes the upgrade on retry', async () => {
+  const key = 'company/Reports 2026/Team A/Report #1.DOC'
+  const target = 'company/Reports 2026/Team A/Report #1.docx'
+  const operationId = '55aec4ed-664b-4186-b69f-2684b600b3ee'
+  const objects = new Map([[key, { ETag: '"original"', ContentLength: 20, LastModified: new Date('2026-12-17') }]])
+  let rejectDelete = true
+  const send = vi.fn(async (command) => {
+    const { Key, Metadata, IfMatch, IfNoneMatch } = command.input
+    switch (command.constructor.name) {
+      case 'HeadObjectCommand': {
+        if (!objects.has(Key)) throw Object.assign(new Error('Missing'), { $metadata: { httpStatusCode: 404 } })
+        return objects.get(Key)
+      }
+      case 'ListObjectsV2Command': return { CommonPrefixes: [{ Prefix: 'company/.ghs-word-staging/' }, { Prefix: 'company/Reports 2026/' }] }
+      case 'GetObjectCommand': return { Body: { transformToByteArray: async () => Uint8Array.of(0x50, 0x4b, 0x03, 0x04) } }
+      case 'CopyObjectCommand': {
+        expect(IfNoneMatch).toBe('*')
+        expect(command.input.CopySourceIfMatch).toBe('"staged"')
+        objects.set(Key, { ETag: '"modern"', ContentLength: 12, Metadata })
+        return { CopyObjectResult: { ETag: '"modern"' } }
+      }
+      case 'DeleteObjectCommand': {
+        if (Key === key) {
+          expect(IfMatch).toBe('"original"')
+          expect(objects.has(target)).toBe(true)
+          if (rejectDelete) throw new Error('Temporary delete error')
+        }
+        objects.delete(Key)
+        return {}
+      }
+      default: throw new Error('Unexpected storage command')
+    }
+  })
+  const sign = vi.fn((_client, command, options) => getSignedUrl(storage, command, options))
+  const handler = createStorageHandler({ bucket, s3: { send }, sign })
+  const route = 'POST /files/upload-url'
+  const prepare = { upgradeWordKey: key, operationId, size: 12, expectedETag: '"original"' }
+  expect((await call(handler, route, prepare, { group: 'ReadOnly' })).statusCode).toBe(403)
+  objects.set(target, { ETag: '"unrelated-docx"' })
+  expect(JSON.parse((await call(handler, route, prepare)).body).code).toBe('WORD_DOCX_EXISTS')
+  expect(objects.has(key)).toBe(true)
+  objects.delete(target)
+  const prepared = await call(handler, route, prepare, { group: 'Employee' })
+  expect(prepared.statusCode).toBe(200)
+  const { url } = JSON.parse(prepared.body)
+  expect(new URL(url).searchParams.get('x-amz-meta-ghs-doc-version')).toMatch(/^[0-9a-f]{64}$/)
+  expect(new URL(url).searchParams.get('X-Amz-SignedHeaders')).toContain('content-length')
+  const { Key: temporaryKey, Metadata } = sign.mock.calls[0][1].input
+  expect(temporaryKey).toMatch(/^company\/\.ghs-word-staging\//)
+  expect((await call(handler, 'POST /files/download-url', { key: temporaryKey })).statusCode).toBe(400)
+  expect(JSON.parse((await call(handler, 'GET /files')).body).folders).toEqual(['company/Reports 2026/'])
+  objects.set(temporaryKey, { ETag: '"staged"', ContentLength: 12, Metadata })
+
+  const complete = { completeWordUpgradeKey: key, operationId }
+  expect(JSON.parse((await call(handler, route, complete, { group: 'Employee' })).body).code).toBe('WORD_UPGRADE_PENDING')
+  expect(objects.has(key)).toBe(true)
+  expect(objects.has(target)).toBe(true)
+  rejectDelete = false
+  const result = await call(handler, route, complete, { group: 'Employee' })
+  expect(result.statusCode).toBe(200)
+  expect(JSON.parse(result.body)).toMatchObject({ key: target, replacedKey: key, filename: 'Report #1.docx' })
+  expect([...objects.keys()]).toEqual([target])
+  expect(send.mock.calls.filter(([command]) => command.constructor.name === 'CopyObjectCommand')).toHaveLength(1)
+})
+
 describe.each(folders)('storage routes for %s', (folder) => {
   const key = `${root}${folder}Sample #1, José + %.doc`
 

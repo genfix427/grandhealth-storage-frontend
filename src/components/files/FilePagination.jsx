@@ -3,7 +3,7 @@ import { ChevronLeft, ChevronRight } from 'lucide-react'
 export const filePageSizes = [500, 1000, 5000, 10000]
 const number = new Intl.NumberFormat('en-US')
 
-export default function FilePagination({ page, pageSize, total, onChange }) {
+export default function FilePagination({ page, pageSize, total, onChange, incomplete = false }) {
   const pageCount = Math.ceil(total / pageSize)
   const start = Math.max(2, Math.min(page - 1, pageCount - 3))
   const end = Math.min(pageCount - 1, Math.max(page + 1, 4))
@@ -18,7 +18,7 @@ export default function FilePagination({ page, pageSize, total, onChange }) {
   const last = Math.min(page * pageSize, total)
 
   return <div className="file-pagination">
-    <p aria-live="polite">{total ? <>Showing {number.format(first)}{last > first && `–${number.format(last)}`} of {number.format(total)}</> : '0 files'}</p>
+    <p aria-live="polite">{total ? <>Showing {number.format(first)}{last > first && `–${number.format(last)}`} of {number.format(total)}{incomplete && ' loaded'}</> : incomplete ? 'Looking for files…' : '0 files'}</p>
     {total > 0 && <nav className="file-page-buttons" aria-label="File pages">
       <button type="button" disabled={page === 1} onClick={() => onChange(page - 1)} aria-label="Previous file page"><ChevronLeft size={17} /></button>
       {pages.map((entry) => typeof entry === 'number'

@@ -12,8 +12,8 @@ const PdfPreview = lazy(() => import('./PdfPreview.jsx'))
 export default function WordLayoutPreview({ url, file, signal, kind, onError, ...viewerProps }) {
   const [documentBytes, setDocumentBytes] = useState(null)
   const [pdfUrl, setPdfUrl] = useState(null)
-  const [layoutAttempt, setLayoutAttempt] = useState(0)
-  const [showLayout, setShowLayout] = useState(false)
+  const [layoutAttempt, setLayoutAttempt] = useState(1)
+  const [showLayout, setShowLayout] = useState(true)
   const [layoutFailed, setLayoutFailed] = useState(false)
 
   useEffect(() => {
@@ -48,7 +48,7 @@ export default function WordLayoutPreview({ url, file, signal, kind, onError, ..
       try {
         const inputFormat = isOleDocument(documentBytes) ? 'doc' : 'docx'
         if (inputFormat === 'docx' && !isZipDocument(documentBytes)) throw new Error('INVALID_WORD_DOCUMENT')
-        converter = openLegacyWordConverter({ initializeTimeout: 30_000, conversionTimeout: 30_000 })
+        converter = openLegacyWordConverter()
         await converter.initialize()
         if (!active) return
         const pdf = await convertWordDocument(converter, documentBytes, inputFormat, 'pdf')
@@ -101,7 +101,7 @@ export default function WordLayoutPreview({ url, file, signal, kind, onError, ..
           {layoutFailed
             ? 'Full layout unavailable. You can continue reading in Quick preview.'
             : isPreparing
-              ? 'Preparing full layout…'
+              ? 'Quick preview while the page layout loads…'
               : useLayout ? 'Document layout' : 'Quick preview'}
         </span>
         <button type="button" onClick={toggleLayout}>
