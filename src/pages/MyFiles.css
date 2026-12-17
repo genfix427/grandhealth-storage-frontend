@@ -57,3 +57,6 @@
   .folder-directory { max-height: 19rem; overflow: auto; padding: 2px; }
 }
 .folder-scan-status { margin: 0 0 12px; color: var(--muted); font-size: .82rem; }
+.word-batch-body { padding: 18px 20px; overflow-wrap: anywhere; }
+.word-batch-body p { margin: 0 0 8px; color: var(--muted); font-size: .85rem; }
+.word-batch-body .word-batch-error { margin: 2px 0 0; color: var(--danger); }

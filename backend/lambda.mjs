@@ -267,7 +267,11 @@ export function createStorageHandler({
       if (isEmployeeRoute(event.routeKey)) return await employeeRoutes(event, claims, permissions)
       const { isAdmin, canWrite, canRead } = permissions
       if (!canRead) return json(403, { error: 'Access denied' })
-      if (!bucket) return json(500, { error: 'Storage bucket is not configured' })
+      if (!bucket) return json(500, {
+        code: 'STORAGE_BUCKET_MISSING',
+        error: 'The storage Lambda needs its BUCKET_NAME environment variable.',
+        requestId: event.requestContext?.requestId,
+      })
       const route = event.routeKey
 
       if (route === 'GET /files') {
@@ -362,13 +366,25 @@ export function createStorageHandler({
       return json(404, { error: 'Route not found' })
     } catch (error) {
       const status = error?.$metadata?.httpStatusCode
-      if (status === 404) return json(404, { error: 'The file no longer exists in storage' })
-      if (status === 412) return json(409, { error: 'The source file changed. Refresh the folder and try again.' })
+      const listing = event.routeKey === 'GET /files'
+      if (!listing && status === 404) return json(404, { error: 'The file no longer exists in storage' })
+      if (!listing && status === 412) return json(409, { error: 'The source file changed. Refresh the folder and try again.' })
       console.error('Storage API error', {
         requestId: event.requestContext?.requestId,
         route: event.routeKey,
         errorName: error?.name,
+        awsRequestId: error?.$metadata?.requestId,
+        status,
       })
+      if (listing) {
+        const requestId = event.requestContext?.requestId
+        if (status === 403) return json(500, { code: 'STORAGE_LIST_DENIED', error: 'S3 denied the folder listing. Check the Lambda role’s s3:ListBucket permission and bucket policy.', requestId })
+        if (status === 404) return json(500, { code: 'STORAGE_BUCKET_NOT_FOUND', error: 'S3 could not find the configured bucket. Check BUCKET_NAME on the storage Lambda.', requestId })
+        if (error?.name === 'PermanentRedirect' || error?.name === 'AuthorizationHeaderMalformed') {
+          return json(500, { code: 'STORAGE_BUCKET_REGION', error: 'The storage Lambda could not reach the bucket in its configured S3 region.', requestId })
+        }
+        return json(500, { code: 'STORAGE_LIST_FAILED', error: 'The storage Lambda could not list the folder. Check its CloudWatch logs.', requestId })
+      }
       return json(500, { error: 'Internal server error' })
     }
   }

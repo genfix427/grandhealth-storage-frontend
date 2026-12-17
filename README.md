@@ -90,9 +90,9 @@ My Files shows the first storage batch as soon as it arrives and follows the rem
 
 Saving edits calls `POST /files/upload-url` with `{ replaceKey, filename, folder, size, expectedETag }`. The exact key from the file listing goes in `replaceKey`, including any stored ID, spaces, and nested folder names. The editor sends `expectedETag` when the downloaded object exposes its version. The Lambda returns `{ url, key, expiresIn, ifMatch }` for a conditional PUT to the same key. Ordinary uploads omit `replaceKey` and continue through the new-file branch.
 
-Deploy the complete [Lambda index.mjs](backend/index.mjs) as `index.handler` in the existing function. Keep `BUCKET_NAME`, the current region and IAM role, and the existing API Gateway Cognito JWT authorizer and routes. The file contains the full storage handler, including normal UUID-prefixed uploads and the replacement branch for Admin and Employee users. It uses the Lambda runtime's AWS SDK v3.
+Run `npm run package:lambda` to generate `dist-lambda/grandhealth-storage-api.zip`. In the existing `grandhealth-storage-api` Lambda, select **Code → Upload from → .zip file**, upload that archive, and save. The archive contains the bundled `index.mjs` at its root. Set the handler to `index.handler` and retain the configured `BUCKET_NAME`, region, IAM role, and API Gateway integration. [AWS Lambda ZIP deployment](https://docs.aws.amazon.com/lambda/latest/dg/nodejs-package.html)
 
-Run `npm run build:lambda` to regenerate the single-file handler after editing [the Lambda source](backend/lambda.mjs) or [the replacement integration](backend/replacementUpload.js).
+If `GET /files` still returns 500, check the function’s CloudWatch log for the latest invocation. A handler import error points to the ZIP layout or handler setting. Missing `BUCKET_NAME`, S3 authorization failures, and a region mismatch are reported separately by the file listing. For an API Gateway 500 with no corresponding Lambda invocation, inspect the HTTP API stage’s integration error log. [AWS HTTP API troubleshooting](https://docs.aws.amazon.com/apigateway/latest/developerguide/http-api-troubleshooting-lambda.html)
 
 The presign binds the original key, current ETag, content type, and byte length. Allow `If-Match` on S3 CORS requests and expose `ETag` on responses. Deploy the Lambda integration and the S3 CORS update before releasing the frontend. In staging, open a synthetic file in two editors, save in one, and confirm the other receives a conflict and offers a local download. Confirm the listing still shows one object at the original key. Then check a regular upload still creates a new object and a read-only user cannot save edits.
 
@@ -119,6 +119,7 @@ npm run preview  # serve the production bundle locally
 - Serve only over HTTPS.
 - Configure a restrictive Content Security Policy at the hosting layer, including only the Cognito domain, API Gateway host, and required presigned S3 origins.
 - Confirm API Gateway CORS allows the production origin plus `GET`, `POST`, `DELETE`, and `OPTIONS` with the `Authorization` and `Content-Type` headers.
+- If a direct visit to `/files/` returns a hosting 404, configure an Amplify `200` rewrite from `</^[^.]+$/>` to `/index.html` for the frontend routes. [Amplify SPA rewrites](https://docs.aws.amazon.com/amplify/hosting/userguide/redirect-rewrite-examples.html#redirects-for-single-page-web-apps-spa)
 - Confirm S3 CORS permits presigned `PUT` uploads from the production origin with `Content-Type: application/octet-stream`.
 - Confirm S3 CORS permits private preview `GET`, `HEAD`, and range requests from the production origin.
 - Re-run `npm run lint`, `npm test`, and `npm run build` in CI.
@@ -189,6 +190,7 @@ Users with upload permission see **Edit** in the preview header. Read-only users
 
 - DOCX files open in a responsive Word-style browser editor with formatting, tables, lists, images, find/replace, undo/redo, and DOCX export. Import uses a permissively licensed HTML editing model, so complex Word-only layout, fields, comments, and tracked changes may be simplified when the existing file is replaced.
 - Legacy Word (.doc) files open in the same editor. Saving exports a Word Document (.docx) to the same folder. Saving without browser edits uses the DOCX from the original LibreOffice conversion. For complex formatting, open the file in desktop Word and select its DOCX revision in the editor.
+- In **My Files**, an administrator can use **Convert DOC files** for the current folder or select specific DOCs before converting. The dialog shows the files, reports progress, and can retry unfinished conversions. Conversion runs locally while the browser tab stays open.
 - Text, code, JSON, Markdown, configuration, and similar UTF-8 files use the full-screen source editor. Invalid JSON is blocked from saving.
 - XLSX, XLS, and CSV use an editable, virtualized worksheet grid. Editing a formula cell intentionally replaces that formula with the entered value; complex formatting and macros may not round-trip exactly.
 - PDF, PowerPoint, images, audio, video, archives, and unknown formats use the native-app workflow. It is also available when a browser editor cannot open a document.

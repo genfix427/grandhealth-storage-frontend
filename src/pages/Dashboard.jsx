@@ -6,6 +6,7 @@ import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from 'recharts'
 import { toast } from 'sonner'
 import { useAuth } from '../auth/useAuth.js'
 import { PERMISSIONS } from '../auth/permissions.js'
+import { folderListingMessage } from '../api/filesApi.js'
 import { useFiles, useFilesApi } from '../hooks/useFiles.js'
 import { forgetFolderFile, mergeFolderFiles, recordFolderFiles, useRecentFolderFiles } from '../hooks/recentFolderFiles.js'
 import { useFilePreview } from '../hooks/useFilePreview.js'
@@ -75,7 +76,7 @@ export default function Dashboard() {
     </div>}
     <div className="section-heading"><div><h2>My Files overview</h2><p>Files and folders at the top level of the workspace.</p></div></div>
     {query.incomplete && <p role="status">{query.listingStalled || query.isError ? 'Some workspace results could not be loaded.' : 'Finding more files and folders. Counts are updating.'}</p>}
-    {query.isLoading ? <LoadingSkeleton rows={4} cards /> : query.isError ? <ErrorState message={query.error.status === 500 ? 'The request reached AWS, but the storage service failed. Check the Lambda logs and its S3 permissions.' : query.error.message} requestId={query.error.requestId} onRetry={query.refetch} /> : <div className="stats-grid"><StatCard icon={Files} label="Files" value={files.length.toLocaleString('en-US')} tone="blue" /><StatCard icon={FolderOpen} label="Folders" value={folders.length.toLocaleString('en-US')} tone="teal" /><StatCard icon={HardDrive} label="File size" value={formatBytes(totalSize)} tone="violet" /><StatCard icon={UserRound} label="Current role" value={identity.role} tone="amber" /></div>}
+    {query.isLoading ? <LoadingSkeleton rows={4} cards /> : query.isError ? <ErrorState message={folderListingMessage(query.error)} requestId={query.error.requestId} onRetry={query.refetch} /> : <div className="stats-grid"><StatCard icon={Files} label="Files" value={files.length.toLocaleString('en-US')} tone="blue" /><StatCard icon={FolderOpen} label="Folders" value={folders.length.toLocaleString('en-US')} tone="teal" /><StatCard icon={HardDrive} label="File size" value={formatBytes(totalSize)} tone="violet" /><StatCard icon={UserRound} label="Current role" value={identity.role} tone="amber" /></div>}
     {folders.length > 0 && <section className="folder-section" aria-labelledby="dashboard-folders">
       <h2 id="dashboard-folders">Folders</h2>
       <div className="folder-grid">{folders.map((folder) => (

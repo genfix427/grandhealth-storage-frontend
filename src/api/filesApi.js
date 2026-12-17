@@ -74,8 +74,24 @@ export async function readFolderPage(filesApi, folder, cursor, signal) {
   return page
 }
 
+export function folderListingMessage(error) {
+  if (error?.status !== 500 || error.code?.startsWith('STORAGE_')) return error?.message
+  return 'AWS could not run the storage request. Check that index.mjs is at the root of the Lambda ZIP and that the handler is index.handler. If the issue continues, check the Lambda and API Gateway logs.'
+}
+
 export function createFilesApi(apiRequest, putImpl = putPresignedFile, fetchImpl = fetch) {
+  async function completeWordUpgrade({ key, filename, operationId, signal }) {
+    const result = await apiRequest('/files/upload-url', {
+      method: 'POST', body: { completeWordUpgradeKey: key, operationId }, signal,
+    })
+    if (result?.upgrade !== true || result.key !== key.replace(/\.doc$/i, '.docx') || result.replacedKey !== key || result.filename !== filename) {
+      throw new ApiError('Storage did not confirm the completed DOCX save. Retry the conversion.', { code: 'WORD_UPGRADE_UNCONFIRMED' })
+    }
+    return result
+  }
+
   return {
+    completeWordUpgrade,
     list({ folder = '', cursor, limit, signal } = {}) {
       const params = new URLSearchParams()
       if (folder) params.set('folder', folder)
@@ -175,13 +191,7 @@ export function createFilesApi(apiRequest, putImpl = putPresignedFile, fetchImpl
         throw new ApiError('Storage did not confirm the DOCX destination.', { code: 'WORD_UPGRADE_DESTINATION' })
       }
       if (!upload.uploaded) await putImpl(upload.url, data, { signal })
-      const result = await apiRequest('/files/upload-url', {
-        method: 'POST', body: { completeWordUpgradeKey: key, operationId }, signal,
-      })
-      if (result?.upgrade !== true || result.key !== target || result.replacedKey !== key || result.filename !== filename) {
-        throw new ApiError('Storage did not confirm the completed DOCX save. Retry Save changes.', { code: 'WORD_UPGRADE_UNCONFIRMED' })
-      }
-      return result
+      return completeWordUpgrade({ key, filename, operationId, signal })
     },
     deleteFile(key, signal) {
       return apiRequest('/files', { method: 'DELETE', body: { key }, signal })

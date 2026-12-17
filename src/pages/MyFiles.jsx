@@ -5,9 +5,10 @@ import { useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { useAuth } from '../auth/useAuth.js'
 import { PERMISSIONS } from '../auth/permissions.js'
+import { folderListingMessage } from '../api/filesApi.js'
 import { useDebounce } from '../hooks/useDebounce.js'
 import { useFiles, useFilesApi } from '../hooks/useFiles.js'
-import { forgetFolderFile, forgetFolderTree, mergeFolderFiles, recordFolderFiles, useRecentFolderFiles } from '../hooks/recentFolderFiles.js'
+import { forgetFolderFile, forgetFolderFiles, forgetFolderTree, mergeFolderFiles, recordFolderFiles, useRecentFolderFiles } from '../hooks/recentFolderFiles.js'
 import { useFilePreview } from '../hooks/useFilePreview.js'
 import { useFolderDownload } from '../hooks/useFolderDownload.js'
 import { getFileType } from '../utils/fileTypes.js'
@@ -25,6 +26,7 @@ import FilePagination, { filePageSizes } from '../components/files/FilePaginatio
 import FileTable from '../components/files/FileTable.jsx'
 import FileDetailsPanel from '../components/files/FileDetailsPanel.jsx'
 import FileBatchDeletion from '../components/files/FileBatchDeletion.jsx'
+import WordBatchConversion from '../components/files/WordBatchConversion.jsx'
 import FileClipboard from '../components/files/FileClipboard.jsx'
 import UploadManager from '../components/files/UploadManager.jsx'
 import UploadFolderPicker from '../components/files/UploadFolderPicker.jsx'
@@ -185,6 +187,13 @@ export default function MyFiles() {
     }
     void recordFolderFiles(queryClient, savedFolder, [updated])
   }
+  const wordFilesConverted = (convertedFolder, results) => {
+    const replacedKeys = results.map((result) => result.replacedKey)
+    const lastModified = new Date().toISOString()
+    forgetFolderFiles(queryClient, convertedFolder, replacedKeys)
+    handleRemovedFiles(replacedKeys)
+    void recordFolderFiles(queryClient, convertedFolder, results.map(({ key, filename, size }) => ({ key, name: filename, size, lastModified })))
+  }
   const confirmDelete = async () => {
     if (!deleteTarget) return
     setDeleting(true)
@@ -250,9 +259,17 @@ export default function MyFiles() {
           selectedFiles={selectedForDeletion}
           onDeleted={handleRemovedFiles}
         />}
+        {canDeleteFiles && canWrite && <WordBatchConversion
+          filesApi={filesApi}
+          folder={folder}
+          files={folderFiles}
+          selectedFiles={selectedForDeletion}
+          folderComplete={Boolean(query.data) && !query.incomplete && !query.isError}
+          onConverted={wordFilesConverted}
+        />}
         {selectedForDeletion.length > 0 && <Button variant="ghost" onClick={() => setFileSelection(null)}>Clear file selection</Button>}
       </div>}
-      {query.isLoading ? <LoadingSkeleton rows={view === 'grid' ? 8 : 6} cards={view === 'grid'} /> : listingUnavailable ? <ErrorState message={query.error.status === 500 ? 'The request reached AWS, but the storage service failed. Check the Lambda logs and its S3 permissions.' : query.error.message} requestId={query.error.requestId} onRetry={query.refetch} /> : <>
+      {query.isLoading ? <LoadingSkeleton rows={view === 'grid' ? 8 : 6} cards={view === 'grid'} /> : listingUnavailable ? <ErrorState message={folderListingMessage(query.error)} requestId={query.error.requestId} onRetry={query.refetch} /> : <>
         {(query.listingStalled || query.isError) ? <div className="load-more">
           <span role="status">{query.incomplete ? 'Some folder results could not be loaded.' : 'The folder could not be refreshed.'}</span>
           <Button variant="secondary" onClick={() => query.isFetchNextPageError ? query.fetchNextPage() : query.refetch()}>Retry listing</Button>

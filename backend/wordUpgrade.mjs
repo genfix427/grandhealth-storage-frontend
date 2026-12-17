@@ -13,7 +13,7 @@ export function createWordUpgrade({ s3, bucket, sign, headIfPresent, validFileKe
   const fail = (status, code, error) => json(status, { code, error })
   const conflict = () => fail(409, 'WORD_UPGRADE_CONFLICT', 'The original Word file changed. Reopen it before saving, or download your edits as DOCX.')
   const collision = () => fail(409, 'WORD_DOCX_EXISTS', 'A DOCX with this storage name already exists. Download your edits as DOCX.')
-  const pending = () => fail(409, 'WORD_UPGRADE_PENDING', 'The DOCX was written. Retry Save changes to finish updating the folder.')
+  const pending = () => fail(409, 'WORD_UPGRADE_PENDING', 'The DOCX was written. Retry from this dialog to finish updating the folder.')
 
   return async ({ body, principal, prepare }) => {
     const key = prepare ? body.upgradeWordKey : body.completeWordUpgradeKey
