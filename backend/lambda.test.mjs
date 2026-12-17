@@ -22,6 +22,18 @@ function call(handler, routeKey, body, { group = 'Admin', queryStringParameters 
   })
 }
 
+it('supports up to 1,000 S3 entries per request while preserving the default listing size', async () => {
+  const send = vi.fn().mockResolvedValue({ CommonPrefixes: [{ Prefix: 'company/reports/Archive/' }] })
+  const handler = createStorageHandler({ bucket, s3: { send } })
+  await call(handler, 'GET /files', undefined, { queryStringParameters: { folder: 'reports/' } })
+  expect(send.mock.calls[0][0].input.MaxKeys).toBe(100)
+  const result = await call(handler, 'GET /files', undefined, { queryStringParameters: { folder: 'reports/', cursor: 'continuation', limit: '1000' } })
+  expect(send.mock.calls[1][0].input).toMatchObject({ MaxKeys: 1000, ContinuationToken: 'continuation', Prefix: 'company/reports/', Delimiter: '/' })
+  expect(JSON.parse(result.body).folders).toEqual(['company/reports/Archive/'])
+  expect((await call(handler, 'GET /files', undefined, { queryStringParameters: { limit: '10000' } })).statusCode).toBe(400)
+  expect(send).toHaveBeenCalledTimes(2)
+})
+
 describe.each(folders)('storage routes for %s', (folder) => {
   const key = `${root}${folder}Sample #1, José + %.doc`
 

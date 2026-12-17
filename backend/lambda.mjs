@@ -132,9 +132,9 @@ export function createStorageHandler({
   employeeStore = configuredEmployeeStore(),
 } = {}) {
   const employeeRoutes = createEmployeeRoutes({ store: employeeStore, respond: json, readBody: parseBody })
-  async function listFiles(folder, cursor) {
+  async function listFiles(folder, cursor, limit) {
     const result = await s3.send(new ListObjectsV2Command({
-      Bucket: bucket, Prefix: ROOT + folder, Delimiter: '/', MaxKeys: 100,
+      Bucket: bucket, Prefix: ROOT + folder, Delimiter: '/', MaxKeys: limit,
       ContinuationToken: cursor || undefined,
     }))
     return {
@@ -264,9 +264,12 @@ export function createStorageHandler({
       const route = event.routeKey
 
       if (route === 'GET /files') {
-        const { folder = '', cursor } = event.queryStringParameters || {}
+        const { folder = '', cursor, limit = '100' } = event.queryStringParameters || {}
         if (!validFolder(folder)) return json(400, { error: 'Invalid folder' })
-        return json(200, await listFiles(folder, cursor))
+        if (!/^[1-9]\d{0,3}$/.test(limit) || Number(limit) > 1000) {
+          return json(400, { error: 'Choose a listing limit between 1 and 1,000.' })
+        }
+        return json(200, await listFiles(folder, cursor, Number(limit)))
       }
 
       let body

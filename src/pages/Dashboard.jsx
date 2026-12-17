@@ -27,8 +27,8 @@ const FilePreviewModal = lazy(() => import('../components/preview/FilePreviewMod
 
 const palette = ['#2563eb', '#14b8a6', '#8b5cf6', '#f59e0b', '#64748b']
 
-function StatCard({ icon: Icon, label, value, note, tone }) {
-  return <article className="stat-card"><span className={`stat-icon ${tone}`}><Icon size={20} /></span><div><span>{label}</span><strong>{value}</strong><small>{note}</small></div></article>
+function StatCard({ icon: Icon, label, value, tone }) {
+  return <article className="stat-card"><span className={`stat-icon ${tone}`}><Icon size={20} /></span><div><span>{label}</span><strong>{value}</strong></div></article>
 }
 
 export default function Dashboard() {
@@ -63,9 +63,9 @@ export default function Dashboard() {
       {canCopy && <FileClipboard filesApi={filesApi} canMove={can(PERMISSIONS.MOVE_FILES)} />}
       {canDelete && <FileBatchDeletion filesApi={filesApi} />}
     </div>}
-    <div className="section-heading"><div><h2>Workspace snapshot</h2><p>Calculated from the results currently loaded from the API.</p></div><span className="data-scope">Loaded results only</span></div>
-    {query.isLoading ? <LoadingSkeleton rows={4} cards /> : query.isError ? <ErrorState message={query.error.status === 500 ? 'The request reached AWS, but the storage service failed. Check the Lambda logs and its S3 permissions.' : query.error.message} requestId={query.error.requestId} onRetry={query.refetch} /> : <div className="stats-grid"><StatCard icon={Files} label="Files loaded" value={files.length} note="Current root results" tone="blue" /><StatCard icon={FolderOpen} label="Folders loaded" value={folders.length} note="Current root results" tone="teal" /><StatCard icon={HardDrive} label="Loaded file size" value={formatBytes(totalSize)} note="Not total storage usage" tone="violet" /><StatCard icon={UserRound} label="Current role" value={identity.role} note="From Cognito groups" tone="amber" /></div>}
-    {(folders.length > 0 || query.hasNextPage) && <section className="folder-section" aria-labelledby="dashboard-folders">
+    <div className="section-heading"><div><h2>My Files overview</h2><p>Files and folders at the top level of the workspace.</p></div></div>
+    {query.isLoading ? <LoadingSkeleton rows={4} cards /> : query.isError ? <ErrorState message={query.error.status === 500 ? 'The request reached AWS, but the storage service failed. Check the Lambda logs and its S3 permissions.' : query.error.message} requestId={query.error.requestId} onRetry={query.refetch} /> : <div className="stats-grid"><StatCard icon={Files} label="Files" value={files.length.toLocaleString('en-US')} tone="blue" /><StatCard icon={FolderOpen} label="Folders" value={folders.length.toLocaleString('en-US')} tone="teal" /><StatCard icon={HardDrive} label="File size" value={formatBytes(totalSize)} tone="violet" /><StatCard icon={UserRound} label="Current role" value={identity.role} tone="amber" /></div>}
+    {folders.length > 0 && <section className="folder-section" aria-labelledby="dashboard-folders">
       <h2 id="dashboard-folders">Folders</h2>
       <div className="folder-grid">{folders.map((folder) => (
         <FolderCard
@@ -76,11 +76,10 @@ export default function Dashboard() {
           downloadingFolder={downloadingFolder}
         />
       ))}</div>
-      {query.hasNextPage && <div className="load-more"><Button variant="secondary" loading={query.isFetchingNextPage} onClick={() => query.fetchNextPage()}>Load more results</Button></div>}
     </section>}
     <div className="dashboard-grid">
-      <section className="panel recent-panel"><header><div><h2>Recently modified</h2><p>From currently loaded files · select a file to preview</p></div><button className="text-link" onClick={() => navigate('/files')}>View all <ArrowUpRight size={15} /></button></header>{recent.length ? <div className="recent-list">{recent.map((file) => <button key={file.key} onClick={() => preview.openPreview(file)}><FileIcon name={file.name} /><span><strong>{file.name}</strong><small>{formatBytes(file.size)}</small></span><time>{formatRelativeDate(file.lastModified)}</time></button>)}</div> : <div className="mini-empty"><Files size={24} /><span>No files are loaded yet.</span></div>}</section>
-      <section className="panel breakdown-panel"><header><div><h2>Loaded file types</h2><p>Breakdown of visible results</p></div></header>{breakdown.length ? <div className="chart-wrap"><ResponsiveContainer width="100%" height={210}><PieChart><Pie data={breakdown} dataKey="value" nameKey="name" innerRadius={58} outerRadius={82} paddingAngle={3}>{breakdown.map((entry, index) => <Cell key={entry.name} fill={palette[index % palette.length]} />)}</Pie><Tooltip /></PieChart></ResponsiveContainer><div className="chart-center"><strong>{files.length}</strong><span>files</span></div><div className="chart-legend">{breakdown.slice(0, 5).map((item, index) => <span key={item.name}><i style={{ background: palette[index % palette.length] }} />{item.name}<b>{item.value}</b></span>)}</div></div> : <div className="mini-empty"><HardDrive size={24} /><span>File types appear after files load.</span></div>}</section>
+      <section className="panel recent-panel"><header><h2>Recently modified</h2><button className="text-link" onClick={() => navigate('/files')}>View all <ArrowUpRight size={15} /></button></header>{query.isLoading ? <LoadingSkeleton rows={3} /> : recent.length ? <div className="recent-list">{recent.map((file) => <button key={file.key} onClick={() => preview.openPreview(file)}><FileIcon name={file.name} /><span><strong>{file.name}</strong><small>{formatBytes(file.size)}</small></span><time>{formatRelativeDate(file.lastModified)}</time></button>)}</div> : <div className="mini-empty"><Files size={24} /><span>{query.isError ? 'File listing unavailable.' : 'No top-level files.'}</span></div>}</section>
+      <section className="panel breakdown-panel"><header><h2>File types</h2></header>{query.isLoading ? <LoadingSkeleton rows={3} /> : breakdown.length ? <div className="chart-wrap"><ResponsiveContainer width="100%" height={210}><PieChart><Pie data={breakdown} dataKey="value" nameKey="name" innerRadius={58} outerRadius={82} paddingAngle={3}>{breakdown.map((entry, index) => <Cell key={entry.name} fill={palette[index % palette.length]} />)}</Pie><Tooltip /></PieChart></ResponsiveContainer><div className="chart-center"><strong>{files.length.toLocaleString('en-US')}</strong><span>files</span></div><div className="chart-legend">{breakdown.slice(0, 5).map((item, index) => <span key={item.name}><i style={{ background: palette[index % palette.length] }} />{item.name}<b>{item.value}</b></span>)}</div></div> : <div className="mini-empty"><HardDrive size={24} /><span>{query.isError ? 'File listing unavailable.' : 'No file types to display.'}</span></div>}</section>
       <section className="panel security-panel"><span className="security-shield"><ShieldCheck size={28} /></span><div><h2>Protected by design</h2><p>Files stay private in AWS S3. Access is authorized through Cognito, and downloads use short-lived links.</p><ul><li>Role-based access</li><li>No AWS keys in your browser</li><li>Temporary file links</li></ul></div></section>
     </div>
     {choosingUploadFolder && <UploadFolderPicker onClose={() => setChoosingUploadFolder(false)} onSelect={(folder) => {

@@ -7,7 +7,7 @@ Production-oriented React frontend for Grand Health Institute's private AWS file
 - Cognito OAuth 2.0 Authorization Code Flow with PKCE through `oidc-client-ts`
 - Session restoration, access-token expiry handling, protected routes, and Cognito group permissions
 - Paginated file/folder listing with TanStack Query caching and abortable requests
-- Grid and list views, breadcrumbs, loaded-result search, filters, sorting, and details panel
+- Grid and list views, breadcrumbs, folder-wide search and sorting, file filters, numbered pages, and details panel
 - Direct-to-S3 uploads using presigned URLs, exact `application/octet-stream` content type, progress, cancel, retry, and 100 MB validation
 - Secure downloads based on backend-provided object keys and short-lived presigned URLs
 - Fullscreen universal previews for images, PDF, DOC/DOCX, XLS/XLSX/CSV, text/code/JSON/Markdown, video, and audio
@@ -76,7 +76,7 @@ Frontend role checks improve the interface only. API Gateway/Lambda must continu
 
 Only these existing endpoints are called:
 
-- `GET /files?folder=&cursor=`
+- `GET /files?folder=&cursor=&limit=`
 - `POST /files/upload-url`
 - `POST /files/download-url`
 - `DELETE /files` with `{ "key": "..." }` (Admin only)
@@ -85,6 +85,8 @@ Only these existing endpoints are called:
 The preview system deliberately reuses `POST /files/download-url`. It requests a fresh URL each time a preview opens, cancels stale requests when the user closes or changes files, and never stores or logs the signed URL. A separate `/files/preview-url` route is not required for the working browser renderers.
 
 The frontend never sends file bytes through API Gateway. It requests an upload URL and then performs an S3 `PUT` without the Cognito authorization header. Download URLs are used immediately and are not persisted.
+
+My Files follows the listing cursors to get the total files and immediate subfolders for the open folder. Its numbered pages show 500 files by default, with 1,000, 5,000, and 10,000 available. The browser requests up to 1,000 entries per API call. Rebuild and deploy the Lambda to enable the larger API batches.
 
 Saving edits calls `POST /files/upload-url` with `{ replaceKey, filename, folder, size, expectedETag }`. The exact key from the file listing goes in `replaceKey`, including any stored ID, spaces, and nested folder names. The editor sends `expectedETag` when the downloaded object exposes its version. The Lambda returns `{ url, key, expiresIn, ifMatch }` for a conditional PUT to the same key. Ordinary uploads omit `replaceKey` and continue through the new-file branch.
 

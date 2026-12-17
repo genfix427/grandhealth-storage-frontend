@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { createFilesApi, putPresignedFile } from './filesApi.js'
+import { createFilesApi, listFolderPages, putPresignedFile } from './filesApi.js'
 import { createReplacementUpload, createS3ReplacementUpload, withReplacementUpload } from '../../backend/replacementUpload.js'
 
 describe('files API workflows', () => {
@@ -7,6 +7,21 @@ describe('files API workflows', () => {
     const request = vi.fn().mockResolvedValue({ files: [], nextCursor: null })
     await createFilesApi(request).list({ folder: 'reports/', cursor: 'next-page' })
     expect(request).toHaveBeenCalledWith('/files?folder=reports%2F&cursor=next-page', expect.any(Object))
+  })
+  it('reads every page, including folders returned only after the first batch', async () => {
+    const first = { files: [{ key: 'company/reports/001.pdf' }], folders: [], nextCursor: 'a+b=' }
+    const second = { files: [], folders: ['company/reports/Archive/'], nextCursor: null }
+    const request = vi.fn().mockResolvedValueOnce(first).mockResolvedValueOnce(second)
+    const { signal } = new AbortController()
+    await expect(listFolderPages(createFilesApi(request), 'reports/', signal)).resolves.toEqual({ pages: [first, second] })
+    expect(request).toHaveBeenNthCalledWith(1, '/files?folder=reports%2F&limit=1000', { signal })
+    expect(request).toHaveBeenNthCalledWith(2, '/files?folder=reports%2F&cursor=a%2Bb%3D&limit=1000', { signal })
+  })
+
+  it('rejects a repeated cursor instead of reporting a partial total', async () => {
+    const request = vi.fn().mockResolvedValue({ files: [], folders: [], nextCursor: 'repeat' })
+    await expect(listFolderPages(createFilesApi(request), '')).rejects.toThrow('incomplete folder listing')
+    expect(request).toHaveBeenCalledTimes(2)
   })
   it('requests an upload URL with file metadata only', async () => {
     const request = vi.fn().mockResolvedValue({ url: 'https://s3.example/upload' })

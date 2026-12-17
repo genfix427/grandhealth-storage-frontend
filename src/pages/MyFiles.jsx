@@ -20,7 +20,8 @@ import LoadingSkeleton from '../components/ui/LoadingSkeleton.jsx'
 import FileBreadcrumbs from '../components/files/FileBreadcrumbs.jsx'
 import FileToolbar from '../components/files/FileToolbar.jsx'
 import FolderCard from '../components/files/FolderCard.jsx'
-import FileCard from '../components/files/FileCard.jsx'
+import FileGrid from '../components/files/FileGrid.jsx'
+import FilePagination, { filePageSizes } from '../components/files/FilePagination.jsx'
 import FileTable from '../components/files/FileTable.jsx'
 import FileDetailsPanel from '../components/files/FileDetailsPanel.jsx'
 import FileBatchDeletion from '../components/files/FileBatchDeletion.jsx'
@@ -29,12 +30,16 @@ import UploadManager from '../components/files/UploadManager.jsx'
 import UploadFolderPicker from '../components/files/UploadFolderPicker.jsx'
 import CreateFolderModal from '../components/files/CreateFolderModal.jsx'
 import DeleteConfirmationModal from '../components/files/DeleteConfirmationModal.jsx'
+import './MyFiles.css'
 
 const FilePreviewModal = lazy(() => import('../components/preview/FilePreviewModal.jsx'))
 
 export default function MyFiles() {
   const [params, setParams] = useSearchParams()
   const folder = normalizeRelativeFolder(params.get('folder') || '')
+  const sizeParam = Number(params.get('size'))
+  const pageSize = filePageSizes.includes(sizeParam) ? sizeParam : filePageSizes[0]
+  const pageParam = Number(params.get('page'))
   const queryClient = useQueryClient()
   const query = useFiles(folder)
   const recentFiles = useRecentFolderFiles(folder)
@@ -62,24 +67,29 @@ export default function MyFiles() {
   useEffect(() => { localStorage.setItem('ghs-file-view', view) }, [view])
   useEffect(() => { localStorage.setItem('ghs-file-sort', sort) }, [sort])
 
-  const loadedFiles = useMemo(() => mergeFolderFiles(query.data?.pages, recentFiles).filter((file) => !isFolderMarker(file)), [query.data, recentFiles])
+  const folderFiles = useMemo(() => mergeFolderFiles(query.data?.pages, recentFiles).filter((file) => !isFolderMarker(file)), [query.data, recentFiles])
   const folders = useMemo(() => [...new Set(query.data?.pages.flatMap((page) => page.folders || []) || [])], [query.data])
   const files = useMemo(() => {
     const needle = debouncedSearch.trim().toLowerCase()
-    const filtered = loadedFiles.filter((file) => {
+    const filtered = folderFiles.filter((file) => {
+      if (needle && !file.name.toLowerCase().includes(needle)) return false
+      if (type === 'all') return true
       const fileType = getFileType(file.name)
-      const typeMatch = type === 'all' || fileType === type || (type === 'other' && !['pdf', 'word', 'sheet', 'slides', 'image', 'archive'].includes(fileType))
-      return typeMatch && (!needle || file.name.toLowerCase().includes(needle))
+      return fileType === type || (type === 'other' && !['pdf', 'word', 'sheet', 'slides', 'image', 'archive'].includes(fileType))
     })
     return filtered.sort((a, b) => {
       if (sort === 'name-asc') return a.name.localeCompare(b.name)
       if (sort === 'name-desc') return b.name.localeCompare(a.name)
-      if (sort === 'oldest') return new Date(a.lastModified) - new Date(b.lastModified)
+      if (sort === 'oldest') return Date.parse(a.lastModified) - Date.parse(b.lastModified)
       if (sort === 'largest') return b.size - a.size
       if (sort === 'smallest') return a.size - b.size
-      return new Date(b.lastModified) - new Date(a.lastModified)
+      return Date.parse(b.lastModified) - Date.parse(a.lastModified)
     })
-  }, [loadedFiles, debouncedSearch, type, sort])
+  }, [folderFiles, debouncedSearch, type, sort])
+  const lastPage = Math.max(1, Math.ceil(files.length / pageSize))
+  const page = Number.isSafeInteger(pageParam) && pageParam > 0 ? Math.min(pageParam, lastPage) : 1
+  const pageFiles = files.slice((page - 1) * pageSize, page * pageSize)
+  const listingPageKey = JSON.stringify([folder, page, pageSize, sort, type, debouncedSearch])
   const preview = useFilePreview(files)
   const canCopy = can(PERMISSIONS.COPY_FILES)
   const canDeleteFiles = can(PERMISSIONS.DELETE_FILES)
@@ -90,6 +100,15 @@ export default function MyFiles() {
   const checkedKeys = fileSelection?.folder === folder ? fileSelection.keys : undefined
   const selectedForDeletion = canDeleteFiles && checkedKeys && !query.isError
     ? files.filter((file) => checkedKeys.has(file.key)) : []
+
+  const changePage = (nextPage, nextSize = pageSize, replace = false) => {
+    const next = new URLSearchParams(params)
+    if (nextPage > 1) next.set('page', String(nextPage))
+    else next.delete('page')
+    if (nextSize !== filePageSizes[0]) next.set('size', String(nextSize))
+    else next.delete('size')
+    if (next.toString() !== params.toString()) setParams(next, { replace })
+  }
 
   const toggleFileCheck = (key, checked) => {
     setFileSelection((current) => {
@@ -114,7 +133,10 @@ export default function MyFiles() {
   const navigateFolder = (nextFolder) => {
     setSelected(null)
     setSearch('')
-    setParams(nextFolder ? { folder: nextFolder } : {})
+    const next = new URLSearchParams()
+    if (nextFolder) next.set('folder', nextFolder)
+    if (pageSize !== filePageSizes[0]) next.set('size', String(pageSize))
+    setParams(next)
   }
   const goBack = () => { const parts = folder.split('/').filter(Boolean); parts.pop(); navigateFolder(parts.length ? `${parts.join('/')}/` : '') }
   const download = async (file) => {
@@ -194,8 +216,16 @@ export default function MyFiles() {
 
   return <div className={`page files-page ${selected ? 'has-details' : ''}`}>
     <div className="files-main">
-      <div className="files-heading"><div>{folder && <button className="back-btn" onClick={goBack} aria-label="Go back"><ChevronLeft size={20} /></button>}<div><FileBreadcrumbs folder={folder} onNavigate={navigateFolder} /><p>{loadedFiles.length} files and {folders.length} folders currently loaded</p></div></div><span className="search-scope">Search applies to loaded results</span></div>
-      <FileToolbar search={search} onSearch={(value) => { setSearch(value); setFileSelection(null) }} view={view} onView={setView} sort={sort} onSort={setSort} type={type} onType={(value) => { setType(value); setFileSelection(null) }} onUpload={openUpload} onCreateFolder={() => setCreateFolderOpen(true)} onRefresh={query.refetch} canUpload={canWrite} refreshing={query.isFetching} />
+      <div className="files-heading"><div>{folder && <button className="back-btn" onClick={goBack} aria-label="Go back"><ChevronLeft size={20} /></button>}<div>
+        <FileBreadcrumbs folder={folder} onNavigate={navigateFolder} />
+        <p aria-live="polite">{query.isLoading ? 'Loading files and folders…' : query.isError ? 'Folder listing unavailable' : `${folderFiles.length.toLocaleString('en-US')} ${folderFiles.length === 1 ? 'file' : 'files'} · ${folders.length.toLocaleString('en-US')} ${folders.length === 1 ? 'folder' : 'folders'}`}</p>
+      </div></div></div>
+      <FileToolbar
+        search={search} onSearch={(value) => { setSearch(value); setFileSelection(null); changePage(1, pageSize, true) }}
+        view={view} onView={setView} sort={sort} onSort={(value) => { setSort(value); changePage(1, pageSize, true) }}
+        type={type} onType={(value) => { setType(value); setFileSelection(null); changePage(1, pageSize, true) }}
+        onUpload={openUpload} onCreateFolder={() => setCreateFolderOpen(true)} onRefresh={query.refetch} canUpload={canWrite} refreshing={query.isFetching}
+      />
       {(canCopy || canDeleteFiles) && <div className="file-management-tools">
         {canCopy && <FileClipboard
           key={moveRequest?.files[0].moveId}
@@ -214,18 +244,14 @@ export default function MyFiles() {
         {selectedForDeletion.length > 0 && <Button variant="ghost" onClick={() => setFileSelection(null)}>Clear file selection</Button>}
       </div>}
       {query.isLoading ? <LoadingSkeleton rows={view === 'grid' ? 8 : 6} cards={view === 'grid'} /> : query.isError ? <ErrorState message={query.error.status === 500 ? 'The request reached AWS, but the storage service failed. Check the Lambda logs and its S3 permissions.' : query.error.message} requestId={query.error.requestId} onRetry={query.refetch} /> : <>
-        {folders.length > 0 && !debouncedSearch && type === 'all' && <section className="folder-section"><h2>Folders</h2><div className="folder-grid">{folders.map((item) => <FolderCard key={item} folder={item} onOpen={() => navigateFolder(normalizeFolder(item))} onDownload={can(PERMISSIONS.DOWNLOAD_FILES) ? downloadFolder : undefined} downloadingFolder={downloadingFolder} onDelete={requestFolderDelete} canDelete={canDeleteFolders} />)}</div></section>}
-        <section className="file-section"><div className="file-section-title"><h2>Files</h2><span>{files.length} visible</span></div>
-          {files.length ? view === 'grid' ? <div className="file-grid">{files.map((file) => <FileCard
-            key={file.key}
-            file={file}
-            selected={selected?.key === file.key}
-            onSelect={() => setSelected(file)}
-            checked={checkedKeys?.has(file.key) ?? false}
-            {...fileActions}
-          />)}</div> : <FileTable files={files} selectedKey={selected?.key} onSelect={setSelected} checkedKeys={checkedKeys} {...fileActions} /> : <EmptyState icon={debouncedSearch || type !== 'all' ? SearchX : FolderOpen} title={debouncedSearch || type !== 'all' ? 'No matching loaded files' : 'This folder is empty'} description={debouncedSearch || type !== 'all' ? 'Try changing your search or filter. Search only covers results already loaded.' : canWrite ? 'Create a folder or upload a file to organize this location.' : 'There are no files available in this folder.'} action={canWrite && !debouncedSearch && type === 'all' ? <div className="empty-actions"><Button variant="secondary" onClick={() => setCreateFolderOpen(true)}><FolderOpen size={17} />New folder</Button><Button onClick={openUpload}><CloudUpload size={17} />Upload files</Button></div> : null} />}
+        {folders.length > 0 && <section className="folder-section" aria-labelledby="current-folders"><h2 id="current-folders">Folders</h2><div className="folder-grid folder-directory" tabIndex={folders.length > 5 ? 0 : undefined}>{folders.map((item) => <FolderCard key={item} folder={item} onOpen={() => navigateFolder(normalizeFolder(item))} onDownload={can(PERMISSIONS.DOWNLOAD_FILES) ? downloadFolder : undefined} downloadingFolder={downloadingFolder} onDelete={requestFolderDelete} canDelete={canDeleteFolders} />)}</div></section>}
+        <section className="file-section" aria-labelledby="current-files">
+          <div className="file-section-title"><h2 id="current-files">Files</h2></div>
+          <FilePagination page={page} pageSize={pageSize} total={files.length} onChange={changePage} />
+          {pageFiles.length ? (view === 'grid' ? <FileGrid key={listingPageKey} files={pageFiles} selectedKey={selected?.key} onSelect={setSelected} checkedKeys={checkedKeys} {...fileActions} />
+            : <FileTable key={listingPageKey} files={pageFiles} selectedKey={selected?.key} onSelect={setSelected} checkedKeys={checkedKeys} {...fileActions} />)
+            : <EmptyState icon={debouncedSearch || type !== 'all' ? SearchX : FolderOpen} title={debouncedSearch || type !== 'all' ? 'No matching files' : 'No files in this folder'} description={debouncedSearch || type !== 'all' ? 'Try changing your search or filter.' : canWrite ? 'Upload files here or open a subfolder.' : 'Check a subfolder for files.'} action={canWrite && !debouncedSearch && type === 'all' ? <div className="empty-actions"><Button variant="secondary" onClick={() => setCreateFolderOpen(true)}><FolderOpen size={17} />New folder</Button><Button onClick={openUpload}><CloudUpload size={17} />Upload files</Button></div> : null} />}
         </section>
-        {query.hasNextPage && <div className="load-more"><Button variant="secondary" loading={query.isFetchingNextPage} onClick={() => query.fetchNextPage()}>Load more results</Button><span>Additional API pages are available.</span></div>}
       </>}
     </div>
     <FileDetailsPanel file={selected} onClose={() => setSelected(null)} onPreview={preview.openPreview} onDownload={download} onDelete={requestFileDelete} canDelete={canDeleteFiles} downloading={downloading} />

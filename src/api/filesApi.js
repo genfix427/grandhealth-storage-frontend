@@ -65,12 +65,31 @@ export async function putPresignedFile(url, data, { signal, ifMatch, fetchImpl =
   return { etag: response.headers.get('etag') }
 }
 
+export async function listFolderPages(filesApi, folder, signal) {
+  const pages = []
+  const seenCursors = new Set()
+  let cursor
+  do {
+    signal?.throwIfAborted()
+    const page = await filesApi.list({ folder, cursor, limit: 1000, signal })
+    if (!Array.isArray(page?.files) || !Array.isArray(page?.folders)
+      || (page.nextCursor != null && typeof page.nextCursor !== 'string') || seenCursors.has(page.nextCursor)) {
+      throw new ApiError('Storage returned an incomplete folder listing. Refresh the folder to try again.')
+    }
+    pages.push(page)
+    cursor = page.nextCursor
+    if (cursor) seenCursors.add(cursor)
+  } while (cursor)
+  return { pages }
+}
+
 export function createFilesApi(apiRequest, putImpl = putPresignedFile, fetchImpl = fetch) {
   return {
-    list({ folder = '', cursor, signal } = {}) {
+    list({ folder = '', cursor, limit, signal } = {}) {
       const params = new URLSearchParams()
       if (folder) params.set('folder', folder)
       if (cursor) params.set('cursor', cursor)
+      if (limit != null) params.set('limit', String(limit))
       const query = params.toString()
       return apiRequest(`/files${query ? `?${query}` : ''}`, { signal })
     },

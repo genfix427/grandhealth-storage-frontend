@@ -3,7 +3,7 @@ import Button from '../ui/Button.jsx'
 
 export default function FileToolbar({ search, onSearch, view, onView, sort, onSort, type, onType, onUpload, onCreateFolder, onRefresh, canUpload, refreshing }) {
   return <div className="file-toolbar">
-    <label className="search-input"><Search size={18} /><input value={search} onChange={(event) => onSearch(event.target.value)} placeholder="Search loaded files" aria-label="Search loaded files" />{search && <button onClick={() => onSearch('')}>Clear</button>}</label>
+    <label className="search-input"><Search size={18} /><input type="search" value={search} onChange={(event) => onSearch(event.target.value)} placeholder="Search this folder" aria-label="Search files in this folder" /></label>
     <div className="toolbar-controls">
       <label className="select-control"><SlidersHorizontal size={16} /><select value={sort} onChange={(event) => onSort(event.target.value)} aria-label="Sort files"><option value="newest">Newest first</option><option value="oldest">Oldest first</option><option value="name-asc">Name A–Z</option><option value="name-desc">Name Z–A</option><option value="largest">Largest first</option><option value="smallest">Smallest first</option></select></label>
       <label className="select-control"><Filter size={16} /><select value={type} onChange={(event) => onType(event.target.value)} aria-label="Filter file type"><option value="all">All types</option><option value="pdf">PDF</option><option value="word">Documents</option><option value="sheet">Spreadsheets</option><option value="slides">Presentations</option><option value="image">Images</option><option value="archive">Archives</option><option value="other">Other</option></select></label>

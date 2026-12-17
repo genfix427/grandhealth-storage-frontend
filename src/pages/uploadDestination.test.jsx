@@ -15,6 +15,17 @@ const { createUploadUrl, copyFile, moveFile, deleteFile, list, refetch, can } = 
   can: vi.fn(),
 }))
 const nestedFolder = 'Reports 2023/Dr Example Sleep Interpretations/'
+const largeFolder = 'Large folder/'
+const largeListingPages = [{
+  files: Array.from({ length: 1000 }, (_, index) => {
+    const name = `sample-${String(index).padStart(4, '0')}.txt`
+    return { key: `company/${largeFolder}${name}`, name, size: 10, lastModified: '2026-01-01' }
+  }),
+  folders: [],
+}, {
+  files: [{ key: `company/${largeFolder}waveform.pdf`, name: 'waveform.pdf', size: 10, lastModified: '2026-01-01' }],
+  folders: [`company/${largeFolder}Archived reports/`],
+}]
 const foldersByPath = {
   '': ['company/Reports/', 'company/AI Lewis/'],
   'Reports/': ['company/Reports/Team A/'],
@@ -35,8 +46,8 @@ vi.mock('../auth/useAuth.js', () => ({
 vi.mock('../hooks/useFiles.js', () => ({
   useFilesApi: () => ({ createUploadUrl, copyFile, moveFile, deleteFile, list }),
   useFiles: (folder) => ({
-    refetch, hasNextPage: folder === nestedFolder,
-    data: { pages: [{ files: filesByPath[folder] || [], folders: foldersByPath[folder] || [] }] },
+    refetch,
+    data: { pages: folder === largeFolder ? largeListingPages : [{ files: filesByPath[folder] || [], folders: foldersByPath[folder] || [] }] },
   }),
 }))
 
@@ -70,6 +81,29 @@ function renderPage(page, path) {
   </QueryClientProvider>)
   return invalidate
 }
+
+it('shows complete folder totals and pages across S3 batches, with filters applied before pagination', async () => {
+  renderPage(<MyFiles />, `/files?${new URLSearchParams({ folder: largeFolder })}`)
+  const folderButton = screen.getByRole('button', { name: 'Open folder Archived reports' })
+  expect(screen.getByText('1,001 files · 1 folder')).toBeInTheDocument()
+  expect(screen.getByText('Showing 1–500 of 1,001')).toBeInTheDocument()
+  const size = screen.getByRole('combobox', { name: 'Files per page' })
+  expect(size).toHaveValue('500')
+  expect(within(size).getAllByRole('option').map((option) => option.value)).toEqual(['500', '1000', '5000', '10000'])
+  const pages = within(screen.getByRole('navigation', { name: 'File pages' }))
+  fireEvent.click(pages.getByRole('button', { name: 'Page 3' }))
+  expect(pages.getByRole('button', { name: 'Page 3' })).toHaveAttribute('aria-current', 'page')
+  expect(screen.getByText('Showing 1,001 of 1,001')).toBeInTheDocument()
+  expect(screen.getByText('waveform.pdf')).toBeInTheDocument()
+
+  fireEvent.change(size, { target: { value: '1000' } })
+  expect(screen.getByText('Showing 1–1,000 of 1,001')).toBeInTheDocument()
+  fireEvent.click(pages.getByRole('button', { name: 'Page 2' }))
+  fireEvent.change(screen.getByRole('searchbox', { name: 'Search files in this folder' }), { target: { value: 'waveform' } })
+  expect(await screen.findByText('Showing 1 of 1')).toBeInTheDocument()
+  expect(screen.getByText('waveform.pdf')).toBeInTheDocument()
+  expect(folderButton).toBeInTheDocument()
+})
 
 function uploadSample() {
   const dialog = within(screen.getByRole('dialog', { name: 'Upload files' }))
@@ -139,7 +173,7 @@ describe('upload destination', () => {
     expect(await dialog.findByText('Upload complete')).toBeInTheDocument()
     fireEvent.click(dialog.getByRole('button', { name: 'Close', exact: true }))
     expect(await screen.findByRole('button', { name: 'Actions for notes.txt' })).toBeInTheDocument()
-    expect(screen.getByText('100 files and 0 folders currently loaded')).toBeInTheDocument()
+    expect(screen.getByText('100 files · 0 folders')).toBeInTheDocument()
   })
 
   it('copies from the nested folder to AI Lewis and requires typed confirmation before deleting the source', async () => {
@@ -253,7 +287,7 @@ describe('Dashboard bulk deletion', () => {
     const review = picker.getByRole('button', { name: 'Review deletion' })
     expect(review).toBeDisabled()
     fireEvent.click(picker.getByRole('checkbox', { name: first.name }))
-    const selectAll = picker.getByRole('checkbox', { name: 'Select all loaded files' })
+    const selectAll = picker.getByRole('checkbox', { name: 'Select all files' })
     expect(selectAll).toBePartiallyChecked()
     fireEvent.click(selectAll)
     expect(picker.getByRole('checkbox', { name: second.name })).toBeChecked()

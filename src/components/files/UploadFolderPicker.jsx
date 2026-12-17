@@ -9,19 +9,27 @@ import Modal from '../ui/Modal.jsx'
 import FileBreadcrumbs from './FileBreadcrumbs.jsx'
 import FolderCard from './FolderCard.jsx'
 
+const filesPerPage = 100
+
 export default function UploadFolderPicker({ onClose, onSelect, onSelectFiles, initialFolder = '', title = 'Choose upload folder', description, submitLabel = 'Use this folder', busy = false }) {
   const [folder, setFolder] = useState(initialFolder)
+  const [filePage, setFilePage] = useState(1)
   const [selectedFiles, setSelectedFiles] = useState(new Set())
   const query = useFiles(folder)
   const recentFiles = useRecentFolderFiles(folder)
   const folders = [...new Set(query.data?.pages.flatMap((page) => page.folders || []) || [])]
   const files = onSelectFiles ? mergeFolderFiles(query.data?.pages, recentFiles).filter((file) => !isFolderMarker(file)) : []
   const selection = files.filter((file) => selectedFiles.has(file.key))
-  const allSelected = files.length > 0 && selection.length === files.length
+  const lastPage = Math.max(1, Math.ceil(files.length / filesPerPage))
+  const page = Math.min(filePage, lastPage)
+  const visibleFiles = files.slice((page - 1) * filesPerPage, page * filesPerPage)
+  const checkedOnPage = visibleFiles.filter((file) => selectedFiles.has(file.key)).length
+  const allSelected = visibleFiles.length > 0 && checkedOnPage === visibleFiles.length
 
   const navigate = (destination) => {
     if (busy || destination === folder) return
     setSelectedFiles(new Set())
+    setFilePage(1)
     setFolder(destination)
   }
 
@@ -43,24 +51,38 @@ export default function UploadFolderPicker({ onClose, onSelect, onSelectFiles, i
             {folders.map((item) => <FolderCard key={item} folder={item} onOpen={() => navigate(normalizeFolder(item))} />)}
           </div> : <p>No subfolders in this location.</p>}
       {onSelectFiles && !query.isLoading && !query.isError && (
-        <div className="picker-files" role="group" aria-label="Files in this folder">
-          {files.length > 1 && <label className="picker-select-all">
+        <>
+        <div className="picker-files" key={page} role="group" aria-label="Files in this folder">
+          {visibleFiles.length > 1 && <label className="picker-select-all">
             <input type="checkbox" checked={allSelected} ref={(input) => {
-              if (input) input.indeterminate = selection.length > 0 && !allSelected
-            }} onChange={(event) => setSelectedFiles(new Set(event.target.checked ? files.map((file) => file.key) : []))} />
-            <span>Select all loaded files</span>
+              if (input) input.indeterminate = checkedOnPage > 0 && !allSelected
+            }} onChange={(event) => {
+              const checked = event.target.checked
+              setSelectedFiles((previous) => {
+                const next = new Set(previous)
+                for (const { key } of visibleFiles) {
+                  if (checked) next.add(key)
+                  else next.delete(key)
+                }
+                return next
+              })
+            }} />
+            <span>{lastPage > 1 ? 'Select all files on this page' : 'Select all files'}</span>
           </label>}
-          {files.length ? files.map((file) => (
+          {visibleFiles.length ? visibleFiles.map((file) => (
             <label key={file.key}>
               <input type="checkbox" checked={selectedFiles.has(file.key)} onChange={(event) => toggleFile(file.key, event.target.checked)} />
               <span>{file.name}</span>
             </label>
           )) : <p>No files in this location.</p>}
         </div>
+        {lastPage > 1 && <div className="picker-page-controls">
+          <Button variant="secondary" disabled={page === 1} onClick={() => setFilePage(page - 1)}>Previous</Button>
+          <span>Page {page} of {lastPage} · {selection.length} selected</span>
+          <Button variant="secondary" disabled={page === lastPage} onClick={() => setFilePage(page + 1)}>Next</Button>
+        </div>}
+        </>
       )}
-      {query.hasNextPage && <Button variant="secondary" onClick={() => query.fetchNextPage()} loading={query.isFetchingNextPage}>
-        {onSelectFiles ? 'Load more results' : 'Load more folders'}
-      </Button>}
     </div>
     <footer className="modal-footer">
       <Button variant="ghost" onClick={onClose} disabled={busy}>Cancel</Button>

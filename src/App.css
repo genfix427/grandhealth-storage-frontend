@@ -166,3 +166,4 @@
 .picker-files label:hover{background:var(--surface-2)}
 .picker-files input{flex:none;width:16px;height:16px;accent-color:var(--blue)}
 .picker-files p{margin:0;padding:12px;font-size:.85rem;color:var(--muted)}
+.picker-page-controls{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;color:var(--muted);font-size:.82rem}
